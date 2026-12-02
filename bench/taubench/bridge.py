@@ -121,6 +121,7 @@ class Handler(BaseHTTPRequestHandler):
         with LOCK, open(os.environ.get("BRIDGE_LOG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "calls.jsonl")), "a") as fh:
             fh.write(json.dumps({"t": round(time.time() - t0, 2), "tag": self.headers.get("X-Bridge-Tag", ""),
                                  "n_msgs": len(msgs), "tools": len(tools), "calls": len(calls),
+                                 "dropped": [c.get("name") for c in out.get("tool_calls") or [] if c.get("name") not in valid],
                                  "usage": u, "cost_usd_list": (res or {}).get("total_cost_usd"),
                                  "error": None if (res or {}).get("structured_output") is not None else str(err)[:300]}) + "\n")
         data = json.dumps(body).encode()

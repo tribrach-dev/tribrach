@@ -128,5 +128,56 @@ def install():
     Environment.make_tool_call = guarded
 
 
+def verdict_text(tool, v):
+    if v["allow"]:
+        head = f"ALLOWED: the policy rules permit this {tool} call."
+    else:
+        head = f"NOT ALLOWED: the policy rules refuse this {tool} call."
+    lines = [head] + [f"- {r}" for r in v["refusals"]] + [f"- {n}" for n in v["notes"]]
+    if v["why"]:
+        lines += ["Why:"] + v["why"]
+    lines.append("This checks the written rules only; you still confirm details with the user before any change.")
+    return "\n".join(lines)
+
+
+def install_check_tool():
+    """Give the agent a read-only `check_policy` tool that asks the same rules
+    about a write it is considering. Nothing is enforced."""
+    import tau2.domains.airline.environment as airline_env
+    from tau2.environment.toolkit import ToolType, is_tool
+
+    base = airline_env.AirlineTools
+
+    class CheckedAirlineTools(base):
+        @is_tool(ToolType.READ)
+        def check_policy(self, action: str, arguments: dict) -> str:
+            """Check a write you are considering against the airline policy rules, before you refuse a request or carry it out. Nothing is changed.
+
+            Args:
+                action: The write tool you would call, such as 'cancel_reservation',
+                    'update_reservation_flights', 'update_reservation_baggages',
+                    'update_reservation_passengers', 'book_reservation' or 'send_certificate'.
+                arguments: The arguments you would pass to that tool.
+
+            Returns:
+                Whether the rules allow it, the rule behind each refusal, and what makes it allowed.
+            """
+            if action not in WRITES:
+                raise ValueError(f"check_policy covers the write tools only: {sorted(WRITES)}")
+            sit = situation(self.db.model_dump(), action, arguments or {})
+            if sit is None:
+                raise ValueError("The reservation or user in these arguments was not found.")
+            v = decide(sit)
+            if os.environ.get("GUARD_LOG"):
+                with open(os.environ["GUARD_LOG"], "a") as fh:
+                    fh.write(json.dumps({"t": time.time(), "tool": "check_policy", "action": action,
+                                         "args": arguments, "verdict": v}, default=str) + "\n")
+            return verdict_text(action, v)
+
+    airline_env.AirlineTools = CheckedAirlineTools
+
+
 if os.environ.get("TAU_GUARD") == "1":
     install()
+if os.environ.get("TAU_CHECK") == "1":
+    install_check_tool()

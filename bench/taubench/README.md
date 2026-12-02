@@ -14,7 +14,10 @@ airline policy as Tribrach rules raise the pass rate?**
   facts. The rules then decide `refuse_*` or `cancel_ok`.
   - `policy table` checks the 25 cases in `cases.json`.
   - `policy decide < situation.json` prints the verdict with its why tree.
-- `guard.py`: with `TAU_GUARD=1`, it wraps the environment's tool calls. Before
+- `guard.py`: with `TAU_CHECK=1` it instead gives the agent a read-only
+  `check_policy(action, arguments)` tool that asks the same rules about a write
+  the agent is considering and answers with the verdict and why; nothing is
+  enforced. With `TAU_GUARD=1`, it wraps the environment's tool calls. Before
   a write runs, it builds the situation from the database and asks `policy
   decide`. A refused call does not run. The agent gets the refusal and the rule
   behind it as the tool error. The policy text the agent reads is unchanged.
@@ -55,6 +58,14 @@ semantic judge calls an OpenAI model).
 | --- | --- | --- |
 | plain | 43/50 | 22 |
 | guard | 44/50 | 23 |
+| check (advisory tool) | 39/50 | 22 |
+
+**The check arm is a noise measurement, not a result.** The agent never
+called `check_policy`, in any of the 50 tasks. So that arm is plain with one
+unused tool in the list. Even so, 8 tasks came out differently from plain
+(2 better, 6 worse). One trial per arm therefore moves by about ±4 tasks, and
+none of the differences in this table mean anything. Any claim needs several
+trials per task (tau2's pass^k).
 
 - **No real difference.** Only one task differs: task 44 passed with the guard
   and failed plain. There, plain simply missed one of three upgrades, which has
@@ -77,9 +88,11 @@ Caveats:
 - I wrote the rules from the policy text. Where the text is open (upgrade then
   change), the reference tasks decided it.
 
-Next: an advisory `check_policy` tool on the same rules. The agent would ask
-"is this allowed, and why?" before refusing, aimed at the doing-too-little
-failures.
+Next:
+- An advisory tool goes unused unless the agent is told about it. The next
+  advisory arm would add one line to the policy ("before you refuse or skip a
+  requested change, ask `check_policy`").
+- Run several trials per arm, so that differences can be told from noise.
 
 ## Reproducing
 
@@ -89,7 +102,8 @@ cd policy && lake build && ./.lake/build/bin/policy table && cd ..
 python3 bridge.py --port 8765 &                            # needs `claude` signed in
 TAU_WORK=... ./run_arm.sh plain pilot-plain 1 $(seq 0 49)
 TAU_WORK=... ./run_arm.sh guard pilot-guard 1 $(seq 0 49)
+TAU_WORK=... ./run_arm.sh check pilot-check 1 $(seq 0 49)
 ```
 
 `results/pilot-airline-sonnet.jsonl` holds each run's reward, the reward
-breakdown, the write calls and the guard refusals.
+breakdown, the write calls, `check_policy` calls and guard refusals.
