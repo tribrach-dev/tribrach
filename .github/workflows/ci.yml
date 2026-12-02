@@ -40,6 +40,11 @@ jobs:
           python3 gen_specs.py --check
           python3 shift.py check
           python3 shift.py --shift features check
+      - name: Check the tau-bench airline policy cases
+        run: |
+          cd bench/taubench/policy
+          lake build
+          .lake/build/bin/policy table
       - name: No sorry or new axioms
         run: |
           if grep -rnE '\bsorry\b|^\s*axiom\s' --include='*.lean' Tribrach examples bench; then

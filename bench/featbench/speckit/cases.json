@@ -1,0 +1,6 @@
+[
+ {"id": "early-standard", "note": "a week out", "input": {"days_before": 7, "kind": "standard"}},
+ {"id": "late-standard", "input": {"days_before": 3, "kind": "standard"}},
+ {"id": "late-flexible", "input": {"days_before": 3, "kind": "flexible"}},
+ {"id": "cancelled-twice", "note": "open question: was a second refund intended to be impossible?", "input": {"days_before": 0, "kind": "standard", "event_cancelled": true, "already_refunded": true}}
+]
