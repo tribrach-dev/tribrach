@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tribrach-dev/tribrach/schema/store-run.schema.json",
+  "title": "Tribrach store run, version 1",
+  "description": "What a runner saw running a store plan (Tribrach.StorePlan.Run): one observation per step it ran, in order, stopping a case at the first that disagrees with the plan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "server", "cases"],
+  "properties": {
+    "format": { "const": "tribrach.store-run.v1" },
+    "server": { "type": "string", "minLength": 1, "description": "The store and version, such as PostgreSQL 16.4." },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "observed"],
+        "properties": { "id": { "type": "string", "minLength": 1 }, "observed": { "type": "array", "items": { "$ref": "#/$defs/observed" } } }
+      }
+    }
+  },
+  "$defs": {
+    "observed": {
+      "oneOf": [
+        { "enum": ["ok", "blocked"] },
+        {
+          "type": "object", "additionalProperties": false, "required": ["refused"],
+          "properties": { "refused": { "type": "object", "additionalProperties": false, "required": ["code"],
+            "properties": { "code": { "type": "string", "minLength": 1 }, "constraint": { "type": "string", "minLength": 1 } } } }
+        },
+        { "type": "object", "additionalProperties": false, "required": ["rows"], "properties": { "rows": { "type": "array", "items": { "type": "object" } } } },
+        { "type": "object", "additionalProperties": false, "required": ["value"], "properties": { "value": true } },
+        { "type": "object", "additionalProperties": false, "required": ["failed"], "properties": { "failed": { "type": "string" } }, "description": "The store or connection failed in a way the plan didn't expect." }
+      ]
+    }
+  }
+}

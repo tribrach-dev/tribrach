@@ -1,0 +1,27 @@
+{
+  "title": "Rules",
+  "sections": [
+    {
+      "name": "Rules",
+      "claims": [
+        {
+          "subject": "Seats",
+          "statement": "At most two seats are taken.",
+          "source": "rule cards",
+          "scope": "12 situations, up to 3 actions",
+          "level": "checked"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "tools": {
+      "tribrach-go": 1
+    },
+    "lean": "4.36.0",
+    "core": "64e8f2ff92502adaf114419ad5b6d21e34d40816",
+    "commit": "8f3c2a1"
+  },
+  "level": "checked",
+  "format": "tribrach.evidence.v1"
+}

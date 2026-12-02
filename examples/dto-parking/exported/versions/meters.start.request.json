@@ -1,0 +1,208 @@
+{
+  "format": "tribrach.versions.v1",
+  "contract": "meters.start",
+  "message": "request",
+  "from": 1,
+  "to": 2,
+  "schemas": {
+    "new": "https://example.com/parking/schemas/meters.start.v2.request.json",
+    "old": "https://example.com/parking/schemas/meters.start.v1.request.json"
+  },
+  "lean": "Parking.Meters.requestVersion",
+  "cases": [
+    {
+      "new": { "minutes": 15, "plate": "AB", "zone": "A1" },
+      "old": { "minutes": 15, "plate": "AB", "zone": "A1" }
+    },
+    {
+      "new": { "minutes": 90, "plate": "AB", "zone": "A1" },
+      "old": { "minutes": 90, "plate": "AB", "zone": "A1" }
+    },
+    {
+      "new": { "minutes": 165, "plate": "AB", "zone": "A1" },
+      "old": { "minutes": 165, "plate": "AB", "zone": "A1" }
+    },
+    {
+      "new": { "minutes": 240, "plate": "AB", "zone": "A1" },
+      "old": { "minutes": 240, "plate": "AB", "zone": "A1" }
+    },
+    {
+      "new": { "minutes": 75, "plate": "EV42XYZ9", "zone": "A1" },
+      "old": { "minutes": 75, "plate": "EV42XYZ9", "zone": "A1" }
+    },
+    {
+      "new": { "minutes": 150, "plate": "EV42XYZ9", "zone": "A1" },
+      "old": { "minutes": 150, "plate": "EV42XYZ9", "zone": "A1" }
+    },
+    {
+      "new": { "minutes": 225, "plate": "EV42XYZ9", "zone": "A1" },
+      "old": { "minutes": 225, "plate": "EV42XYZ9", "zone": "A1" }
+    },
+    {
+      "new": { "minutes": 60, "plate": "AB", "zone": "B2" },
+      "old": { "minutes": 60, "plate": "AB", "zone": "B2" }
+    },
+    {
+      "new": { "minutes": 135, "plate": "AB", "zone": "B2" },
+      "old": { "minutes": 135, "plate": "AB", "zone": "B2" }
+    },
+    {
+      "new": { "minutes": 210, "plate": "AB", "zone": "B2" },
+      "old": { "minutes": 210, "plate": "AB", "zone": "B2" }
+    },
+    {
+      "new": { "minutes": 45, "plate": "EV42XYZ9", "zone": "B2" },
+      "old": { "minutes": 45, "plate": "EV42XYZ9", "zone": "B2" }
+    },
+    {
+      "new": { "minutes": 120, "plate": "EV42XYZ9", "zone": "B2" },
+      "old": { "minutes": 120, "plate": "EV42XYZ9", "zone": "B2" }
+    },
+    {
+      "new": { "minutes": 195, "plate": "EV42XYZ9", "zone": "B2" },
+      "old": { "minutes": 195, "plate": "EV42XYZ9", "zone": "B2" }
+    },
+    {
+      "new": { "minutes": 30, "plate": "AB", "zone": "C3" },
+      "old": { "minutes": 30, "plate": "AB", "zone": "C3" }
+    },
+    {
+      "new": { "minutes": 105, "plate": "AB", "zone": "C3" },
+      "old": { "minutes": 105, "plate": "AB", "zone": "C3" }
+    },
+    {
+      "new": { "minutes": 180, "plate": "AB", "zone": "C3" },
+      "old": { "minutes": 180, "plate": "AB", "zone": "C3" }
+    },
+    {
+      "new": { "minutes": 15, "plate": "EV42XYZ9", "zone": "C3" },
+      "old": { "minutes": 15, "plate": "EV42XYZ9", "zone": "C3" }
+    },
+    {
+      "new": { "minutes": 90, "plate": "EV42XYZ9", "zone": "C3" },
+      "old": { "minutes": 90, "plate": "EV42XYZ9", "zone": "C3" }
+    },
+    {
+      "new": { "minutes": 165, "plate": "EV42XYZ9", "zone": "C3" },
+      "old": { "minutes": 165, "plate": "EV42XYZ9", "zone": "C3" }
+    },
+    {
+      "new": { "minutes": 240, "plate": "EV42XYZ9", "zone": "C3" },
+      "old": { "minutes": 240, "plate": "EV42XYZ9", "zone": "C3" }
+    },
+    { "new": { "evCharging": true, "minutes": 45, "plate": "AB", "zone": "A1" }, "old": null },
+    { "new": { "evCharging": false, "minutes": 75, "plate": "AB", "zone": "A1" }, "old": null },
+    {
+      "new": { "minutes": 120, "plate": "AB", "zone": "A1" },
+      "old": { "minutes": 120, "plate": "AB", "zone": "A1" }
+    },
+    { "new": { "evCharging": true, "minutes": 150, "plate": "AB", "zone": "A1" }, "old": null },
+    { "new": { "evCharging": false, "minutes": 180, "plate": "AB", "zone": "A1" }, "old": null },
+    {
+      "new": { "minutes": 225, "plate": "AB", "zone": "A1" },
+      "old": { "minutes": 225, "plate": "AB", "zone": "A1" }
+    },
+    {
+      "new": { "evCharging": true, "minutes": 15, "plate": "EV42XYZ9", "zone": "A1" },
+      "old": null
+    },
+    {
+      "new": { "evCharging": false, "minutes": 45, "plate": "EV42XYZ9", "zone": "A1" },
+      "old": null
+    },
+    {
+      "new": { "minutes": 90, "plate": "EV42XYZ9", "zone": "A1" },
+      "old": { "minutes": 90, "plate": "EV42XYZ9", "zone": "A1" }
+    },
+    {
+      "new": { "evCharging": true, "minutes": 120, "plate": "EV42XYZ9", "zone": "A1" },
+      "old": null
+    },
+    {
+      "new": { "evCharging": false, "minutes": 150, "plate": "EV42XYZ9", "zone": "A1" },
+      "old": null
+    },
+    {
+      "new": { "minutes": 195, "plate": "EV42XYZ9", "zone": "A1" },
+      "old": { "minutes": 195, "plate": "EV42XYZ9", "zone": "A1" }
+    },
+    {
+      "new": { "evCharging": true, "minutes": 225, "plate": "EV42XYZ9", "zone": "A1" },
+      "old": null
+    },
+    { "new": { "evCharging": false, "minutes": 15, "plate": "AB", "zone": "B2" }, "old": null },
+    { "new": { "evCharging": true, "minutes": 90, "plate": "AB", "zone": "B2" }, "old": null },
+    { "new": { "evCharging": false, "minutes": 120, "plate": "AB", "zone": "B2" }, "old": null },
+    {
+      "new": { "minutes": 165, "plate": "AB", "zone": "B2" },
+      "old": { "minutes": 165, "plate": "AB", "zone": "B2" }
+    },
+    { "new": { "evCharging": true, "minutes": 195, "plate": "AB", "zone": "B2" }, "old": null },
+    { "new": { "evCharging": false, "minutes": 225, "plate": "AB", "zone": "B2" }, "old": null },
+    {
+      "new": { "minutes": 30, "plate": "EV42XYZ9", "zone": "B2" },
+      "old": { "minutes": 30, "plate": "EV42XYZ9", "zone": "B2" }
+    },
+    {
+      "new": { "evCharging": true, "minutes": 60, "plate": "EV42XYZ9", "zone": "B2" },
+      "old": null
+    },
+    {
+      "new": { "evCharging": false, "minutes": 90, "plate": "EV42XYZ9", "zone": "B2" },
+      "old": null
+    },
+    {
+      "new": { "minutes": 135, "plate": "EV42XYZ9", "zone": "B2" },
+      "old": { "minutes": 135, "plate": "EV42XYZ9", "zone": "B2" }
+    },
+    {
+      "new": { "evCharging": true, "minutes": 165, "plate": "EV42XYZ9", "zone": "B2" },
+      "old": null
+    },
+    {
+      "new": { "evCharging": false, "minutes": 195, "plate": "EV42XYZ9", "zone": "B2" },
+      "old": null
+    },
+    {
+      "new": { "minutes": 240, "plate": "EV42XYZ9", "zone": "B2" },
+      "old": { "minutes": 240, "plate": "EV42XYZ9", "zone": "B2" }
+    },
+    { "new": { "evCharging": true, "minutes": 30, "plate": "AB", "zone": "C3" }, "old": null },
+    { "new": { "evCharging": false, "minutes": 60, "plate": "AB", "zone": "C3" }, "old": null },
+    { "new": { "evCharging": true, "minutes": 135, "plate": "AB", "zone": "C3" }, "old": null },
+    { "new": { "evCharging": false, "minutes": 165, "plate": "AB", "zone": "C3" }, "old": null },
+    {
+      "new": { "minutes": 210, "plate": "AB", "zone": "C3" },
+      "old": { "minutes": 210, "plate": "AB", "zone": "C3" }
+    },
+    { "new": { "evCharging": true, "minutes": 240, "plate": "AB", "zone": "C3" }, "old": null },
+    {
+      "new": { "evCharging": false, "minutes": 30, "plate": "EV42XYZ9", "zone": "C3" },
+      "old": null
+    },
+    {
+      "new": { "minutes": 75, "plate": "EV42XYZ9", "zone": "C3" },
+      "old": { "minutes": 75, "plate": "EV42XYZ9", "zone": "C3" }
+    },
+    {
+      "new": { "evCharging": true, "minutes": 105, "plate": "EV42XYZ9", "zone": "C3" },
+      "old": null
+    },
+    {
+      "new": { "evCharging": false, "minutes": 135, "plate": "EV42XYZ9", "zone": "C3" },
+      "old": null
+    },
+    {
+      "new": { "minutes": 180, "plate": "EV42XYZ9", "zone": "C3" },
+      "old": { "minutes": 180, "plate": "EV42XYZ9", "zone": "C3" }
+    },
+    {
+      "new": { "evCharging": true, "minutes": 210, "plate": "EV42XYZ9", "zone": "C3" },
+      "old": null
+    },
+    {
+      "new": { "evCharging": false, "minutes": 240, "plate": "EV42XYZ9", "zone": "C3" },
+      "old": null
+    }
+  ]
+}

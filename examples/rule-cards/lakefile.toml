@@ -1,0 +1,13 @@
+name = "rule-cards"
+defaultTargets = ["Seats", "cards"]
+
+[[require]]
+name = "tribrach"
+path = "../.."
+
+[[lean_lib]]
+name = "Seats"
+
+[[lean_exe]]
+name = "cards"
+root = "Main"

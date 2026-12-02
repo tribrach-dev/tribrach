@@ -1,0 +1,25 @@
+{
+  "title": "Rules",
+  "sections": [
+    {
+      "name": "Rules",
+      "claims": [
+        {
+          "subject": "Seats",
+          "statement": "At most two seats are taken.",
+          "source": "rule cards",
+          "scope": "12 situations, up to 3 actions",
+          "level": "likely"
+        },
+        {
+          "subject": "Tickets",
+          "statement": "Every ticket has a seat.",
+          "source": "vectors (40 cases)",
+          "level": "tested"
+        }
+      ]
+    }
+  ],
+  "level": "tested",
+  "format": "tribrach.evidence.v1"
+}

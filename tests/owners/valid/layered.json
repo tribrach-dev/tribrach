@@ -1,0 +1,30 @@
+{
+  "rules": [
+    {
+      "owners": [
+        "maintainers"
+      ],
+      "match": "*"
+    },
+    {
+      "owners": [
+        "parking-team"
+      ],
+      "match": "meters.*"
+    },
+    {
+      "owners": [
+        "parking-team",
+        "payments-team"
+      ],
+      "match": "meters.start"
+    },
+    {
+      "owners": [
+        "site-team"
+      ],
+      "match": "gate"
+    }
+  ],
+  "format": "tribrach.owners.v1"
+}

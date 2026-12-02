@@ -1,0 +1,57 @@
+{
+  "title": "Races",
+  "sections": [
+    {
+      "name": "Rules",
+      "claims": [
+        {
+          "subject": "Seats",
+          "statement": "At most two seats are taken.",
+          "source": "rule cards",
+          "scope": "12 situations, up to 3 actions",
+          "level": "checked"
+        }
+      ]
+    },
+    {
+      "name": "Running at the same time",
+      "claims": [
+        {
+          "trace": [
+            "start from 1 seat taken",
+            "book (1): read 1",
+            "book (2): read 1"
+          ],
+          "subject": "Read, then write",
+          "statement": "Read, then write: no race between concurrent operations",
+          "source": "interleaving search",
+          "level": "refuted"
+        }
+      ]
+    },
+    {
+      "name": "Compatibility",
+      "claims": [
+        {
+          "subject": "meters.start",
+          "statement": "revision 2 of meters.start keeps compatibility with revision 1",
+          "stamp": "0123456789abcdef",
+          "source": "theorem `v2_serves_v1`",
+          "revision": 2,
+          "level": "proved",
+          "contract": "meters.start"
+        }
+      ]
+    }
+  ],
+  "level": "refuted",
+  "format": "tribrach.evidence.v1",
+  "provenance": {
+    "tools": {
+      "tribrach-go": "0.1.0"
+    },
+    "lean": "4.36.0",
+    "core": "64e8f2ff92502adaf114419ad5b6d21e34d40816",
+    "commit": "8f3c2a1"
+  }
+}

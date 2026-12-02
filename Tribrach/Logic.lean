@@ -15,8 +15,11 @@ smaller checker that re-verifies a why tree against the program without
 using the engine, and `Why.check_sound` proves that anything it accepts
 really follows (`Derivable`). Every answer Tribrach reports must pass it.
 
-Rules may say "unless": a negated atom over a given predicate, such as
-`not redacted D E`.
+Rules may say "unless": a negated atom, such as `not redacted D E`. In one
+stage (`saturate`) it may only use a given predicate; `Result.issues` reports
+one that doesn't (`TR0302`). `Logic.run` (Tribrach.Stratified) splits a
+program into strata, so "unless" may also use a predicate a lower stratum
+derives, and means "nothing below derives this".
 Larger external engines (Soufflé, SWI-Prolog, SAT/SMT solvers) can later
 produce why trees that this same checker accepts.
 -/
@@ -292,11 +295,51 @@ def round (facts : List Fact) (rules : List Rule) (known : Db) : Db :=
         | none => acc2
       else acc2) acc) known
 
+/-! ## Problems found before running
+
+`TR0301` an unsafe rule, `TR0302` a negated atom over a derived predicate
+(`saturate` would read it as "not given" and answer wrongly; `Logic.run`
+stratifies it), `TR0303` a cycle through negation (no stratification
+exists), `TR0304` two rules with one name. -/
+
+/-- A problem with a program, found before it runs. -/
+structure Issue where
+  code : String
+  rule : String
+  message : String
+  deriving Repr, Inhabited, BEq
+
+def Issue.render (i : Issue) : String := s!"{i.code} rule \"{i.rule}\": {i.message}"
+
+/-- The rules that derive a predicate. -/
+def derivers (rules : List Rule) (p : String) : List Rule :=
+  rules.filter (·.head.pred == p)
+
+/-- Unsafe rules and repeated names. -/
+def shapeIssues (rules : List Rule) : List Issue :=
+  (rules.filter (!·.safe)).map (fun r => Issue.mk "TR0301" r.name
+    "a variable in its head or in an \"unless\" isn't bound by its positive body; fix: use the variable in a positive body atom") ++
+  ((rules.map (·.name)).eraseDups.filter (fun n => (rules.filter (·.name == n)).length > 1)).map
+    (fun n => Issue.mk "TR0304" n
+      "two rules have this name, so why trees can't say which one was used; fix: rename one")
+
+/-- What `saturate` can't run correctly: unsafe rules, repeated names, and
+negated atoms over derived predicates. -/
+def oneStageIssues (rules : List Rule) : List Issue :=
+  shapeIssues rules ++ rules.flatMap (fun r => r.neg.filterMap (fun a =>
+    match derivers rules a.pred with
+    | d :: _ => some (Issue.mk "TR0302" r.name
+        s!"\"unless {a.pred}\" is over a predicate rule \"{d.name}\" derives, which saturate reads as given facts only; fix: run the program with Logic.run, which evaluates it in strata")
+    | [] => none))
+
 /-- The result of running a program. -/
 structure Result where
   db : Db
   /-- True if no new facts appeared before fuel ran out, so answers are complete. -/
   complete : Bool
+  /-- Problems with the program (`oneStageIssues`). When there are any, the
+  answers can be wrong; `Why.check` refuses the trees they affect. -/
+  issues : List Issue := []
 
 def saturateFrom (facts : List Fact) (rules : List Rule) : Nat → Db → Result
   | 0, db => { db, complete := false }
@@ -307,7 +350,8 @@ def saturateFrom (facts : List Fact) (rules : List Rule) : Nat → Db → Result
 
 /-- Derive everything. `fuel` bounds the number of rounds. -/
 def saturate (facts : List Fact) (rules : List Rule) (fuel : Nat := 1000) : Result :=
-  saturateFrom facts rules fuel (facts.foldl (fun db f => addNew db f (.given f)) [])
+  { saturateFrom facts rules fuel (facts.foldl (fun db f => addNew db f (.given f)) []) with
+    issues := oneStageIssues rules }
 
 /-- Facts matching a pattern, with the variable bindings and why tree. -/
 def query (res : Result) (q : Atom) : List (Subst × Why) :=

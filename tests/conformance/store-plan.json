@@ -1,0 +1,373 @@
+{"runs":
+ [{"run":
+   {"server": "Example SQL 1.0",
+    "format": "tribrach.store-run.v1",
+    "cases":
+    [{"observed": ["ok", {"rows": [{"qty": 2, "id": "a"}]}],
+      "id": "insert-and-read"},
+     {"observed":
+      [{"refused": {"constraint": "items_c1", "code": "23514"}}, {"rows": []}],
+      "id": "check-refused"},
+     {"observed":
+      ["ok", {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "duplicate-refused"},
+     {"observed":
+      ["ok",
+       "ok",
+       "blocked",
+       "ok",
+       {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "writer-waits"},
+     {"observed": ["ok", "ok", {"value": ["ShareLock"]}, "ok"],
+      "id": "index-lock"}]},
+   "outcomes":
+   [{"outcome": "ok", "case": "insert-and-read"},
+    {"outcome": "ok", "case": "check-refused"},
+    {"outcome": "ok", "case": "duplicate-refused"},
+    {"outcome": "ok", "case": "writer-waits"},
+    {"outcome": "ok", "case": "index-lock"}],
+   "id": "all-agree",
+   "claim":
+   {"subject": "replay",
+    "statement":
+    "A real store reaches the same rows, or refuses the same step for the same reason, on every case.",
+    "source": "example-sql run plan (example-sql.v1)",
+    "scope": "5 cases on Example SQL 1.0",
+    "level": "tested"},
+   "about": "every step agrees: the claim is tested, scoped to the server"},
+  {"run":
+   {"server": "Example SQL 1.0",
+    "format": "tribrach.store-run.v1",
+    "cases":
+    [{"observed": ["ok", {"rows": [{"qty": 3, "id": "a"}]}],
+      "id": "insert-and-read"},
+     {"observed":
+      [{"refused": {"constraint": "items_c1", "code": "23514"}}, {"rows": []}],
+      "id": "check-refused"},
+     {"observed":
+      ["ok", {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "duplicate-refused"},
+     {"observed":
+      ["ok",
+       "ok",
+       "blocked",
+       "ok",
+       {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "writer-waits"},
+     {"observed": ["ok", "ok", {"value": ["ShareLock"]}, "ok"],
+      "id": "index-lock"}]},
+   "outcomes":
+   [{"want": {"rows": [{"qty": 2, "id": "a"}]},
+     "step": 2,
+     "outcome": "differs",
+     "got": {"rows": [{"qty": 3, "id": "a"}]},
+     "case": "insert-and-read"},
+    {"outcome": "ok", "case": "check-refused"},
+    {"outcome": "ok", "case": "duplicate-refused"},
+    {"outcome": "ok", "case": "writer-waits"},
+    {"outcome": "ok", "case": "index-lock"}],
+   "id": "wrong-rows",
+   "claim":
+   {"trace":
+    ["insert-and-read: step 2 wanted {\"rows\":[{\"id\":\"a\",\"qty\":2}]}, got {\"rows\":[{\"id\":\"a\",\"qty\":3}]}"],
+    "subject": "replay",
+    "statement":
+    "A real store reaches the same rows, or refuses the same step for the same reason, on every case.",
+    "source": "example-sql run plan (example-sql.v1)",
+    "scope": "5 cases on Example SQL 1.0",
+    "level": "refuted"},
+   "about":
+   "a query returns other rows: the claim is refuted, with the first difference"},
+  {"run":
+   {"server": "Example SQL 1.0",
+    "format": "tribrach.store-run.v1",
+    "cases":
+    [{"observed": ["ok", {"rows": [{"qty": 2, "id": "a"}]}],
+      "id": "insert-and-read"},
+     {"observed":
+      [{"refused": {"constraint": "items_qty_check", "code": "23514"}}],
+      "id": "check-refused"},
+     {"observed":
+      ["ok", {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "duplicate-refused"},
+     {"observed":
+      ["ok",
+       "ok",
+       "blocked",
+       "ok",
+       {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "writer-waits"},
+     {"observed": ["ok", "ok", {"value": ["ShareLock"]}, "ok"],
+      "id": "index-lock"}]},
+   "outcomes":
+   [{"outcome": "ok", "case": "insert-and-read"},
+    {"want":
+     {"refused": {"reason": "check", "detail": "items.qty.range"},
+      "constraint": "items_c1",
+      "code": "23514"},
+     "step": 1,
+     "outcome": "differs",
+     "got": {"refused": {"constraint": "items_qty_check", "code": "23514"}},
+     "case": "check-refused"},
+    {"outcome": "ok", "case": "duplicate-refused"},
+    {"outcome": "ok", "case": "writer-waits"},
+    {"outcome": "ok", "case": "index-lock"}],
+   "id": "other-constraint",
+   "claim":
+   {"trace":
+    ["check-refused: step 1 wanted {\"code\":\"23514\",\"constraint\":\"items_c1\",\"refused\":{\"detail\":\"items.qty.range\",\"reason\":\"check\"}}, got {\"refused\":{\"code\":\"23514\",\"constraint\":\"items_qty_check\"}}"],
+    "subject": "replay",
+    "statement":
+    "A real store reaches the same rows, or refuses the same step for the same reason, on every case.",
+    "source": "example-sql run plan (example-sql.v1)",
+    "scope": "5 cases on Example SQL 1.0",
+    "level": "refuted"},
+   "about":
+   "the store refuses, but by another constraint than core's: refuted"},
+  {"run":
+   {"server": "Example SQL 1.0",
+    "format": "tribrach.store-run.v1",
+    "cases":
+    [{"observed": ["ok", {"rows": [{"qty": 2, "id": "a"}]}],
+      "id": "insert-and-read"},
+     {"observed":
+      [{"refused": {"constraint": "items_c1", "code": "23514"}}, {"rows": []}],
+      "id": "check-refused"},
+     {"observed":
+      ["ok", {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "duplicate-refused"},
+     {"observed":
+      ["ok", "ok", {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "writer-waits"},
+     {"observed": ["ok", "ok", {"value": ["ShareLock"]}, "ok"],
+      "id": "index-lock"}]},
+   "outcomes":
+   [{"outcome": "ok", "case": "insert-and-read"},
+    {"outcome": "ok", "case": "check-refused"},
+    {"outcome": "ok", "case": "duplicate-refused"},
+    {"want": {"blocks": 200},
+     "step": 3,
+     "outcome": "differs",
+     "got": {"refused": {"constraint": "items_pkey", "code": "23505"}},
+     "case": "writer-waits"},
+    {"outcome": "ok", "case": "index-lock"}],
+   "id": "did-not-block",
+   "claim":
+   {"trace":
+    ["writer-waits: step 3 wanted {\"blocks\":200}, got {\"refused\":{\"code\":\"23505\",\"constraint\":\"items_pkey\"}}"],
+    "subject": "replay",
+    "statement":
+    "A real store reaches the same rows, or refuses the same step for the same reason, on every case.",
+    "source": "example-sql run plan (example-sql.v1)",
+    "scope": "5 cases on Example SQL 1.0",
+    "level": "refuted"},
+   "about": "the second writer didn't wait: refuted at that step"},
+  {"run":
+   {"server": "Example SQL 1.0",
+    "format": "tribrach.store-run.v1",
+    "cases":
+    [{"observed": ["ok", {"rows": [{"qty": 2, "id": "a"}]}],
+      "id": "insert-and-read"},
+     {"observed":
+      [{"refused": {"constraint": "items_c1", "code": "23514"}}, {"rows": []}],
+      "id": "check-refused"},
+     {"observed":
+      ["ok", {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "duplicate-refused"},
+     {"observed":
+      ["ok",
+       "ok",
+       "blocked",
+       "ok",
+       {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "writer-waits"},
+     {"observed": ["ok", {"failed": "connection reset"}], "id": "index-lock"}]},
+   "outcomes":
+   [{"outcome": "ok", "case": "insert-and-read"},
+    {"outcome": "ok", "case": "check-refused"},
+    {"outcome": "ok", "case": "duplicate-refused"},
+    {"outcome": "ok", "case": "writer-waits"},
+    {"step": 2,
+     "outcome": "error",
+     "message": "connection reset",
+     "case": "index-lock"}],
+   "id": "store-failed",
+   "claim":
+   {"trace": ["index-lock: step 2 failed: connection reset"],
+    "subject": "replay",
+    "statement":
+    "A real store reaches the same rows, or refuses the same step for the same reason, on every case.",
+    "source": "example-sql run plan (example-sql.v1)",
+    "scope": "5 cases on Example SQL 1.0",
+    "level": "unknown"},
+   "about":
+   "the connection dropped: unknown, which says nothing about the rules"},
+  {"run":
+   {"server": "Example SQL 1.0",
+    "format": "tribrach.store-run.v1",
+    "cases":
+    [{"observed": ["ok", {"rows": [{"qty": 2, "id": "a"}]}],
+      "id": "insert-and-read"},
+     {"observed":
+      [{"refused": {"constraint": "items_c1", "code": "23514"}}, {"rows": []}],
+      "id": "check-refused"},
+     {"observed":
+      ["ok", {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "duplicate-refused"},
+     {"observed":
+      ["ok",
+       "ok",
+       "blocked",
+       "ok",
+       {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "writer-waits"}]},
+   "outcomes":
+   [{"outcome": "ok", "case": "insert-and-read"},
+    {"outcome": "ok", "case": "check-refused"},
+    {"outcome": "ok", "case": "duplicate-refused"},
+    {"outcome": "ok", "case": "writer-waits"},
+    {"step": 0,
+     "outcome": "error",
+     "message": "not run",
+     "case": "index-lock"}],
+   "id": "not-run",
+   "claim":
+   {"trace": ["index-lock: step 0 failed: not run"],
+    "subject": "replay",
+    "statement":
+    "A real store reaches the same rows, or refuses the same step for the same reason, on every case.",
+    "source": "example-sql run plan (example-sql.v1)",
+    "scope": "5 cases on Example SQL 1.0",
+    "level": "unknown"},
+   "about": "a case the run left out: unknown"},
+  {"run":
+   {"server": "Example SQL 1.0",
+    "format": "tribrach.store-run.v1",
+    "cases":
+    [{"observed": ["ok", {"rows": []}], "id": "insert-and-read"},
+     {"observed":
+      [{"refused": {"constraint": "items_c1", "code": "23514"}}, {"rows": []}],
+      "id": "check-refused"},
+     {"observed":
+      ["ok", {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "duplicate-refused"},
+     {"observed":
+      ["ok",
+       "ok",
+       "blocked",
+       "ok",
+       {"refused": {"constraint": "items_pkey", "code": "23505"}}],
+      "id": "writer-waits"},
+     {"observed": [{"failed": "timeout"}], "id": "index-lock"}]},
+   "outcomes":
+   [{"want": {"rows": [{"qty": 2, "id": "a"}]},
+     "step": 2,
+     "outcome": "differs",
+     "got": {"rows": []},
+     "case": "insert-and-read"},
+    {"outcome": "ok", "case": "check-refused"},
+    {"outcome": "ok", "case": "duplicate-refused"},
+    {"outcome": "ok", "case": "writer-waits"},
+    {"step": 1,
+     "outcome": "error",
+     "message": "timeout",
+     "case": "index-lock"}],
+   "id": "difference-wins",
+   "claim":
+   {"trace":
+    ["insert-and-read: step 2 wanted {\"rows\":[{\"id\":\"a\",\"qty\":2}]}, got {\"rows\":[]}"],
+    "subject": "replay",
+    "statement":
+    "A real store reaches the same rows, or refuses the same step for the same reason, on every case.",
+    "source": "example-sql run plan (example-sql.v1)",
+    "scope": "5 cases on Example SQL 1.0",
+    "level": "refuted"},
+   "about":
+   "a difference and a failure in one run: refuted, since the difference is evidence"}],
+ "plan":
+ {"store": "example-sql",
+  "source": "tests/conformance/store-plan.json",
+  "setup":
+  ["CREATE TABLE items (id text PRIMARY KEY, qty bigint NOT NULL CONSTRAINT items_c1 CHECK (qty >= 0))"],
+  "servers": ">=1",
+  "format": "tribrach.store-plan.v1",
+  "dialect": "example-sql.v1",
+  "claim":
+  {"subject": "replay",
+   "statement":
+   "A real store reaches the same rows, or refuses the same step for the same reason, on every case.",
+   "section": "In a database"},
+  "cases":
+  [{"steps":
+    [{"sql": "INSERT INTO items (id, qty) VALUES ($1, $2)",
+      "session": "main",
+      "params": ["a", 2],
+      "expect": "ok"},
+     {"sql": "SELECT id, qty FROM items ORDER BY id",
+      "session": "main",
+      "expect": {"rows": [{"qty": 2, "id": "a"}]}}],
+    "sessions": ["main"],
+    "id": "insert-and-read",
+    "about": "a stored row reads back"},
+   {"steps":
+    [{"sql": "INSERT INTO items (id, qty) VALUES ('a', -1)",
+      "session": "main",
+      "expect":
+      {"refused": {"reason": "check", "detail": "items.qty.range"},
+       "constraint": "items_c1",
+       "code": "23514"}},
+     {"sql": "SELECT id, qty FROM items ORDER BY id",
+      "session": "main",
+      "expect": {"rows": []}}],
+    "sessions": ["main"],
+    "id": "check-refused",
+    "about":
+    "a negative quantity is refused by the check, named as core names it"},
+   {"steps":
+    [{"sql": "INSERT INTO items (id, qty) VALUES ('a', 1)",
+      "session": "main",
+      "expect": "ok"},
+     {"sql": "INSERT INTO items (id, qty) VALUES ('a', 2)",
+      "session": "main",
+      "expect":
+      {"refused": {"reason": "primary-key", "detail": "id"},
+       "constraint": "items_pkey",
+       "code": "23505"}}],
+    "sessions": ["main"],
+    "id": "duplicate-refused",
+    "about": "a second row with a stored id is refused by the primary key"},
+   {"steps":
+    [{"session": "a", "expect": "ok", "begin": true},
+     {"sql": "INSERT INTO items (id, qty) VALUES ('x', 1)",
+      "session": "a",
+      "expect": "ok"},
+     {"sql": "INSERT INTO items (id, qty) VALUES ('x', 2)",
+      "session": "b",
+      "expect": {"blocks": 200}},
+     {"session": "a", "expect": "ok", "commit": true},
+     {"session": "b",
+      "expect":
+      {"refused": {"reason": "primary-key", "detail": "id"},
+       "constraint": "items_pkey",
+       "code": "23505"},
+      "await": true}],
+    "sessions": ["a", "b"],
+    "id": "writer-waits",
+    "about":
+    "a second writer waits for the first to commit, then sees its row"},
+   {"steps":
+    [{"session": "a", "expect": "ok", "begin": true},
+     {"sql": "CREATE INDEX items_qty ON items (qty)",
+      "session": "a",
+      "expect": "ok"},
+     {"session": "a",
+      "probe": "locks",
+      "expect": {"value": ["ShareLock"]},
+      "args": ["items"]},
+     {"session": "a", "rollback": true, "expect": "ok"}],
+    "sessions": ["a"],
+    "id": "index-lock",
+    "about": "building an index takes a lock that blocks writes"}]},
+ "format": "tribrach.conformance.store-plan.v1",
+ "about":
+ "Run plans (tribrach.store-plan.v1), runs (tribrach.store-run.v1: one observation per step a runner ran, stopping a case at the first that disagrees) and what core reads from them (Tribrach.StorePlan). A step's observation agrees when it is ok for ok, blocked for blocks, the same code and constraint for refused (core's reason is the plan's), and equal JSON for rows (in order) and value. Walking a case's steps from 1: the first failed observation is an error, the first disagreement differs, a missing observation is an error; a case not in the run is an error at step 0. The claim is refuted if any case differs (trace: each differing case), else unknown if any case is not ok (trace: those cases), else tested; scope '<cases> cases on <server>', source '<store> run plan (<dialect>)'. Written by tools/StorePlanCases.lean."}

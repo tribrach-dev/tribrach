@@ -1,0 +1,11 @@
+{
+  "format": "tribrach.owners.v1",
+  "rules": [
+    {
+      "match": "",
+      "owners": [
+        "maintainers"
+      ]
+    }
+  ]
+}

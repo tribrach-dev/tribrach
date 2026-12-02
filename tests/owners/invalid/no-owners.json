@@ -1,0 +1,9 @@
+{
+  "format": "tribrach.owners.v1",
+  "rules": [
+    {
+      "match": "meters.*",
+      "owners": []
+    }
+  ]
+}

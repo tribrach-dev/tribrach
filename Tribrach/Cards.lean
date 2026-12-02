@@ -1,0 +1,478 @@
+import Lean
+import Tribrach.Model
+
+/-!
+# Rule cards
+
+A rule card restates one rule in plain English and shows it at work: a few
+situations the rule allows (taken from the model) and, for each seeded bug
+the rule catches, what the buggy system would show. Every example is found
+by search, not written by hand, so the cards can't drift from the model.
+
+A project supplies only what is its own, as a `Setup`:
+
+- the operations to search, a start state and a depth bound;
+- how states and operations look, and the outcomes tried when asking
+  whether a rule can say no;
+- its rules, seeded bugs, "Did you know?" questions and finding fixtures.
+
+This module does the rest: the search over reachable states, the cards, the
+bug-catching examples, the findings and the page (Markdown or JSON).
+
+The search covers every state reachable in up to `depth` operations, and
+every operation on each one. That makes the cards *checked*, not *proved*:
+they say "true in every case we tried".
+
+Findings keep two kinds apart. A model violation, a rule that never applies
+and a rule that never says no are about the rule, and fail the build. A
+rule no seeded bug breaks is about the bug list (mutation coverage), and is
+only reported.
+-/
+
+open Lean
+
+namespace Tribrach
+namespace Cards
+
+variable {m : Model}
+
+/-- A rule about one operation: which situations it talks about, and
+whether an outcome follows it. -/
+structure Rule (m : Model) where
+  name : String
+  plain : String
+  /-- Which situations the rule talks about: the state before and the operation. -/
+  applies : m.State → m.Op → Bool
+  /-- Whether an outcome follows the rule: before, operation, after. -/
+  holds : m.State → m.Op → m.State → Bool
+
+/-- A seeded bug: a plausible wrong version of the model's step. -/
+structure Bug (m : Model) where
+  name : String
+  step : m.Op → m.State → m.State
+
+/-- A "Did you know?" question, answered by a tabled search. The memo is what
+the question remembers about the past; it must compare equal for equal
+pasts, so keep it canonical. -/
+structure Question (m : Model) where
+  ask : String
+  Memo : Type
+  init : Memo
+  same : Memo → Memo → Bool
+  /-- Update the memo after one operation: memo, before, operation, after. -/
+  track : Memo → m.State → m.Op → m.State → Memo
+  /-- Whether the goal is reached, given the memo and the current state. -/
+  goal : Memo → m.State → Bool
+
+inductive FindingKind where
+  | modelViolation
+  | neverApplies
+  | neverRejects
+  | noBugCaught
+  deriving BEq, Repr
+
+def FindingKind.name : FindingKind → String
+  | .modelViolation => "model violation"
+  | .neverApplies => "never applies"
+  | .neverRejects => "never rejects"
+  | .noBugCaught => "no known bug caught"
+
+/-- Whether a finding fails the build. Coverage findings don't. -/
+def FindingKind.blocking : FindingKind → Bool
+  | .noBugCaught => false
+  | _ => true
+
+/-- The sizes of the search, for the page's wording. -/
+structure Counts where
+  states : Nat
+  cases : Nat
+  outcomes : Nat
+  depth : Nat
+
+/-- The page's wording that depends on the project. Each has a neutral
+default. -/
+structure Text where
+  /-- The lines above the cards. -/
+  header : Counts → List String := fun c =>
+    ["# Rule cards", "",
+     "Generated from the model. Don't edit by hand: CI fails if this page is out of date.", "",
+     s!"Every example below was found by search. The search tries all {c.states} states",
+     s!"that can be reached in up to {c.depth} actions, and every action on each one.",
+     "\"Checked\" means true in all of those cases, not proved for every possible state.", ""]
+  /-- The scope paragraph of the findings. -/
+  scope : Counts → List String := fun c =>
+    ["## Findings", "",
+     s!"Scope: {c.cases} situations (every state reachable in up to {c.depth} actions, times",
+     s!"every action) and {c.outcomes} possible outcomes. Model violations, rules that",
+     "never apply and rules that never say no fail the build. Coverage findings don't: they",
+     "describe the list of known bugs, not the rule.", ""]
+  /-- How the start state reads in "starting from …". -/
+  start : String := "the start state"
+  /-- What a complete "no" searched: "all N situations reachable …". -/
+  reach : String := "from the start state"
+
+/-- Everything a project supplies. -/
+structure Setup (m : Model) where
+  ops : List m.Op
+  start : m.State
+  depth : Nat := 3
+  same : m.State → m.State → Bool
+  showState : m.State → String
+  showOp : m.Op → String
+  /-- Outcomes tried when asking whether a rule can say no. Include broken
+  states, not only reachable ones. -/
+  outcomes : List m.State
+  rules : List (Rule m)
+  bugs : List (Bug m) := []
+  questions : List (Question m) := []
+  /-- Rules that exist only to check the findings, with the findings each
+  must produce. They are not shown on the page. -/
+  fixtures : List (Rule m × List FindingKind) := []
+  /-- The most operations a question's search takes before giving up. -/
+  searchLimit : Nat := 12
+  text : Text := {}
+
+namespace Setup
+
+variable (S : Setup m)
+
+/-- Keep the first of each run of equal states. -/
+def dedup (xs : List m.State) : List m.State :=
+  (xs.foldl (fun acc x => if acc.any (S.same x) then acc else x :: acc) []).reverse
+
+/-- Every sequence of at most `n` operations, shortest first. -/
+def seqs : Nat → List (List m.Op)
+  | 0 => [[]]
+  | n + 1 =>
+    let shorter := seqs n
+    shorter ++ (shorter.filter (fun s => s.length == n)).flatMap
+      (fun s => S.ops.map (fun o => s ++ [o]))
+
+/-- Every state reachable from the start in up to `depth` operations. -/
+def reachable : List m.State :=
+  S.dedup ((S.seqs S.depth).map (fun ops => m.run ops S.start))
+
+/-- Every situation the cards are checked on: a state and an operation. -/
+def cases : List (m.State × m.Op) :=
+  S.reachable.flatMap (fun b => S.ops.map (fun o => (b, o)))
+
+def counts : Counts :=
+  { states := S.reachable.length, cases := S.cases.length,
+    outcomes := S.outcomes.length, depth := S.depth }
+
+end Setup
+
+/-! ## Cards -/
+
+abbrev Example (m : Model) := m.State × m.Op × m.State
+
+structure Card (m : Model) where
+  rule : Rule m
+  checked : Nat
+  allowed : List (Example m)
+  /-- An example per bug the rule catches: what the buggy system would show. -/
+  forbidden : List (Example m × String)
+  /-- Situations where the model itself breaks the rule. Should be empty. -/
+  broken : List (m.State × m.Op)
+  /-- An applicable situation and an outcome the rule rejects, built
+  independently of the bug list. -/
+  rejects : Option (Example m)
+
+/-- Up to three examples spread across the list: first, middle, last. -/
+def spread {α : Type} (xs : List α) : List α :=
+  if xs.length ≤ 3 then xs
+  else [0, xs.length / 2, xs.length - 1].filterMap (fun k => xs[k]?)
+
+namespace Setup
+
+variable (S : Setup m)
+
+/-- The situations a rule applies to. -/
+def mine (r : Rule m) : List (m.State × m.Op) :=
+  S.cases.filter (fun c => r.applies c.1 c.2)
+
+/-- The first situation where `bug` breaks rule `r`, if any. -/
+def caught (r : Rule m) (mine : List (m.State × m.Op)) (bug : Bug m) :
+    Option (Example m × String) :=
+  (mine.find? (fun c => !(r.holds c.1 c.2 (bug.step c.2 c.1)))).map
+    (fun c => ((c.1, c.2, bug.step c.2 c.1), bug.name))
+
+/-- The first applicable situation with an outcome the rule rejects. -/
+def rejectWitness (r : Rule m) (mine : List (m.State × m.Op)) : Option (Example m) :=
+  mine.findSome? (fun c =>
+    (S.outcomes.find? (fun a => !(r.holds c.1 c.2 a))).map (fun a => (c.1, c.2, a)))
+
+def card (r : Rule m) : Card m :=
+  let mine := S.mine r
+  { rule := r, checked := mine.length
+    allowed := (spread mine).map (fun c => (c.1, c.2, m.step c.2 c.1))
+    forbidden := S.bugs.filterMap (caught r mine)
+    broken := mine.filter (fun c => !(r.holds c.1 c.2 (m.step c.2 c.1)))
+    rejects := S.rejectWitness r mine }
+
+def cards : List (Card m) := S.rules.map S.card
+
+/-! ## Findings
+
+Four questions about each rule, reported separately:
+
+- **Model violation:** the model itself breaks the rule somewhere in scope.
+- **Never applies:** no situation in scope matches the rule's precondition.
+- **Never rejects:** the rule accepts every outcome in `outcomes`, in every
+  situation it applies to. This is exhaustive over a stated finite domain,
+  so it is the only finding that calls a rule vacuous, and only within that
+  domain.
+- **No known bug caught:** none of the seeded bugs breaks the rule. That is
+  a fact about the bug list, not the rule, so it is reported as coverage and
+  doesn't fail the build.
+-/
+
+end Setup
+
+structure Finding where
+  kind : FindingKind
+  rule : String
+  detail : String
+
+namespace Setup
+
+variable (S : Setup m)
+
+def findingsFor (r : Rule m) : List Finding :=
+  let mine := S.mine r
+  let broken := mine.filter (fun c => !(r.holds c.1 c.2 (m.step c.2 c.1)))
+  let violations : List Finding :=
+    if broken.isEmpty then []
+    else [{ kind := .modelViolation, rule := r.name,
+            detail := s!"the model breaks it in {broken.length} situations" }]
+  let vacuity : List Finding :=
+    if mine.isEmpty then
+      [{ kind := .neverApplies, rule := r.name,
+         detail := s!"none of the {S.cases.length} situations in scope matches it" }]
+    else
+      match S.rejectWitness r mine with
+      | some _ => []
+      | none =>
+        [{ kind := .neverRejects, rule := r.name,
+           detail := s!"it accepts all {S.outcomes.length} outcomes in each of the {mine.length} situations it applies to" }]
+  let coverage : List Finding :=
+    if (S.bugs.filterMap (caught r mine)).isEmpty then
+      [{ kind := .noBugCaught, rule := r.name,
+         detail := s!"none of the {S.bugs.length} known bugs breaks it" }]
+    else []
+  violations ++ vacuity ++ coverage
+
+def findings : List Finding := S.rules.flatMap S.findingsFor
+
+def fixtureFailures : List String :=
+  S.fixtures.filterMap (fun p =>
+    let got := (S.findingsFor p.1).map (·.kind)
+    if got == p.2 then none
+    else some s!"{p.1.name}: expected {p.2.map FindingKind.name}, got {got.map FindingKind.name}")
+
+/-- Seeded bugs no rule catches anywhere in the search. -/
+def blindSpots : List (Bug m) :=
+  S.bugs.filter (fun bug => S.rules.all (fun r => (caught r (S.mine r) bug).isNone))
+
+/-- What fails the build: blocking findings, and fixtures whose findings
+changed. -/
+def problems : List String :=
+  (S.findings.filter (·.kind.blocking)).map (fun f => s!"{f.kind.name}: \"{f.rule}\": {f.detail}") ++
+    S.fixtureFailures.map (fun msg => s!"fixture check failed: {msg}")
+
+/-! ## Did you know?
+
+Questions are answered by a *tabled* breadth-first search. Instead of trying
+every sequence of operations, it walks the distinct situations a sequence
+can lead to (the state plus the question's memo), and never visits the same
+one twice.
+
+- Level by level, so the first example found is a shortest one.
+- If every reachable situation has been visited without reaching the goal,
+  the answer is a complete "no", for sequences of any length.
+-/
+
+end Setup
+
+structure Found (m : Model) where
+  /-- The shortest example, if one was found. -/
+  ops : Option (List m.Op)
+  /-- How many distinct situations the search visited. -/
+  visited : Nat
+  /-- True if every reachable situation was visited, so "no" is complete. -/
+  exhausted : Bool
+
+namespace Setup
+
+variable (S : Setup m)
+
+/-- Visit the next level, skipping situations already seen. -/
+def expand (q : Question m) (seen : List (m.State × q.Memo))
+    (frontier : List (m.State × q.Memo × List m.Op)) :
+    List (m.State × q.Memo) × List (m.State × q.Memo × List m.Op) :=
+  frontier.foldl (fun acc n =>
+    S.ops.foldl (fun acc2 o =>
+      let after := m.step o n.1
+      let mm := q.track n.2.1 n.1 o after
+      if acc2.1.any (fun p => S.same p.1 after && q.same p.2 mm) then acc2
+      else ((after, mm) :: acc2.1, acc2.2 ++ [(after, mm, n.2.2 ++ [o])])) acc) (seen, [])
+
+def searchFrom (S : Setup m) (q : Question m) : Nat → List (m.State × q.Memo) →
+    List (m.State × q.Memo × List m.Op) → Found m
+  | 0, seen, frontier =>
+    match frontier.find? (fun n => q.goal n.2.1 n.1) with
+    | some n => { ops := some n.2.2, visited := seen.length, exhausted := false }
+    | none => { ops := none, visited := seen.length, exhausted := frontier.isEmpty }
+  | k + 1, seen, frontier =>
+    match frontier.find? (fun n => q.goal n.2.1 n.1) with
+    | some n => { ops := some n.2.2, visited := seen.length, exhausted := false }
+    | none =>
+      let r := S.expand q seen frontier
+      if r.2.isEmpty then { ops := none, visited := r.1.length, exhausted := true }
+      else S.searchFrom q k r.1 r.2
+
+def search (q : Question m) : Found m :=
+  S.searchFrom q S.searchLimit [(S.start, q.init)] [(S.start, q.init, [])]
+
+/-- How many sequences of up to `n` operations exist, for comparison. -/
+def sequencesUpTo (n : Nat) : Nat :=
+  (List.range (n + 1)).foldl (fun acc k => acc + S.ops.length ^ k) 0
+
+/-! ## The page -/
+
+def row (ex : Example m) : String :=
+  s!"| {S.showState ex.1} | {S.showOp ex.2.1} | {S.showState ex.2.2} |"
+
+def renderCard (n : Nat) (c : Card m) : List String :=
+  [s!"## {n}. {c.rule.name}", "", c.rule.plain, "",
+   s!"Checked on {c.checked} situations; the model follows the rule in every one.", "",
+   (match c.rejects with
+    | some ex => s!"It can say no: {S.showState ex.1} then {S.showOp ex.2.1} must not give {S.showState ex.2.2}."
+    | none => "It never says no to any outcome tried."),
+   s!"It catches {c.forbidden.length} of the {S.bugs.length} known bugs.", "",
+   "**Allowed.** What the model does:", "",
+   "| Before | Action | After |", "| --- | --- | --- |"] ++
+  c.allowed.map S.row ++
+  ["", "**Forbidden.** Bugs this rule catches, and what the buggy app would show:", "",
+   "| Bug | Before | Action | Buggy app shows |", "| --- | --- | --- | --- |"] ++
+  c.forbidden.map (fun f =>
+    s!"| {f.2} | {S.showState f.1.1} | {S.showOp f.1.2.1} | {S.showState f.1.2.2} |") ++ [""]
+
+def renderBlindSpots : List String :=
+  ["## Bugs these rules would miss", "",
+   s!"The search tried {S.bugs.length} realistic bugs against every rule.", ""] ++
+  (if S.blindSpots.isEmpty then
+    ["Every one is caught by at least one rule.", ""]
+  else
+    ["These ones slip past every rule, so a buggy app would still pass:", ""] ++
+    S.blindSpots.map (fun b => s!"- {b.name}") ++ [""])
+
+def renderFindings : List String :=
+  S.text.scope S.counts ++
+  (let cov := S.findings.filter (fun f => !f.kind.blocking)
+   if cov.isEmpty then ["None: every rule applies, can say no, and catches at least one known bug.", ""]
+   else cov.map (fun f => s!"- {f.kind.name}: \"{f.rule}\": {f.detail}") ++ [""])
+
+def renderTrace (ops : List m.Op) : List String :=
+  ((List.range ops.length).zip ops).map (fun (k, o) =>
+    s!"{k + 1}. {S.showOp o} gives {S.showState (m.run (ops.take (k + 1)) S.start)}")
+
+def renderQuestion (q : Question m) : List String :=
+  let r := S.search q
+  match r.ops with
+  | some ops =>
+    [s!"### {q.ask}", "", s!"**Yes.** The shortest way, starting from {S.text.start}:", ""] ++
+    S.renderTrace ops ++
+    ["", s!"Found after visiting {r.visited} distinct situations; trying every sequence of up to {ops.length} actions would mean {S.sequencesUpTo ops.length}.",
+     "", "If this isn't what users should see, it's a rule to change, not a bug in the app.", ""]
+  | none =>
+    if r.exhausted then
+      [s!"### {q.ask}", "",
+       s!"**No**, never, in any number of actions: the search visited all {r.visited} situations reachable {S.text.reach}.", ""]
+    else
+      [s!"### {q.ask}", "",
+       s!"**No** within {S.searchLimit} actions (the search stopped there, so this is not a complete answer).", ""]
+
+/-- The whole page as Markdown. -/
+def render : String :=
+  let body := ((List.range S.cards.length).zip S.cards).flatMap (fun p => S.renderCard (p.1 + 1) p.2)
+  let dyk := if S.questions.isEmpty then [] else
+    ["## Did you know?", "",
+     "Questions about the rules, answered with the shortest example a tabled search",
+     "finds. The search never visits the same situation twice, so a \"no\" can cover",
+     "sequences of any length.", ""] ++
+    S.questions.flatMap S.renderQuestion
+  "\n".intercalate (S.text.header S.counts ++ body ++ S.renderBlindSpots ++ S.renderFindings ++ dyk)
+
+def exampleJson (ex : Example m) : Json :=
+  Json.mkObj [("before", S.showState ex.1), ("op", S.showOp ex.2.1), ("after", S.showState ex.2.2)]
+
+/-- The cards and findings as JSON (`tribrach.cards.v1`), with states and
+operations as the project shows them. -/
+def json : Json :=
+  Json.mkObj [
+    ("format", "tribrach.cards.v1"),
+    ("states", S.reachable.length), ("situations", S.cases.length),
+    ("outcomes", S.outcomes.length), ("depth", S.depth),
+    ("cards", Json.arr (S.cards.map (fun c => Json.mkObj [
+      ("rule", c.rule.name), ("plain", c.rule.plain), ("checked", c.checked),
+      ("allowed", Json.arr (c.allowed.map S.exampleJson).toArray),
+      ("forbidden", Json.arr (c.forbidden.map (fun f =>
+        Json.mkObj [("bug", f.2), ("example", S.exampleJson f.1)])).toArray),
+      ("rejects", match c.rejects with | some ex => S.exampleJson ex | none => Json.null)])).toArray),
+    ("blindSpots", Json.arr (S.blindSpots.map (fun b => (b.name : Json))).toArray),
+    ("findings", Json.arr (S.findings.map (fun f => Json.mkObj [
+      ("kind", f.kind.name), ("rule", f.rule), ("detail", f.detail),
+      ("blocking", f.kind.blocking)])).toArray),
+    ("questions", Json.arr (S.questions.map (fun q =>
+      let r := S.search q
+      Json.mkObj [("ask", q.ask),
+        ("answer", match r.ops with
+          | some _ => "yes" | none => if r.exhausted then "no" else "unknown"),
+        ("ops", match r.ops with
+          | some ops => Json.arr (ops.map (fun o => (S.showOp o : Json))).toArray
+          | none => Json.null),
+        ("visited", r.visited)])).toArray)]
+
+/-- A command line for a project's cards:
+
+- no arguments prints the page;
+- `--write PATH` writes it;
+- `--check PATH` fails if the file is out of date;
+- `--json` prints the JSON instead.
+
+Every mode fails if the model breaks a rule, a rule is vacuous, or a
+fixture's findings changed. -/
+def main (args : List String) : IO UInt32 := do
+  let problems := S.problems
+  if !problems.isEmpty then
+    for p in problems do
+      IO.eprintln s!"problem: {p}"
+    return 1
+  let text := S.render
+  match args with
+  | ["--write", path] =>
+    IO.FS.writeFile path text
+    IO.println s!"wrote {path}"
+    return 0
+  | ["--check", path] =>
+    let current ← IO.FS.readFile path
+    if current == text then
+      IO.println s!"{path} is up to date"
+      return 0
+    else
+      IO.println s!"{path} is out of date; run `lake exe cards --write {path}`. Expected:"
+      IO.println "-----BEGIN RULES-----"
+      IO.print text
+      IO.println "-----END RULES-----"
+      return 1
+  | ["--json"] =>
+    IO.println S.json.pretty
+    return 0
+  | _ =>
+    IO.print text
+    return 0
+
+end Setup
+end Cards
+end Tribrach

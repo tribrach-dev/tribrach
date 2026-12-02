@@ -1,0 +1,180 @@
+{
+  "verdict": "ready",
+  "title": "sessions v1 -> v2",
+  "reports": [
+    {
+      "title": "Model",
+      "provenance": {
+        "tools": {},
+        "lean": "4.36.0",
+        "core": "64e8f2ff92502adaf114419ad5b6d21e34d40816",
+        "commit": "8f3c2a1"
+      },
+      "level": "unknown"
+    },
+    {
+      "title": "Store",
+      "provenance": {
+        "tools": {
+          "postgres": "16.15"
+        },
+        "lean": "4.36.0",
+        "commit": "d41c0e9"
+      },
+      "level": "observed"
+    }
+  ],
+  "reasons": [],
+  "obligations": [
+    {
+      "status": "met",
+      "statement": "Session expiry keeps its meaning.",
+      "needs": "proved",
+      "missing": [],
+      "mandatory": true,
+      "level": "proved",
+      "kind": "safety",
+      "id": "expiry",
+      "claims": [
+        {
+          "statement": "An extended session never expires earlier.",
+          "source": "theorem `extend_later`",
+          "report": "Model",
+          "level": "proved",
+          "key": "Model/Expiry"
+        }
+      ]
+    },
+    {
+      "status": "met",
+      "statement": "Charges stay within authorizations.",
+      "needs": "proved",
+      "missing": [],
+      "mandatory": true,
+      "level": "proved",
+      "kind": "safety",
+      "id": "conservation",
+      "claims": [
+        {
+          "statement": "Charged amounts never exceed authorized ones.",
+          "source": "theorem `charged_le_authorized`",
+          "report": "Model",
+          "level": "proved",
+          "key": "Model/Conservation"
+        }
+      ]
+    },
+    {
+      "status": "met",
+      "statement": "Both application versions run on the expanded schema.",
+      "needs": "tested",
+      "missing": [],
+      "mandatory": true,
+      "level": "tested",
+      "kind": "compatibility",
+      "id": "mixed-versions",
+      "claims": [
+        {
+          "statement": "A version 1 application works on the expanded schema.",
+          "source": "replay (9 cases)",
+          "scope": "PostgreSQL 16",
+          "report": "Store",
+          "level": "tested",
+          "key": "Store/v1 app"
+        },
+        {
+          "statement": "A version 2 application works on the expanded schema.",
+          "source": "replay (9 cases)",
+          "scope": "PostgreSQL 16",
+          "report": "Store",
+          "level": "tested",
+          "key": "Store/v2 app"
+        }
+      ]
+    },
+    {
+      "status": "met",
+      "statement": "An interrupted backfill resumes safely.",
+      "needs": "tested",
+      "missing": [],
+      "mandatory": true,
+      "level": "tested",
+      "kind": "recovery",
+      "id": "backfill",
+      "claims": [
+        {
+          "statement": "A retried backfill chunk keeps the invariant.",
+          "source": "theorem `step_preserves`",
+          "report": "Model",
+          "level": "proved",
+          "key": "Model/Retry"
+        },
+        {
+          "statement": "An interrupted batch replays to the model's tables.",
+          "source": "replay (11 schedules)",
+          "scope": "PostgreSQL 16",
+          "report": "Store",
+          "level": "tested",
+          "key": "Store/Interrupted batch"
+        }
+      ]
+    },
+    {
+      "status": "met",
+      "statement": "The migration doesn't block writes.",
+      "needs": "tested",
+      "missing": [],
+      "mandatory": true,
+      "level": "tested",
+      "kind": "operations",
+      "id": "locks",
+      "claims": [
+        {
+          "statement": "The new index takes a lock that blocks writes.",
+          "source": "pg_locks (20 statements)",
+          "scope": "PostgreSQL 16",
+          "report": "Store",
+          "level": "tested",
+          "key": "Store/Lock"
+        }
+      ]
+    },
+    {
+      "status": "met",
+      "statement": "Every queued charge settles.",
+      "needs": "tested",
+      "missing": [],
+      "mandatory": true,
+      "level": "tested",
+      "kind": "liveness",
+      "id": "drain",
+      "claims": [
+        {
+          "statement": "An interrupted batch replays to the model's tables.",
+          "source": "replay (11 schedules)",
+          "scope": "PostgreSQL 16",
+          "report": "Store",
+          "level": "tested",
+          "key": "Store/Interrupted batch"
+        },
+        {
+          "statement": "Every queued charge settles.",
+          "source": "no liveness evidence",
+          "report": "Model",
+          "level": "unknown",
+          "key": "Model/Queue drains"
+        }
+      ]
+    }
+  ],
+  "format": "tribrach.readiness.v1",
+  "assumptions": [
+    {
+      "statement": "The reconciliation worker eventually runs.",
+      "source": "deployment",
+      "report": "Model",
+      "level": "assumed",
+      "key": "Model/Worker runs"
+    }
+  ]
+}

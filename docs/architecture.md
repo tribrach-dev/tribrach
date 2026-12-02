@@ -97,12 +97,114 @@ core; `examples/third-party-instrument` shows one.
 - The core changes only when a format changes, which needs an issue first
   (see GOVERNANCE.md).
 
-## Shared formats (to stabilise first)
+## Shared formats
 
-- Manifest: links, Lean names, host symbols, stamps, format version.
-- Vectors: JSON operation sequences with expected states and outputs.
-- Claims: which properties are proved, which are tested, and by what.
-- Annotation syntax: `//tribrach:link`, `//tribrach:pure`, `//tribrach:stamp`.
+`Tribrach.Export` writes the files instruments read; instruments never read
+Lean. Example: `examples/export-formats`. Instruments prove they read the
+formats the same way by passing `tests/conformance` (see its README);
+`tools/conformance.py` is the reference implementation.
+
+- **Manifest** (`tribrach.manifest.v1`, `schema/manifest.schema.json`): one
+  entry per link with the Lean name, owner id, host symbol and stamp. Built
+  with `lean% Name`, which gives the name and its stamp.
+- **Stamps:** `stamp% Name` hashes the definition and every project
+  constant it uses, followed across files, as 16 hex digits. The toolchain,
+  Tribrach and common libraries are referred to by name only. So a change
+  anywhere upstream in the project moves the stamps of everything
+  downstream. Stamps are stable for one toolchain, so a toolchain bump
+  re-stamps on purpose. On the host side the stamp sits next to the symbol it
+  covers (`//tribrach:stamp`), never in a shared file, so stamping one target
+  can't disturb another.
+- **Vectors** (`tribrach.vectors.v1`, `schema/vectors.schema.json`): cases
+  with a start state, operations as `{"op": name, ...}` objects, and the state
+  after every step. `Model.trace` produces them and `Model.trace_preserves`
+  proves every expected state keeps the model's rules.
+- **Annotations:** `//tribrach:link <LeanName>`, `//tribrach:pure`,
+  `//tribrach:stamp <hex>`; one grammar for every language with `//` line
+  comments, and no space after the `//`, like `//go:` directives.
+- **Export on build:** `#tribrach_export bundle` writes the files while Lean
+  compiles the module holding it. Lake recompiles that module whenever
+  anything it imports changes, so `lake build` keeps the exported files
+  current. CI re-exports and fails if the committed files differ.
+- **Graph** (`tribrach.graph.v1`, committed): every project constant behind
+  the links, with its own hash and what it uses. It is the invalidation
+  graph from Lean definitions to links to host symbols.
+- **Refresh** (`tribrach.refresh.v1`, a build output): what changed since
+  the committed graph and manifest. For each instrument it lists the links
+  to re-check, with the upstream definitions that caused it, for people and
+  CI comments. Instruments report the drift themselves; the refresh report
+  explains it in one place.
+- **Schemas** (`Tribrach.Schema`): a JSON document type described once in
+  Lean, as a shape (`Ty`: booleans, bounded integers, strings with lengths
+  and patterns, constants, enums, arrays, closed objects) plus rules the
+  shape can't say. From it come a JSON Schema (draft 2020-12) for other tools
+  and a checker in Lean (`Schema.accepts`). Rules appear in the schema under
+  `x-tribrach` by Lean name and stamp. String patterns come from a closed
+  list (`Pat`). Each is a pattern tree (`Tribrach.Re`: literals, character
+  sets, sequences, choices, repeats, and `without` for the two refusals
+  `relPath` needs); the schema's regex and the Lean checker are both read off
+  the tree. `tests/conformance/patterns.json` carries the trees, so an
+  instrument runs one generic matcher instead of a checker per pattern, and
+  an adapter can render a pattern in its own dialect (a database `CHECK`, say)
+  instead of trusting a regex dialect. A fuzz run keeps Lean, the reference
+  tree matcher and the regexes in step.
+  `#tribrach_write files` writes the schema on build, like
+  `#tribrach_export`. `schema/capture.schema.json` is generated this way
+  (example: `examples/capture-schema`); the other schemas are still written
+  by hand.
+- **Wire codecs** (`Tribrach.Wire`): a `Codec` puts a message's schema
+  shape, writer and reader side by side, built field by field (`Obj`) and
+  case by case (`Codec.tagged`), so a message is described once. Every
+  decoder checks the shape before reading, so it accepts what the schema
+  accepts. The wire mapping lives here, not in the model: money and 64-bit
+  ids as decimal strings (`Ty.decimal`, bounds under `x-tribrach`), RFC 3339
+  instants read at any offset and written in UTC, and optional fields left
+  out rather than `null`. Example: `examples/dto-parking`.
+  `tests/conformance/wire.json`, written by `tools/WireCases.lean` from the
+  codecs themselves, pins how each primitive reads JSON text and writes it
+  back, so instruments' readers can be checked one primitive at a time.
+  Whole numbers, as JSON numbers or decimal strings, are signed 64-bit
+  whatever their bounds, so every instrument can hold them; integer schemas
+  say `"format": "int64"`.
+- **Versions** (`Tribrach.Version`): one revision of a type to the next,
+  with `upgrade`, a required `downgrade?` and two proofs: every old value
+  comes back unchanged (`forward`), and whatever downgrades upgrades back to
+  itself (`backRead`). `OneWay` is the explicit opt-out. Versions chain
+  (`Version.comp`); `Serves` states that a service at the new revision
+  answers old clients as the old service did, and `Serves.rollback` derives
+  that rolling back is safe. `ReadsOrRefuses` covers a new client and an
+  old server: the old reader takes from a new message exactly what the new
+  reader takes, downgraded, and refuses the rest, never misreading it.
+  Closed objects make this hold on the wire: an object reader refuses any
+  key it doesn't name (`Obj.codec_refuses_unknown`). `Revision.ofVersion` writes the contract
+  history record (kind `extend both`, evidence `checked`) from the version
+  itself. Example: `examples/dto-parking` (`Meters.requestVersion`).
+- **Exchanges** (`tribrach.exchanges.v1`, `schema/exchanges.schema.json`):
+  requests a service handled, what it was given besides the request (clock,
+  ids, stubbed answers), the calls it made with their answers, and the
+  status and response. Hosts replay them against their handlers.
+- **Version cases** (`tribrach.versions.v1`, `schema/versions.schema.json`):
+  what a `Tribrach.Version` means for one message on the wire. Each case is
+  a message as the new revision writes it and the same value as the old
+  revision writes it, or `null` when the old revision can't hold it. Hosts
+  check that the new reader turns the old message into the new one, that
+  the old reader turns the new one into the old one, and that the old
+  reader refuses a message with no old form. Written by
+  `Wire.versionsFile` from `Wire.versionCases`.
+- **Claims** (planned next): which properties are proved, which are tested,
+  and by what.
+
+Value conventions for states and operations, so every host reads them the
+same way:
+
+- Prefer integers in fixed units (per-mille, basis points, microdegrees) to
+  floats.
+- Integers beyond ±2^53 (hashes, 64-bit ids) are written as decimal strings.
+- Enumerations are strings naming the case; absent optionals are `null`.
+- Lists are written in the model's order. If the host's order differs, the
+  model should define a canonical order and the codec should sort by it.
+- `Nat` subtraction truncates at zero; a host using signed integers must
+  match that explicitly.
 
 ## Contract identity and dependencies
 
@@ -163,6 +265,201 @@ versions.
   manifest, one entry per accepted revision, with its compatibility and
   evidence.
 
+## Evidence and reports
+
+Every report uses one vocabulary, weakest to strongest: `refuted` (a
+counterexample or failed check), `unknown`, `assumed` (stated, not
+established), `observed` (measured in a running system), `tested` (cases
+passed), `checked` (every case of a stated finite scope) and `proved` (a
+Lean theorem). Contract records keep their own words, mapped by
+`Level.ofCompat`: `checked` is `proved`, `declared` is `assumed`,
+`structural` is `unknown`.
+
+`Tribrach.Evidence` combines evidence in two ways, both proved never to
+strengthen a claim. For several pieces of evidence for one claim, a
+refutation wins and otherwise the strongest counts, and the result is
+always one of the pieces (`best_mem`, `best_refuted`). For a claim that
+needs several others, the weakest decides (`all_le`). `Claim.ofProof`
+takes the proof term itself, so a `proved` claim can't exist without one.
+
+A `Report` is sections of claims. `Report.main` prints Markdown for a pull
+request (a job summary or one comment) and `tribrach.evidence.v1` JSON.
+`ofCards` and `ofRaces` turn rule cards and interleaving searches into
+claims. A claim can name its contract (`Claim.about`, or
+`Claim.ofRevision` from a revision record, which is `unknown` when stale),
+with the revision and stamp; `Claim.key` matches claims across reports by
+contract id, or by section and subject (`TR0601` when two share a key).
+Printed reports carry `provenance`: the commit (`--commit` or `GITHUB_SHA`),
+the pinned core revision from `lake-manifest.json`, the Lean version and
+`--tool name=version`. Reports kept in the repository leave it out. The format is
+`schema/evidence.schema.json`; `tools/check_captures.py REPORT.json` also
+checks the two rules a schema can't say (the overall level is the weakest
+claim's, and keys are unique), and `tests/conformance/evidence.json`
+(written by `tools/EvidenceCases.lean`) records how levels combine,
+claims are keyed and reports compare.
+
+`lake exe report diff BASE.json HEAD.json` compares a pull request's report
+with its base branch's (`Evidence.diff`, `tribrach.evidence-diff.v1` with
+`--json`, schema `schema/evidence-diff.schema.json`). Each changed claim is
+`refuted` (newly), `weaker` or `stronger` by level, `revised` (the
+contract's revision or stamp changed), `removed` or `added`.
+`diff_reports_weaker` proves that every shared claim that got weaker has an
+entry saying so. `--fail-on weaker,refuted` makes it exit 1, so CI decides
+what blocks.
+
+An owners file (`tribrach.owners.v1`, `schema/owners.schema.json`) says who
+owns which contracts: each rule matches a contract id, a prefix ending in
+`*`, or `*` for everything, and the last match wins (`ownersOf_last`). With
+`--owners FILE` the diff names each entry's owners and lists in `approvals`
+the owners of every claim that got weaker, was refuted or removed, or whose
+contract was revised. Core only says who owns what; requiring their approval
+is the host's job. Example: `examples/booking-race` (`lake exe report`,
+[REPORT.md](../examples/booking-race/REPORT.md)).
+
+### Readiness
+
+A report says what is known; a deployment decision also needs to know
+what must hold, and how strongly. A readiness spec
+(`tribrach.readiness-spec.v1`, `schema/readiness-spec.schema.json`) lists a
+change's obligations. Each has a kind (`safety`, `compatibility`,
+`recovery`, `liveness` or `operations`, reported apart), names the claims
+that discharge it by `Claim.key`, says the weakest level it accepts
+(`needs`), and is mandatory unless it says otherwise.
+
+`lake exe tribrach-ready SPEC.json REPORT.json…` (`Tribrach.Readiness`)
+reads the obligations against any number of evidence reports, for example
+core's model report beside an adapter's store run and a deployment
+preflight. A key is taken from the first report that has it. Each
+obligation is:
+
+- `blocked` when one of its claims is refuted (`refuted_blocks`);
+- `unresolved` when a claim is missing (`missing_unresolved`), it lists
+  none, or its weakest claim is below `needs`;
+- `met-assuming` when it is met but rests on an `assumed` claim;
+- `met` otherwise.
+
+Its level is its weakest claim's, never better (`Obligation.level_le`), so
+a passing test beside an unknown liveness claim leaves the obligation
+unknown. The verdict is `not-ready` when a mandatory obligation is blocked
+or unresolved (`not_ready_of_open`), `ready-assuming` when one is met only
+by assumption, and `ready` exactly when every mandatory one is met
+(`ready_iff`). Every assumed claim in the reports is listed, used or not.
+Each finding keeps its source (a theorem, a test run with its scope, a
+measurement), its report, and that report's provenance. Counterexample
+traces of refuted claims are printed in full.
+
+The output is Markdown, or `tribrach.readiness.v1` with `--json`
+(`schema/readiness.schema.json`; `tools/check_captures.py` also checks that
+statuses, levels, the verdict and the reasons follow from the claims
+listed). It exits 0 when ready, 1 when not, and with `--strict` also 1 when
+ready only by assumption. `tests/conformance/readiness.json` (written by
+`tools/ReadinessCases.lean`) holds specs, reports and the assessment for
+each, with a Python reference in `tools/conformance.py`. Errors: `TR0701`
+(a spec that can't be read), `TR0702` (no reports).
+
+## Tables and store adapters
+
+`Tribrach.Table` is the contract between the core and store adapters. It
+holds no database code.
+
+- **Tables from types.** `Table.ofTy` turns an object `Ty` into columns and
+  named checks. Required fields are not null. A `decimal` (money) is an
+  integer column, an instant is integer seconds in UTC, and nested values
+  are a JSON column whose shape is one check. Keys are declared alongside:
+  a primary key, unique keys, and foreign keys with a delete rule
+  (`restrict`, `cascade`, `setNull`). `Table.issues` reports bad keys
+  (`TR0501` to `TR0505`).
+- **Capabilities.** An adapter declares what its store enforces
+  (`Capability`, with patterns named one by one). `split` sends every other
+  check to the app's decoders, and `split_iff` proves that the two halves
+  together accept exactly the rows the table accepts.
+- **Behaviour.** `Db.insert` and `Db.delete` are the reference semantics
+  for checks, keys and delete rules. `tests/conformance/tables.json`
+  (written by `tools/TableCases.lean`) records them on neutral tables; an
+  adapter creates the tables in a real store and must reach the same rows
+  or refuse the same step for the same reason. Before writing, the tool
+  checks that every row's table checks agree with the object type's own
+  `Ty.check`, so store rules and wire rules can't drift apart.
+- **Migrations.** `Db.migrate` moves a store to new tables: each kept row
+  is projected onto the new columns (new ones null, dropped ones gone),
+  dropped tables' rows go, and every row is inserted again in table order,
+  so a migration is refused for exactly the reason an insert would be (a
+  column made required while a row has it null, a new unique key two rows
+  share). A `migrate` step names a version from `tables.json`'s
+  `versions`; later steps use its tables (`runStepsIn`).
+
+Adapters for particular stores live in `tribrach-data`. Example:
+`examples/parking-postgres` stores the DTO example's parking sessions,
+proves the stored rows keep the business invariants
+(`Parking.Store.persist_preserves`), and exports model and constraint cases
+in the `tables.json` format for an adapter to replay.
+
+**Facets and linters.** `Tribrach.StoreFacets` names the operational
+properties of a schema change (`tribrach.store-facets.v1`): whether it
+rewrites a table, the lock it takes, whether a constraint is validated in
+place, whether an index builds online, with the safer form when there is
+one. A keyword catalog gives facet values per statement when no database is
+at hand. Linter mappings say where a migration linter's report keeps each
+finding and which facets its rules are about, so `Linter.claims` turns the
+linter a project already runs into evidence: a claim per facet and file,
+refuted by a finding (`claimFor_refuted_iff`), tested otherwise. Core holds
+the format and neutral cases; facet content and real tools' mappings live
+in `tribrach-data`, and importers live in the instruments.
+**Run plans.** `Tribrach.StorePlan` is the format a runner executes against
+a real store (`tribrach.store-plan.v1`). A plan names the store, dialect
+and server versions, a setup script, and cases. Each case lists its
+sessions and steps; a step runs SQL with parameters, waits on a session,
+begins, commits or rolls back, or asks a probe (`locks`, `rewrite`,
+`invalidIndexes`), and says what must happen: `ok`, a refusal (core's
+reason plus the code and constraint the store reports), `blocks` within a
+time, rows, or a value. There are no loops or branches, so any language
+can run a plan. A runner writes what it saw (`tribrach.store-run.v1`).
+`Plan.outcomes` compares the two, stopping a case at its first difference,
+and `Plan.evidence` turns that into a claim: `refuted` if any case differs,
+`tested` if every case agrees, otherwise `unknown` (`claim_refuted_iff`,
+`claim_tested_iff`). Plans themselves are written by data packs; runners
+live in the language instruments.
+**Dialects.** `Tribrach.StoreDialect` says how one store spells tables, as
+data (`tribrach.store-dialect.v1`): a type per column kind, statement
+templates with `{key}` placeholders, quoting, constraint names, the
+expression for each check kind the store enforces natively, error codes
+mapped to core's refusal reasons, and the query for each run-plan probe.
+`render` turns tables into setup SQL, the names a store will report, and the
+checks left to the app; `plan_iff` proves the store's and the app's checks
+together accept exactly the table's rows. `refusal` reads a store's code and
+constraint name back as core's refusal. `planOf` (`Tribrach.StorePlanGen`)
+is the one plan generator every SQL store shares: it turns table cases, such
+as the suite in `Tribrach.TableSuite`, into a run plan whose expectations
+come from core's reference store, with the code and constraint the dialect
+says the store reports for each refusal. Dialects don't render `migrate`
+steps yet, so `planOf` refuses a case with one; `TableSuite.cases` leaves
+the migration cases (`migrateCases`) out. Core holds the format, the renderer
+and neutral cases; real stores' dialects live in `tribrach-data`.
+
+## Logic layer
+
+`Tribrach.Logic` is a small Datalog engine with "unless" (negated) atoms.
+The engine is untrusted: each answer carries a why tree, and `Why.check`, a
+much smaller checker proved sound by `Why.check_sound`, re-verifies it.
+
+- **One stage.** `saturate` runs every rule together, so an "unless" may
+  only use given predicates. Over a derived predicate it would be read
+  before that predicate is complete; `saturate` reports this as `TR0302`
+  in `Result.issues`, along with unsafe rules (`TR0301`) and repeated rule
+  names (`TR0304`).
+- **Strata.** `Tribrach.Stratified` splits rules so that every predicate an
+  "unless" uses is derived entirely in a lower stratum, and `run` saturates
+  each stratum on top of the one below. A cycle through negation has no
+  strata and is refused (`TR0303`). `Run.check` re-checks every stratum's
+  trees and also that each stratum is closed under its rules, so the engine
+  missed nothing. `Run.check_iff` proves that a checked run holds exactly
+  the facts of the stratified program (`Perfect`), so "unless p" in a
+  checked run means "p does not follow from the strata below".
+- **Why trees across strata.** `Run.why?` replaces each leaf that a lower
+  stratum derived with that stratum's tree, so a full tree ends at given
+  facts. `Run.explain` reads an "unless" over a derived predicate as
+  "nothing derives ...".
+
 ## Feedback triage
 
 `Tribrach.Triage` replays a user's feedback report against a model and sorts
@@ -200,6 +497,44 @@ names the environment variable for each token, never the token itself.
 `examples/feedback-sources` shows offline stubs; live connectors belong in a
 separate repository, like the instruments.
 
+## Rule cards
+
+`Tribrach.Cards` turns a model's rules into a page someone who doesn't read
+Lean can check. A project supplies a `Setup` for its `Model`:
+
+- the operations to search, a start state and a depth bound;
+- how states and operations are shown, and a finite set of outcomes
+  (including broken states) to try when asking whether a rule can say no;
+- its rules (`applies`, `holds`), seeded bugs, "Did you know?" questions
+  (each with its own memo) and finding fixtures;
+- optionally, the page's project-specific wording (`Text`).
+
+The library searches every state reachable in up to `depth` operations,
+builds a card per rule (allowed examples, the first example per seeded bug
+it catches, a rejection witness), and answers questions with a tabled
+breadth-first search, so a "no" over all reachable situations is complete.
+Findings keep the split between vacuity and mutation coverage:
+
+- a model violation, a rule that never applies and a rule that never says no
+  fail the build;
+- a rule no seeded bug breaks is a coverage finding about the bug list and
+  is only reported.
+
+**Interleavings.** `Tribrach.Interleave` splits each operation into steps
+over the shared state and the operation's local state (`Steps`). From every
+reachable state it starts two to `width` operations together and tries
+every interleaving, visiting each situation once. It reports a shortest
+trace that breaks an invariant, ends in a state no one-at-a-time order
+gives (not serialisable), or doesn't finish. A fix such as a conditional
+write is another `Steps`, so the same search shows it closes the race. A
+"no" is complete within the bound, and reported as checked, not proved.
+Example: `examples/booking-race`.
+
+`Setup.main` gives a ready-made command (`--write`, `--check`, `--json`),
+and `Setup.json` emits `tribrach.cards.v1`. The cards are checked over the
+search, not proved. Examples: `examples/feedback-triage` and the smaller
+`examples/rule-cards`.
+
 ## Build plan
 
 Tribrach is written fresh against this design and its own neutral examples.
@@ -207,7 +542,7 @@ It does not copy code from any application, and nothing here depends on one.
 Applications adopt released versions and migrate their own annotations to the
 `//tribrach:` syntax as their own work.
 
-1. Core formats and exporters (manifest, vectors, stamps, claims).
+1. Core formats and exporters: manifest, vectors and stamps (done), claims.
 2. `tribrach-go`: `go vet` analyzer and vector replay.
 3. `tribrach-swift`: SwiftSyntax analyzer, SwiftPM plugins and vector replay.
 4. `tribrach-data`: data contracts and adapters, demonstrated on a neutral

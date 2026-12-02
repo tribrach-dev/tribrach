@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tribrach-dev/tribrach/schema/owners.schema.json",
+  "title": "Tribrach contract owners, version 1",
+  "description": "Who owns which contracts (Tribrach.Evidence.OwnerRule). A rule's match is a contract id, a prefix ending in * (meters.*), or * alone, which also covers claims without a contract. The last rule that matches wins. Core only says who owns what; a host (a CI step, a review app) decides whether to require their approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "rules"],
+  "properties": {
+    "format": { "const": "tribrach.owners.v1" },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["match", "owners"],
+        "properties": {
+          "match": { "type": "string", "pattern": "^(\\*|[^*]+\\*?)$" },
+          "owners": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 },
+            "description": "Users or teams, in whatever form the host understands."
+          }
+        }
+      }
+    }
+  }
+}

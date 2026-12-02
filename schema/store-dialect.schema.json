@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tribrach-dev/tribrach/schema/store-dialect.schema.json",
+  "title": "Tribrach store dialect, version 1",
+  "description": "How one store spells core's tables and reports refusals (Tribrach.StoreDialect). Templates use {key} placeholders filled in one pass; tools/check_captures.py checks that each template names only the keys it is given (TR0801).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "store",
+    "id",
+    "servers",
+    "ident",
+    "literal",
+    "types",
+    "templates",
+    "onDelete",
+    "naming",
+    "checks",
+    "errors",
+    "probes"
+  ],
+  "properties": {
+    "format": {
+      "const": "tribrach.store-dialect.v1"
+    },
+    "store": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The kind of store."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The dialect's id, as run plans name it."
+    },
+    "servers": {
+      "type": "string",
+      "description": "Server versions the dialect covers."
+    },
+    "ident": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "stop",
+        "escape"
+      ],
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "stop": {
+          "type": "string"
+        },
+        "escape": {
+          "type": "string"
+        }
+      },
+      "description": "How names are quoted."
+    },
+    "literal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "stop",
+        "escape"
+      ],
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "stop": {
+          "type": "string"
+        },
+        "escape": {
+          "type": "string"
+        }
+      },
+      "description": "How string literals are quoted."
+    },
+    "types": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bool",
+        "int",
+        "text",
+        "instant",
+        "json"
+      ],
+      "properties": {
+        "bool": {
+          "type": "string"
+        },
+        "int": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "instant": {
+          "type": "string"
+        },
+        "json": {
+          "type": "string"
+        }
+      },
+      "description": "The store's column type for each core column kind."
+    },
+    "templates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "createTable",
+        "itemSep",
+        "column",
+        "notNull",
+        "primaryKey",
+        "unique",
+        "foreignKey",
+        "check",
+        "insert",
+        "delete",
+        "select",
+        "param",
+        "keyEq",
+        "orderBy",
+        "orderText",
+        "listSep",
+        "conj",
+        "boolFalse",
+        "boolTrue"
+      ],
+      "properties": {
+        "createTable": {
+          "type": "string"
+        },
+        "itemSep": {
+          "type": "string"
+        },
+        "column": {
+          "type": "string"
+        },
+        "notNull": {
+          "type": "string"
+        },
+        "primaryKey": {
+          "type": "string"
+        },
+        "unique": {
+          "type": "string"
+        },
+        "foreignKey": {
+          "type": "string"
+        },
+        "check": {
+          "type": "string"
+        },
+        "insert": {
+          "type": "string"
+        },
+        "delete": {
+          "type": "string"
+        },
+        "select": {
+          "type": "string"
+        },
+        "param": {
+          "type": "string"
+        },
+        "keyEq": {
+          "type": "string"
+        },
+        "orderBy": {
+          "type": "string"
+        },
+        "orderText": {
+          "type": "string"
+        },
+        "listSep": {
+          "type": "string"
+        },
+        "conj": {
+          "type": "string"
+        },
+        "boolFalse": {
+          "type": "string"
+        },
+        "boolTrue": {
+          "type": "string"
+        }
+      }
+    },
+    "onDelete": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "restrict"
+      ],
+      "properties": {
+        "restrict": {
+          "type": "string"
+        },
+        "cascade": {
+          "type": "string"
+        },
+        "setNull": {
+          "type": "string"
+        }
+      },
+      "description": "What follows a foreign key per delete rule; a rule left out is one the store can't enforce."
+    },
+    "naming": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primaryKey",
+        "unique",
+        "foreignKey",
+        "check",
+        "notNull"
+      ],
+      "properties": {
+        "primaryKey": {
+          "type": "string"
+        },
+        "unique": {
+          "type": "string"
+        },
+        "foreignKey": {
+          "type": "string"
+        },
+        "check": {
+          "type": "string"
+        },
+        "notNull": {
+          "type": "string"
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "range": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "string"
+            },
+            "max": {
+              "type": "string"
+            }
+          }
+        },
+        "length": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "string"
+            },
+            "max": {
+              "type": "string"
+            }
+          }
+        },
+        "multipleOf": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "names",
+            "expr"
+          ],
+          "properties": {
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "expr": {
+              "type": "string"
+            }
+          }
+        },
+        "oneOf": {
+          "type": "string"
+        },
+        "equals": {
+          "type": "string"
+        }
+      },
+      "description": "Check kinds the store enforces natively; the rest are the app's."
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "reason"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "on": {
+            "enum": [
+              "insert",
+              "delete",
+              "any"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "check",
+              "primary-key",
+              "unique",
+              "foreign-key",
+              "restrict",
+              "unknown-column",
+              "unknown-table"
+            ]
+          },
+          "lookup": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "notNull",
+              "primaryKey",
+              "unique",
+              "foreignKey",
+              "check"
+            ],
+            "description": "The kind of constraint the code is for, when the store reports kinds with different codes."
+          }
+        }
+      }
+    },
+    "probes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "locks",
+        "rewrite",
+        "invalidIndexes"
+      ],
+      "properties": {
+        "locks": {
+          "type": "string"
+        },
+        "rewrite": {
+          "type": "string"
+        },
+        "invalidIndexes": {
+          "type": "string"
+        }
+      },
+      "description": "Query text for each run-plan probe."
+    }
+  }
+}

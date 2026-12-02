@@ -17,8 +17,47 @@ jobs:
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the JSON Schema validator for example checks
+        run: pip install --quiet "jsonschema==4.26.0"
       - name: Build core
         run: lake build
+      - name: Wire conformance cases match the codecs
+        run: lake env lean --run tools/WireCases.lean
+      - name: Table conformance cases match Tribrach.Table
+        run: lake env lean --run tools/TableCases.lean
+      - name: Evidence keys, revision claims and provenance
+        run: lake env lean tools/EvidenceChecks.lean
+      - name: Evidence conformance cases match Tribrach.Evidence
+        run: lake env lean --run tools/EvidenceCases.lean
+      - name: Store facet conformance cases match Tribrach.StoreFacets
+        run: lake env lean --run tools/StoreFacetsCases.lean
+      - name: Store plan conformance cases match Tribrach.StorePlan
+        run: lake env lean --run tools/StorePlanCases.lean
+      - name: Store dialect conformance cases match Tribrach.StoreDialect
+        run: lake env lean --run tools/StoreDialectCases.lean
+      - name: Readiness conformance cases match Tribrach.Readiness
+        run: lake env lean --run tools/ReadinessCases.lean
+      - name: A readiness assessment follows its schema and exits by verdict
+        run: |
+          lake build tribrach-ready
+          python - "$RUNNER_TEMP" <<'PY'
+          import json, pathlib, sys
+          out = pathlib.Path(sys.argv[1])
+          for c in json.loads(pathlib.Path("tests/conformance/readiness.json").read_text())["cases"]:
+              if c["id"] in ("ready", "refuted"):
+                  (out / f"{c['id']}.spec.json").write_text(json.dumps(c["spec"]))
+                  for i, r in enumerate(c["reports"]):
+                      (out / f"{c['id']}.{i}.json").write_text(json.dumps(r))
+          PY
+          lake exe tribrach-ready "$RUNNER_TEMP/ready.spec.json" "$RUNNER_TEMP"/ready.[0-9].json --json > "$RUNNER_TEMP/ready.out.json"
+          if lake exe tribrach-ready "$RUNNER_TEMP/refuted.spec.json" "$RUNNER_TEMP"/refuted.[0-9].json --json > "$RUNNER_TEMP/refuted.out.json"; then
+            echo "a refuted obligation must exit 1"; exit 1
+          fi
+          lake exe tribrach-ready "$RUNNER_TEMP/refuted.spec.json" "$RUNNER_TEMP"/refuted.[0-9].json >> "$GITHUB_STEP_SUMMARY" || true
+          python tools/check_captures.py "$RUNNER_TEMP/ready.out.json" "$RUNNER_TEMP/refuted.out.json"
       - name: Build examples
         run: |
           for d in examples/*/; do
@@ -45,6 +84,14 @@ jobs:
           cd bench/taubench/policy
           lake build
           .lake/build/bin/policy table
+      - name: A printed report and its diff follow the evidence schemas
+        run: |
+          cd examples/booking-race
+          lake exe report --json --tool ci=github-actions > "$RUNNER_TEMP/evidence.json"
+          lake exe report diff "$RUNNER_TEMP/evidence.json" "$RUNNER_TEMP/evidence.json" --json --fail-on weaker,refuted --owners ../../tests/owners/valid/layered.json > "$RUNNER_TEMP/diff.json"
+          lake exe report diff "$RUNNER_TEMP/evidence.json" "$RUNNER_TEMP/evidence.json"
+          cd ../..
+          python tools/check_captures.py "$RUNNER_TEMP/evidence.json" "$RUNNER_TEMP/diff.json"
       - name: No sorry or new axioms
         run: |
           if grep -rnE '\bsorry\b|^\s*axiom\s' --include='*.lean' Tribrach examples bench; then
@@ -62,6 +109,8 @@ jobs:
         run: |
           pip install --quiet "jsonschema==4.26.0"
           python tools/check_captures.py
+      - name: Check instrument conformance cases
+        run: python tools/conformance.py
 
   dco:
     if: github.event_name == 'pull_request'

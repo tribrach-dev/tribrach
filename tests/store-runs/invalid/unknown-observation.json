@@ -1,0 +1,74 @@
+{
+  "server": "Example SQL 1.0",
+  "format": "tribrach.store-run.v1",
+  "cases": [
+    {
+      "observed": [
+        "done",
+        {
+          "rows": [
+            {
+              "qty": 2,
+              "id": "a"
+            }
+          ]
+        }
+      ],
+      "id": "insert-and-read"
+    },
+    {
+      "observed": [
+        {
+          "refused": {
+            "constraint": "items_c1",
+            "code": "23514"
+          }
+        },
+        {
+          "rows": []
+        }
+      ],
+      "id": "check-refused"
+    },
+    {
+      "observed": [
+        "ok",
+        {
+          "refused": {
+            "constraint": "items_pkey",
+            "code": "23505"
+          }
+        }
+      ],
+      "id": "duplicate-refused"
+    },
+    {
+      "observed": [
+        "ok",
+        "ok",
+        "blocked",
+        "ok",
+        {
+          "refused": {
+            "constraint": "items_pkey",
+            "code": "23505"
+          }
+        }
+      ],
+      "id": "writer-waits"
+    },
+    {
+      "observed": [
+        "ok",
+        "ok",
+        {
+          "value": [
+            "ShareLock"
+          ]
+        },
+        "ok"
+      ],
+      "id": "index-lock"
+    }
+  ]
+}

@@ -25,30 +25,68 @@ each language or domain check that real code matches it.
   agrees with a proved model on everything we can generate and check, and that
   you'll hear about it when either side changes.
 
-## Layout
+## What core has today
 
-| Part | What it is | Where |
+Everything below is in this repo, built by `lake build` and checked in CI.
+
+| Area | Modules | What it does |
 | --- | --- | --- |
-| Core | Lean library for models, rules and links; exporters for manifests, test vectors and stamps; the `tribrach` runner | this repo |
-| `tribrach-go` | Go instrument: `go vet` analyzer for links, purity, drift and stamps; vector replay | planned repo |
-| `tribrach-swift` | Swift instrument: SwiftSyntax analyzer, SwiftPM build and command plugins; vector replay | planned repo |
-| `tribrach-data` | Data pack: stored-data rules, operation replay against real stores, and migrations with data contracts (forward/rollback reads, repair on read, recovery plans, older writers), persisted-field diff, golden records, rollback challenge; adapters for SwiftData, Firestore, SQLite | planned repo |
+| Models and proofs | `Model`, `Relation`, `Interleave`, `Cards` | A model is a state, its rules and its operations; each operation is proved to keep the rules, and any sequence follows. Relational contracts allow refusals, failures and several outcomes; interleaving search finds races between steps; rule cards show each rule at work against seeded bugs. |
+| Links to code | `Link`, `Export`, `Package` | Lean definitions linked to host symbols, with stamps for drift. A project's exporter writes the manifest, replay vectors and dependency graph that instruments read, so instruments never read Lean. |
+| Contracts and change | `Contract`, `Impact`, `Version` | Stable contract ids and revisions; when one changes, every contract that relied on it gets a proved or derived verdict with a checked why tree. `Version` gives one change in both directions, with proofs that old and new readers and writers agree. |
+| Wire and schemas | `Schema`, `Pattern`, `Wire` | JSON types described once in Lean: the JSON Schema, the codecs, and pattern trees for strings all come from one description. |
+| Stores | `Table`, `TableSuite`, `StorePlan`, `StoreDialect`, `StorePlanGen`, `StoreFacets` | A reference store for tables made from the same types (checks, keys, foreign keys, delete rules, migrations); run plans a runner executes against a real store; dialects saying how a store spells and reports them; one plan generator for every SQL store; facets of schema changes (locks, rewrites) and mappings from existing migration linters onto them. |
+| Evidence and readiness | `Evidence`, `Readiness` | Every result as a claim with a level, from proved through checked, tested, observed and assumed to unknown and refuted; reports, their diffs, and owners; `lake exe tribrach-ready` reads reports against what a change needs and gives a verdict. |
+| Reasoning and feedback | `Logic`, `WhyNot`, `Stratified`, `Triage` | Datalog with checked why trees and why-not answers; replaying user feedback against a model to tell code bugs from spec questions. |
 
-Language instruments live in their own repos because Swift packages must sit at
-a repo root and Lean's package index lists one package per repo.
+Formats are versioned (`tribrach.<name>.v1`), with schemas in
+[schema/](schema), goldens in [tests/](tests) and conformance cases every
+instrument must pass in [tests/conformance](tests/conformance).
 
-Examples are in [examples/](examples), formats in [docs/formats](docs/formats)
-and [schema/](schema), conformance goldens in [tests/](tests), and benchmarks
-in [bench/](bench) (for example, whether why-queries save an agent effort when
-diagnosing bugs: [bench/why-queries](bench/why-queries)).
+## Repos
+
+| Repo | What it is |
+| --- | --- |
+| `tribrach` (this repo) | The Lean core: models, proofs, formats, reference semantics and conformance cases |
+| [tribrach-go](https://github.com/tribrach-dev/tribrach-go) | Go instrument: `go vet` analyzer for links, purity, drift and stamps; vector and exchange replay; `tribrach-run`, which runs store plans on PostgreSQL; `tribrach-go claims`, which turns a linter's report into evidence |
+| [tribrach-swift](https://github.com/tribrach-dev/tribrach-swift) | Swift instrument: SwiftSyntax analyzer and SwiftPM plugins for links, purity, drift and stamps; vector replay |
+| [tribrach-data](https://github.com/tribrach-dev/tribrach-data) | What Tribrach knows about real stores, as data and no drivers: PostgreSQL 13 to 17 dialect, facets and squawk mapping, and plans made from core's cases, run in CI on every supported server |
+
+Instruments read only core's formats and pass its conformance cases; format
+changes start here. Language instruments live in their own repos because
+Swift packages must sit at a repo root and Lean's package index lists one
+package per repo.
+
+## Examples
+
+Each folder in [examples/](examples) is a self-contained, neutral project CI
+builds. Good places to start:
+
+- `counter`: the smallest model, proved;
+- `dto-parking`: contracts as the source of DTOs for two services, with
+  versioned messages and proofs that compose;
+- `parking-postgres`: the same sessions stored in tables, with proofs about
+  the stored rows, a version 2 migration by expand and contract, crash
+  recovery, and a backfill under concurrent writes;
+- `booking-race`: a race found by interleaving search, and the report built
+  from proofs, cards and searches.
+
+## Benchmarks
+
+[bench/](bench) holds studies of what Tribrach changes for coding agents:
+whether why-queries save effort when diagnosing bugs and over long sessions
+([bench/why-queries](bench/why-queries)), writing a spec before a feature
+([bench/featbench](bench/featbench)), and a policy guard for a customer-service
+agent ([bench/taubench](bench/taubench)).
 
 See [docs/architecture.md](docs/architecture.md) for the design and
-[docs/roadmap.md](docs/roadmap.md) for what ships when.
+[docs/roadmap.md](docs/roadmap.md) for what's next.
 
 ## Try the core
 
 ```sh
 lake build
+lake env lean --run tools/TableCases.lean   # one of the conformance checks
 ```
 
 `examples/counter` shows the smallest model: a counter that never passes

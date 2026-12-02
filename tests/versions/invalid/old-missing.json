@@ -1,0 +1,19 @@
+{
+  "format": "tribrach.versions.v1",
+  "contract": "lamp.set",
+  "message": "request",
+  "from": 1,
+  "to": 2,
+  "schemas": {
+    "old": "https://example.com/lamp/lamp.set.v1.request.json",
+    "new": "https://example.com/lamp/lamp.set.v2.request.json"
+  },
+  "lean": "Lamp.requestVersion",
+  "cases": [
+    {
+      "new": {
+        "on": true
+      }
+    }
+  ]
+}

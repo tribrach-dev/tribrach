@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tribrach-dev/tribrach/schema/store-plan.schema.json",
+  "title": "Tribrach store run plan, version 1",
+  "description": "What a runner executes against a real store and what must happen at each step (Tribrach.StorePlan.Plan). Case ids are unique and every step's session is one of its case's sessions, which tools/check_captures.py checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "store", "dialect", "servers", "claim", "setup", "cases"],
+  "properties": {
+    "format": { "const": "tribrach.store-plan.v1" },
+    "store": { "type": "string", "minLength": 1, "description": "The kind of store, such as postgres." },
+    "dialect": { "type": "string", "minLength": 1, "description": "The dialect the SQL was written in." },
+    "servers": { "type": "string", "description": "Server versions the plan was made for, such as >=13 <18." },
+    "source": { "type": "string", "description": "Where the cases came from, such as a core file and revision." },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["section", "subject", "statement"],
+      "description": "The evidence claim a run of this plan supports.",
+      "properties": { "section": { "type": "string" }, "subject": { "type": "string" }, "statement": { "type": "string" } }
+    },
+    "setup": { "type": "array", "items": { "type": "string" }, "description": "Statements that create the schema, run before each case." },
+    "cases": { "type": "array", "items": { "$ref": "#/$defs/case" } }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "about", "sessions", "steps"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "about": { "type": "string" },
+        "sessions": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["session", "expect"],
+      "properties": {
+        "session": { "type": "string" },
+        "expect": { "$ref": "#/$defs/expect" },
+        "sql": { "type": "string" },
+        "params": { "type": "array" },
+        "await": { "const": true },
+        "begin": { "const": true },
+        "commit": { "const": true },
+        "rollback": { "const": true },
+        "probe": { "enum": ["locks", "rewrite", "invalidIndexes"] },
+        "args": { "type": "array" }
+      },
+      "oneOf": [
+        { "required": ["sql"] }, { "required": ["await"] }, { "required": ["begin"] },
+        { "required": ["commit"] }, { "required": ["rollback"] }, { "required": ["probe"] }
+      ],
+      "additionalProperties": false
+    },
+    "expect": {
+      "oneOf": [
+        { "const": "ok" },
+        {
+          "type": "object", "additionalProperties": false, "required": ["refused", "code"],
+          "properties": {
+            "refused": {
+              "type": "object", "additionalProperties": false, "required": ["reason", "detail"],
+              "properties": { "reason": { "type": "string" }, "detail": { "type": "string" } },
+              "description": "Core's refusal (tribrach.tables.v1 reasons)."
+            },
+            "code": { "type": "string", "minLength": 1, "description": "The code the store must report, such as a SQLSTATE." },
+            "constraint": { "type": "string", "minLength": 1, "description": "The constraint the store must name." }
+          }
+        },
+        { "type": "object", "additionalProperties": false, "required": ["blocks"], "properties": { "blocks": { "type": "integer", "minimum": 1, "description": "Milliseconds to wait before calling it blocked." } } },
+        { "type": "object", "additionalProperties": false, "required": ["rows"], "properties": { "rows": { "type": "array", "items": { "type": "object" } } } },
+        { "type": "object", "additionalProperties": false, "required": ["value"], "properties": { "value": true } }
+      ]
+    }
+  }
+}

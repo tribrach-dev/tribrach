@@ -1,0 +1,134 @@
+{
+  "types": {
+    "text": "TEXT",
+    "json": "JSON",
+    "int": "BIGINT",
+    "instant": "BIGINT",
+    "bool": "BOOLEAN"
+  },
+  "templates": {
+    "unique": "CONSTRAINT {name} UNIQUE ({columns})",
+    "select": "SELECT {columns} FROM {table} ORDER BY {order}",
+    "primaryKey": "CONSTRAINT {name} PRIMARY KEY ({columns})",
+    "param": "${n}",
+    "orderText": "{column} COLLATE BINARY",
+    "orderBy": "{column}",
+    "notNull": " NOT NULL",
+    "listSep": ", ",
+    "keyEq": "{column} = {param}",
+    "itemSep": ", ",
+    "insert": "INSERT INTO {table} ({columns}) VALUES ({values})",
+    "foreignKey": "CONSTRAINT {name} FOREIGN KEY ({columns}) REFERENCES {refTable} ({refColumns}) ON DELETE {onDelete}",
+    "delete": "DELETE FROM {table} WHERE {key}",
+    "createTable": "CREATE TABLE {table} ({items})",
+    "conj": " AND ",
+    "column": "{column} {type}{notNull}",
+    "check": "CONSTRAINT {name} CHECK ({expression})",
+    "boolTrue": "TRUE",
+    "boolFalse": "FALSE"
+  },
+  "store": "example",
+  "servers": ">=1 <3",
+  "probes": {
+    "rewrite": "SELECT generation FROM example_files WHERE name = $1",
+    "locks": "SELECT mode FROM example_locks WHERE session = $1",
+    "invalidIndexes": "SELECT name FROM example_indexes WHERE valid = FALSE"
+  },
+  "onDelete": {
+    "setNull": "SET NULL",
+    "restrict": "RESTRICT",
+    "cascade": "CASCADE"
+  },
+  "naming": {
+    "unique": "{table}_u{n}",
+    "primaryKey": "{table}_pkey",
+    "notNull": "{table}.{column}",
+    "maxLength": 63,
+    "foreignKey": "{table}_f{n}",
+    "check": "{table}_c{n}"
+  },
+  "literal": {
+    "stop": "'",
+    "start": "'",
+    "escape": "''"
+  },
+  "ident": {
+    "stop": "\"",
+    "start": "\"",
+    "escape": "\"\""
+  },
+  "id": "example.broken.v1",
+  "format": "tribrach.store-dialect.v1",
+  "errors": [
+    {
+      "reason": "check",
+      "on": "any",
+      "lookup": true,
+      "kind": "check",
+      "code": "23514"
+    },
+    {
+      "reason": "check",
+      "on": "any",
+      "lookup": true,
+      "kind": "notNull",
+      "code": "23502"
+    },
+    {
+      "reason": "primary-key",
+      "on": "any",
+      "lookup": true,
+      "code": "23505"
+    },
+    {
+      "reason": "unique",
+      "on": "any",
+      "lookup": true,
+      "code": "23505"
+    },
+    {
+      "reason": "foreign-key",
+      "on": "insert",
+      "lookup": true,
+      "code": "23503"
+    },
+    {
+      "reason": "restrict",
+      "on": "delete",
+      "lookup": true,
+      "code": "23503"
+    },
+    {
+      "reason": "unknown-table",
+      "on": "any",
+      "lookup": false,
+      "code": "X0001"
+    },
+    {
+      "reason": "unknown-column",
+      "on": "any",
+      "lookup": false,
+      "code": "X0002"
+    }
+  ],
+  "checks": {
+    "range": {
+      "min": "{column} >= {min}",
+      "max": "{column} <= {max}"
+    },
+    "pattern": {
+      "names": [
+        "slug",
+        "hex16"
+      ],
+      "expr": "{column} MATCHES {regex}"
+    },
+    "oneOf": "{column} IN ({values})",
+    "multipleOf": "MOD({column}, {n}) = 0",
+    "length": {
+      "min": "LENGTH({column}) >= {min}",
+      "max": "LENGTH({column}) <= {max}"
+    },
+    "equals": "{column} = {value}"
+  }
+}

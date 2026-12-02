@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tribrach-dev/tribrach/schema/readiness-spec.schema.json",
+  "title": "Tribrach readiness spec, version 1",
+  "description": "What a change (a migration, a release) must establish before it is ready, as Tribrach.Readiness.specFromJson? reads it. Each obligation names the evidence claims that discharge it, by key (Claim.key: contract:<id>, or <section>/<subject>), and the weakest level it accepts. Obligation ids are unique, which tools/check_captures.py checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "title", "obligations"],
+  "properties": {
+    "format": { "const": "tribrach.readiness-spec.v1" },
+    "title": { "type": "string", "description": "The change, e.g. a migration from one schema version to the next." },
+    "obligations": { "type": "array", "items": { "$ref": "#/$defs/obligation" } }
+  },
+  "$defs": {
+    "kind": {
+      "enum": ["safety", "compatibility", "recovery", "liveness", "operations"],
+      "description": "What the obligation is about (Tribrach.Readiness.Kind). Each kind is reported apart."
+    },
+    "obligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "statement", "claims", "needs"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "$ref": "#/$defs/kind" },
+        "statement": { "type": "string", "description": "The obligation, in plain English." },
+        "claims": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Keys of the claims that together discharge it. An obligation with none is never met."
+        },
+        "needs": {
+          "$ref": "https://github.com/tribrach-dev/tribrach/schema/evidence.schema.json#/$defs/level",
+          "description": "The weakest level each claim may have."
+        },
+        "mandatory": { "type": "boolean", "default": true, "description": "An optional obligation is reported but doesn't decide readiness." }
+      }
+    }
+  }
+}

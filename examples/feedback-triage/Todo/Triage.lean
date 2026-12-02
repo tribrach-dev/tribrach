@@ -14,7 +14,7 @@ open Lean Tribrach
 namespace Todo
 
 /-- The to-do list as a Tribrach model: item ids are unique. -/
-def model : Model where
+abbrev model : Model where
   State := List Item
   Inv := fun s => uniqueIds s = true
   Op := Op

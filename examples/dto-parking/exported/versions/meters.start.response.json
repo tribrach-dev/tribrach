@@ -1,0 +1,275 @@
+{
+  "format": "tribrach.versions.v1",
+  "contract": "meters.start",
+  "message": "response",
+  "from": 1,
+  "to": 2,
+  "schemas": {
+    "new": "https://example.com/parking/schemas/meters.start.v2.response.json",
+    "old": "https://example.com/parking/schemas/meters.start.v1.response.json"
+  },
+  "lean": "Parking.Meters.responseVersion",
+  "cases": [
+    {
+      "new": {
+        "charged": "125",
+        "expiresAt": "2026-11-26T19:45:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "125",
+        "expiresAt": "2026-11-26T19:45:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": { "reason": "card declined", "result": "rejected" },
+      "old": { "reason": "card declined", "result": "rejected" }
+    },
+    {
+      "new": {
+        "charged": "1000",
+        "expiresAt": "2026-11-26T21:30:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "1000",
+        "expiresAt": "2026-11-26T21:30:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "1125",
+        "expiresAt": "2026-11-26T23:15:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "1125",
+        "expiresAt": "2026-11-26T23:15:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "300",
+        "expiresAt": "2026-11-26T21:00:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "300",
+        "expiresAt": "2026-11-26T21:00:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "650",
+        "expiresAt": "2026-11-26T22:45:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "650",
+        "expiresAt": "2026-11-26T22:45:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "500",
+        "expiresAt": "2026-11-26T20:30:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "500",
+        "expiresAt": "2026-11-26T20:30:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "1750",
+        "expiresAt": "2026-11-26T23:00:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "1750",
+        "expiresAt": "2026-11-26T23:00:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "250",
+        "expiresAt": "2026-11-26T20:00:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "250",
+        "expiresAt": "2026-11-26T20:00:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    { "new": { "position": 1, "result": "queued", "sessionId": "s-1001" }, "old": null },
+    {
+      "new": {
+        "charged": "1875",
+        "expiresAt": "2026-11-26T23:15:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "1875",
+        "expiresAt": "2026-11-26T23:15:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "750",
+        "expiresAt": "2026-11-26T22:00:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "750",
+        "expiresAt": "2026-11-26T22:00:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "975",
+        "expiresAt": "2026-11-26T22:45:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "975",
+        "expiresAt": "2026-11-26T22:45:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "525",
+        "expiresAt": "2026-11-26T21:15:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "525",
+        "expiresAt": "2026-11-26T21:15:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "825",
+        "expiresAt": "2026-11-26T22:15:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "825",
+        "expiresAt": "2026-11-26T22:15:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "400",
+        "expiresAt": "2026-11-26T21:30:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "400",
+        "expiresAt": "2026-11-26T21:30:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "150",
+        "expiresAt": "2026-11-26T20:15:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "150",
+        "expiresAt": "2026-11-26T20:15:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    },
+    {
+      "new": {
+        "charged": "800",
+        "expiresAt": "2026-11-26T23:30:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      },
+      "old": {
+        "charged": "800",
+        "expiresAt": "2026-11-26T23:30:00Z",
+        "result": "started",
+        "sessionId": "s-1001",
+        "startsAt": "2026-11-26T19:30:00Z"
+      }
+    }
+  ]
+}

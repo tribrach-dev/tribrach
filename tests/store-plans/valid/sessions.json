@@ -1,0 +1,181 @@
+{
+  "store": "example-sql",
+  "source": "tests/conformance/store-plan.json",
+  "setup": [
+    "CREATE TABLE items (id text PRIMARY KEY, qty bigint NOT NULL CONSTRAINT items_c1 CHECK (qty >= 0))"
+  ],
+  "servers": ">=1",
+  "format": "tribrach.store-plan.v1",
+  "dialect": "example-sql.v1",
+  "claim": {
+    "subject": "replay",
+    "statement": "A real store reaches the same rows, or refuses the same step for the same reason, on every case.",
+    "section": "In a database"
+  },
+  "cases": [
+    {
+      "steps": [
+        {
+          "sql": "INSERT INTO items (id, qty) VALUES ($1, $2)",
+          "session": "main",
+          "params": [
+            "a",
+            2
+          ],
+          "expect": "ok"
+        },
+        {
+          "sql": "SELECT id, qty FROM items ORDER BY id",
+          "session": "main",
+          "expect": {
+            "rows": [
+              {
+                "qty": 2,
+                "id": "a"
+              }
+            ]
+          }
+        }
+      ],
+      "sessions": [
+        "main"
+      ],
+      "id": "insert-and-read",
+      "about": "a stored row reads back"
+    },
+    {
+      "steps": [
+        {
+          "sql": "INSERT INTO items (id, qty) VALUES ('a', -1)",
+          "session": "main",
+          "expect": {
+            "refused": {
+              "reason": "check",
+              "detail": "items.qty.range"
+            },
+            "constraint": "items_c1",
+            "code": "23514"
+          }
+        },
+        {
+          "sql": "SELECT id, qty FROM items ORDER BY id",
+          "session": "main",
+          "expect": {
+            "rows": []
+          }
+        }
+      ],
+      "sessions": [
+        "main"
+      ],
+      "id": "check-refused",
+      "about": "a negative quantity is refused by the check, named as core names it"
+    },
+    {
+      "steps": [
+        {
+          "sql": "INSERT INTO items (id, qty) VALUES ('a', 1)",
+          "session": "main",
+          "expect": "ok"
+        },
+        {
+          "sql": "INSERT INTO items (id, qty) VALUES ('a', 2)",
+          "session": "main",
+          "expect": {
+            "refused": {
+              "reason": "primary-key",
+              "detail": "id"
+            },
+            "constraint": "items_pkey",
+            "code": "23505"
+          }
+        }
+      ],
+      "sessions": [
+        "main"
+      ],
+      "id": "duplicate-refused",
+      "about": "a second row with a stored id is refused by the primary key"
+    },
+    {
+      "steps": [
+        {
+          "session": "a",
+          "expect": "ok",
+          "begin": true
+        },
+        {
+          "sql": "INSERT INTO items (id, qty) VALUES ('x', 1)",
+          "session": "a",
+          "expect": "ok"
+        },
+        {
+          "sql": "INSERT INTO items (id, qty) VALUES ('x', 2)",
+          "session": "b",
+          "expect": {
+            "blocks": 200
+          }
+        },
+        {
+          "session": "a",
+          "expect": "ok",
+          "commit": true
+        },
+        {
+          "session": "b",
+          "expect": {
+            "refused": {
+              "reason": "primary-key",
+              "detail": "id"
+            },
+            "constraint": "items_pkey",
+            "code": "23505"
+          },
+          "await": true
+        }
+      ],
+      "sessions": [
+        "a",
+        "b"
+      ],
+      "id": "writer-waits",
+      "about": "a second writer waits for the first to commit, then sees its row"
+    },
+    {
+      "steps": [
+        {
+          "session": "a",
+          "expect": "ok",
+          "begin": true
+        },
+        {
+          "sql": "CREATE INDEX items_qty ON items (qty)",
+          "session": "a",
+          "expect": "ok"
+        },
+        {
+          "session": "a",
+          "probe": "locks",
+          "expect": {
+            "value": [
+              "ShareLock"
+            ]
+          },
+          "args": [
+            "items"
+          ]
+        },
+        {
+          "session": "a",
+          "rollback": true,
+          "expect": "ok"
+        }
+      ],
+      "sessions": [
+        "a"
+      ],
+      "id": "index-lock",
+      "about": "building an index takes a lock that blocks writes"
+    }
+  ]
+}

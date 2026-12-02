@@ -52,3 +52,8 @@ known bugs is reported as a coverage finding but doesn't fail the build: it
 says something about the bug list, not the rule. Fixture rules check that
 each finding is reported as intended. The examples are checked on every small list,
 not proved for all lists.
+
+The search, the cards, the findings and the page come from `Tribrach.Cards`;
+`Todo/Cards.lean` holds only the to-do list's actions, display, rules, bugs,
+questions and fixtures. `lake exe cards --json` prints the same content as
+`tribrach.cards.v1` JSON.

@@ -1,0 +1,58 @@
+{
+  "title": "sessions v1 -> v2",
+  "obligations": [
+    {
+      "statement": "Session expiry keeps its meaning.",
+      "needs": "proved",
+      "mandatory": true,
+      "kind": "performance",
+      "id": "expiry",
+      "claims": [
+        "Model/Expiry"
+      ]
+    },
+    {
+      "statement": "Charges stay within authorizations.",
+      "needs": "proved",
+      "mandatory": true,
+      "kind": "safety",
+      "id": "conservation",
+      "claims": [
+        "Model/Conservation"
+      ]
+    },
+    {
+      "statement": "Both application versions run on the expanded schema.",
+      "needs": "tested",
+      "mandatory": true,
+      "kind": "compatibility",
+      "id": "mixed-versions",
+      "claims": [
+        "Store/v1 app",
+        "Store/v2 app"
+      ]
+    },
+    {
+      "statement": "An interrupted backfill resumes safely.",
+      "needs": "tested",
+      "mandatory": true,
+      "kind": "recovery",
+      "id": "backfill",
+      "claims": [
+        "Model/Retry",
+        "Store/Interrupted batch"
+      ]
+    },
+    {
+      "statement": "The migration doesn't block writes.",
+      "needs": "tested",
+      "mandatory": true,
+      "kind": "operations",
+      "id": "locks",
+      "claims": [
+        "Store/Lock"
+      ]
+    }
+  ],
+  "format": "tribrach.readiness-spec.v1"
+}

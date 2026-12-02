@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tribrach-dev/tribrach/schema/store-facets.schema.json",
+  "title": "Tribrach store facets, version 1",
+  "description": "Operational properties of schema changes, a statement catalog, and mappings from migration linters' rules onto facets (Tribrach.StoreFacets). tools/check_captures.py also checks that every facet named is defined (TR0811) and ids are unique (TR0812).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "facets",
+    "rules",
+    "linters"
+  ],
+  "properties": {
+    "format": {
+      "const": "tribrach.store-facets.v1"
+    },
+    "facets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string"
+          },
+          "safer": {
+            "type": "string",
+            "description": "The safer way to make the change."
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "store",
+          "keywords",
+          "values"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "store": {
+            "type": "string",
+            "minLength": 1
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "First server major the rule holds for."
+          },
+          "before": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "First server major it no longer holds for."
+          },
+          "keywords": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Must appear in order, ignoring case and runs of whitespace."
+          },
+          "excluding": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "The rule doesn't match a statement with any of these."
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "facet",
+                "value"
+              ],
+              "properties": {
+                "facet": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "linters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "versions",
+          "store",
+          "report",
+          "rules"
+        ],
+        "properties": {
+          "tool": {
+            "type": "string",
+            "minLength": 1
+          },
+          "versions": {
+            "type": "string"
+          },
+          "store": {
+            "type": "string",
+            "minLength": 1
+          },
+          "report": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "line",
+              "rule",
+              "message"
+            ],
+            "properties": {
+              "findings": {
+                "type": "string",
+                "description": "Dotted path to the findings array; empty when the report is the array."
+              },
+              "file": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rule": {
+                "type": "string",
+                "minLength": 1
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "description": "Dotted paths inside one finding."
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "rule",
+                "facets"
+              ],
+              "properties": {
+                "rule": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "facets": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

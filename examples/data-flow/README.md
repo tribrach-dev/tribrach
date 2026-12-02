@@ -1,8 +1,8 @@
 # Data flow: does personal data reach telemetry?
 
 The first use of Tribrach's logic layer (`Tribrach.Logic`, a small Datalog
-engine). A made-up note-taking app is described as facts ("email is sent to
-account", "crash_report is a telemetry event"), and three rules define what
+engine, with strata from `Tribrach.Stratified`). A made-up note-taking app is described as facts ("email is sent to
+account", "crash_report is a telemetry event"), and five rules define what
 "ends up in" and "reaches telemetry" mean. Questions are queries:
 
 ```sh
@@ -19,7 +19,7 @@ Every answer comes with a plain-English why tree, for example:
   - usage_event is a telemetry event (given)
   - nothing says location is removed before usage_event is sent
 
-Two properties matter:
+What matters:
 
 - **"No" is a real no.** Datalog always finishes on a finite program, so when
   the engine reaches its fixpoint a missing answer means "does not follow",
@@ -33,6 +33,14 @@ Two properties matter:
   on the way". Email reaches the crash report, but it's removed first, so
   only location is flagged, and the why tree says "nothing says location is
   removed before usage_event is sent".
+
+- **"Unless" over derived facts.** "Which telemetry events receive data but
+  carry no personal data?" uses "unless leaky", and `leaky` is itself
+  derived. `run` (from `Tribrach.Stratified`) puts that rule in a stratum
+  above the rules for `leaky`, `Run.check` re-checks the whole run, and the
+  why tree reaches through both strata to the given facts. Run in one stage
+  with `saturate`, both events would look clean; `saturate` reports that as
+  `TR0302`.
 
 In a real project, the language instruments would extract the facts from
 code, so architects and product managers can query the system without

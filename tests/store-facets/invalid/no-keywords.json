@@ -1,0 +1,174 @@
+{
+  "rules": [
+    {
+      "values": [
+        {
+          "value": "yes",
+          "facet": "rewrite"
+        },
+        {
+          "value": "exclusive",
+          "facet": "lock"
+        }
+      ],
+      "store": "example",
+      "keywords": [],
+      "id": "add-required-column",
+      "excluding": [],
+      "before": 3
+    },
+    {
+      "values": [
+        {
+          "value": "no",
+          "facet": "rewrite"
+        },
+        {
+          "value": "exclusive-brief",
+          "facet": "lock"
+        }
+      ],
+      "store": "example",
+      "since": 3,
+      "keywords": [
+        "ALTER TABLE",
+        "ADD COLUMN",
+        "NOT NULL",
+        "DEFAULT"
+      ],
+      "id": "add-required-column-default",
+      "excluding": []
+    },
+    {
+      "values": [
+        {
+          "value": "no",
+          "facet": "online-index"
+        },
+        {
+          "value": "share",
+          "facet": "lock"
+        }
+      ],
+      "store": "example",
+      "keywords": [
+        "CREATE",
+        "INDEX"
+      ],
+      "id": "create-index",
+      "excluding": [
+        "ONLINE"
+      ]
+    },
+    {
+      "values": [
+        {
+          "value": "yes",
+          "facet": "online-index"
+        }
+      ],
+      "store": "example",
+      "keywords": [
+        "CREATE",
+        "INDEX",
+        "ONLINE"
+      ],
+      "id": "create-index-online",
+      "excluding": []
+    },
+    {
+      "values": [
+        {
+          "value": "in-place",
+          "facet": "validation"
+        }
+      ],
+      "store": "example",
+      "keywords": [
+        "ADD",
+        "CHECK"
+      ],
+      "id": "add-check",
+      "excluding": [
+        "NOT VALID"
+      ]
+    }
+  ],
+  "linters": [
+    {
+      "versions": ">=1 <2",
+      "tool": "examplelint",
+      "store": "example",
+      "rules": [
+        {
+          "rule": "blocking-index",
+          "facets": [
+            "online-index",
+            "lock"
+          ]
+        },
+        {
+          "rule": "required-column",
+          "facets": [
+            "rewrite",
+            "lock"
+          ]
+        },
+        {
+          "rule": "validate-later",
+          "facets": [
+            "validation"
+          ]
+        }
+      ],
+      "report": {
+        "rule": "check",
+        "message": "text",
+        "line": "location.line",
+        "findings": "results",
+        "file": "path"
+      }
+    },
+    {
+      "versions": "2.x",
+      "tool": "flatlint",
+      "store": "example",
+      "rules": [
+        {
+          "rule": "FL01",
+          "facets": [
+            "rewrite"
+          ]
+        }
+      ],
+      "report": {
+        "rule": "rule_id",
+        "message": "msg",
+        "line": "line",
+        "findings": "",
+        "file": "file"
+      }
+    }
+  ],
+  "format": "tribrach.store-facets.v1",
+  "facets": [
+    {
+      "statement": "no statement rewrites a whole table",
+      "id": "rewrite"
+    },
+    {
+      "statement": "no statement holds a lock that blocks writes for longer than a catalog change",
+      "id": "lock"
+    },
+    {
+      "statement": "new constraints don't scan existing rows while holding a write lock",
+      "safer": "add the constraint as not yet valid, then validate it",
+      "id": "validation"
+    },
+    {
+      "statement": "indexes build without blocking writes",
+      "safer": "build the index online",
+      "id": "online-index"
+    }
+  ]
+}

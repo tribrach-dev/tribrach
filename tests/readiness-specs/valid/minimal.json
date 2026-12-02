@@ -1,0 +1,15 @@
+{
+  "format": "tribrach.readiness-spec.v1",
+  "title": "t",
+  "obligations": [
+    {
+      "id": "a",
+      "kind": "safety",
+      "statement": "s",
+      "claims": [
+        "Rules/Seats"
+      ],
+      "needs": "proved"
+    }
+  ]
+}

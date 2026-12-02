@@ -1,0 +1,21 @@
+{
+  "title": "Contracts",
+  "sections": [
+    {
+      "name": "Compatibility",
+      "claims": [
+        {
+          "subject": "meters.start",
+          "statement": "revision 2 of meters.start keeps compatibility with revision 1",
+          "stamp": "v2",
+          "source": "theorem `v2_serves_v1`",
+          "revision": 2,
+          "level": "proved",
+          "contract": "meters.start"
+        }
+      ]
+    }
+  ],
+  "level": "proved",
+  "format": "tribrach.evidence.v1"
+}

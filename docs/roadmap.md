@@ -215,7 +215,14 @@ competing with them.
 - **Exporters:** JSON Schema and OpenAPI from Lean definitions, with a proof
   (or exhaustive check) that the exported schema accepts exactly the values
   the Lean type and its rules accept. First test: the capture format, whose
-  hand-written schema in `schema/` becomes generated.
+  hand-written schema in `schema/` becomes generated. Started:
+  `Tribrach.Schema` and `examples/capture-schema` generate the capture
+  schema, and the Lean checker, the regexes and the goldens are checked
+  against each other in CI. `Tribrach.Wire` and `examples/dto-parking` add
+  codecs, tagged unions, the mapping layer and exchanges, with cross-service
+  and versioning proofs on Lean values; the JSON layer is tested on
+  generated and mutated messages. Next: Go and Swift generators, contract
+  ids in the manifest, proving the JSON layer, and OpenAPI.
 - **Generated boundary types:** Go and Swift DTOs plus decoders that run the
   generated checker, so invalid data is rejected at the edge. DTOs stay plain
   data.
@@ -263,8 +270,10 @@ replayed instead of guessed at. Library: `Tribrach.Triage`; example:
 ## Rule cards
 
 The real risk in a spec is proving the wrong statement. Rule cards let someone
-who doesn't read Lean check what a rule means. Prototype:
-`examples/feedback-triage` (`lake exe cards`, [RULES.md](../examples/feedback-triage/RULES.md)).
+who doesn't read Lean check what a rule means. The library is `Tribrach.Cards`;
+examples: `examples/feedback-triage` (`lake exe cards`,
+[RULES.md](../examples/feedback-triage/RULES.md)) and the smaller
+`examples/rule-cards`.
 
 - **Each card shows** the rule in plain English, situations it allows, and the
   realistic bugs it catches, with what a buggy app would show. The page also

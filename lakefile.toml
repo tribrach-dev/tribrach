@@ -4,3 +4,7 @@ defaultTargets = ["Tribrach"]
 
 [[lean_lib]]
 name = "Tribrach"
+
+[[lean_exe]]
+name = "tribrach-ready"
+root = "TribrachReady"

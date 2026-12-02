@@ -1,0 +1,27 @@
+name = "parking-postgres"
+defaultTargets = ["ParkingStore", "export", "export-recovery", "report"]
+
+[[require]]
+name = "tribrach"
+path = "../.."
+
+# The parking business rules (meters.start, payments.authorize) come from
+# the DTO example, unchanged.
+[[require]]
+name = "dto-parking"
+path = "../dto-parking"
+
+[[lean_lib]]
+name = "ParkingStore"
+
+[[lean_exe]]
+name = "export"
+root = "Export"
+
+[[lean_exe]]
+name = "export-recovery"
+root = "ExportRecovery"
+
+[[lean_exe]]
+name = "report"
+root = "Report"

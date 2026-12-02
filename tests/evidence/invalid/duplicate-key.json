@@ -1,0 +1,36 @@
+{
+  "title": "Twice",
+  "sections": [
+    {
+      "name": "A",
+      "claims": [
+        {
+          "subject": "Seats",
+          "statement": "At most two seats are taken.",
+          "stamp": "0123456789abcdef",
+          "source": "rule cards",
+          "scope": "12 situations, up to 3 actions",
+          "revision": 2,
+          "level": "checked",
+          "contract": "meters.start"
+        }
+      ]
+    },
+    {
+      "name": "B",
+      "claims": [
+        {
+          "subject": "Tickets",
+          "statement": "Every ticket has a seat.",
+          "stamp": "0123456789abcdef",
+          "source": "vectors (40 cases)",
+          "revision": 2,
+          "level": "tested",
+          "contract": "meters.start"
+        }
+      ]
+    }
+  ],
+  "level": "tested",
+  "format": "tribrach.evidence.v1"
+}

@@ -1,0 +1,13 @@
+{
+  "format": "tribrach.store-plan.v1",
+  "store": "s",
+  "dialect": "s.v1",
+  "servers": ">=1",
+  "claim": {
+    "section": "x",
+    "subject": "y",
+    "statement": "z"
+  },
+  "setup": [],
+  "cases": []
+}
