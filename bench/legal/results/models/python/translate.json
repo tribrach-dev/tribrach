@@ -1,0 +1,11 @@
+{
+ "wall_s": 551.7,
+ "output_tokens": 79526,
+ "tokens_read": 865452,
+ "turns": 11,
+ "cost_usd_list": 1.3271724999999999,
+ "arm": "python",
+ "model": "claude-sonnet-5-5",
+ "phase": "translate",
+ "is_error": false
+}
