@@ -1,0 +1,4 @@
+case1 27181
+case2 62000
+case3 19039
+case4 0

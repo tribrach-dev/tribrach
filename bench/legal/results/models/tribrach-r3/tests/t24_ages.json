@@ -1,0 +1,3 @@
+{"description":"Alice born 1952-12-31 attains 65 on 2017-12-31 (before the close): +750. Her son Zed born 1992-12-31 is 25 at the close: not a qualifying child; no income, lives with her: qualifying relative (A) -> dependent. gross 40000, std 3000+750=3750, exemptions 4000, TI=32250, (c): 3315+.28*(32250-22100)=6157 (3315+2842=6157)",
+ "expected_tax":6157,"taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","born":"1952-12-31","gross_income":40000},{"name":"Zed","born":"1992-12-31","relation":"son"}]}

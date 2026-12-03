@@ -1,0 +1,8 @@
+{
+  "description": "The election is left open and itemized 2000 is below the standard deduction 3000. 60000 - 3000 - 2000 = 55000; 12107 + 31% of 1500 = 12572.",
+  "expected_tax": 12572,
+  "taxpayer": "Alice",
+  "year": 2016,
+  "gross_income": 60000,
+  "return": {"itemize": "if_better", "itemized_deductions": 2000}
+}

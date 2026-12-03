@@ -67,6 +67,23 @@ jobs:
               echo "::endgroup::"
             fi
           done
+      - name: Build the why-query benchmark and check its tasks
+        run: |
+          cd bench/why-queries
+          lake build
+          for f in irrigation library notify access deploy hidden-access hidden-deploy; do
+            .lake/build/bin/why expect "${f#hidden-}" "inputs/$f.json" > "/tmp/$f.json"
+            diff -u "vectors/$f.json" "/tmp/$f.json"
+          done
+          python3 bench.py check
+          python3 gen_specs.py --check
+          python3 shift.py check
+          python3 shift.py --shift features check
+      - name: Check the tau-bench airline policy cases
+        run: |
+          cd bench/taubench/policy
+          lake build
+          .lake/build/bin/policy table
       - name: A printed report and its diff follow the evidence schemas
         run: |
           cd examples/booking-race
@@ -77,7 +94,7 @@ jobs:
           python tools/check_captures.py "$RUNNER_TEMP/evidence.json" "$RUNNER_TEMP/diff.json"
       - name: No sorry or new axioms
         run: |
-          if grep -rnE '\bsorry\b|^\s*axiom\s' --include='*.lean' Tribrach examples; then
+          if grep -rnE '\bsorry\b|^\s*axiom\s' --include='*.lean' Tribrach examples bench; then
             echo "Found sorry or axiom"; exit 1
           fi
 

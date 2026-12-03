@@ -1,0 +1,4 @@
+{"description":"Divorced in 2017: unmarried at close, single. gross 50000 => 9727",
+ "expected_tax":9727,"taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","born":"1980-01-01","gross_income":50000},{"name":"Bob","born":"1980-01-01"}],
+ "marriages":[{"between":["Alice","Bob"],"ended":"2017-05-05"}]}

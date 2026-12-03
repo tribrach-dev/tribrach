@@ -1,0 +1,5 @@
+{"description":"Charlie becomes Alice's child only in 2018, so in 2017 he is not her qualifying child. He lives with her and has no income, so he is a qualifying relative by §152(d)(2)(H) only: a dependent (exemption), but §2(b)(3)(B) bars head of household. Unmarried: 9,167 (as cost_shares_even)",
+ "taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","gross_income":50000},{"name":"Charlie","born":"2010-05-01"}],
+ "relations":[{"person":"Charlie","is":"child","of":"Alice","since":"2018-03-01"}],
+ "households":[{"maintained_by":"Alice","members":["Alice","Charlie"]}]}

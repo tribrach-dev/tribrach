@@ -1,0 +1,6 @@
+{"description":"Stepson living all year, no income, spouse died 2017: SS in 2018 (stepson is a dependent only via 152(d)(2)(H)). 2018 gross 100000: std 24000, exemptions 0, TI 76000: 5535+.28*(76000-36900)=16483",
+ "expected_tax":16483,"taxpayer":"Alice","year":2018,"maintains_household":true,
+ "people":[{"name":"Alice","born":"1975-01-01","gross_income":100000},{"name":"Bob","died":"2017-02-02"},
+  {"name":"Sid","born":"2005-01-01","abode":"all_year"}],
+ "marriages":[{"between":["Alice","Bob"]}],
+ "relations":[{"person":"Sid","is":"stepson","of":"Alice"}]}

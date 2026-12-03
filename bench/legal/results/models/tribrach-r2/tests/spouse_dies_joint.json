@@ -1,0 +1,3 @@
+{"taxpayer":"Alice","year":2016,
+ "people":[{"name":"Alice","gross_income":50000,"files_joint_return":true},{"name":"Bob","died":"2016-03-01","gross_income":10000}],
+ "marriages":[{"spouses":["Alice","Bob"],"date":"2000-01-01"}]}

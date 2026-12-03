@@ -1,0 +1,14 @@
+{
+  "description": "Hand-checked: Alice employs inmates (the first half-year of service in jail is not employment), her own child under 21 (excepted), 3 farm workers paid $8000 cash (employment because $24000 >= $20000; each limited to $7000) and a maid paid $2000. Taxed wages 2 x 7000 + 3 x 7000 + 2000 = 37000; 6% = 2220.",
+  "expected_tax": 2220,
+  "taxpayer": "Alice",
+  "year": 2016,
+  "employees": [
+    {"name": "inmates", "count": 2, "statuses": [{"status": "jail", "from": "2015-01-01", "to": "2016-06-30"}],
+     "payments": [{"year": 2016, "amount": 900, "service_from": "2016-01-01", "service_to": "2016-06-30"},
+                  {"year": 2016, "amount": 9000, "service_from": "2016-07-01", "service_to": "2016-12-31"}]},
+    {"name": "kid", "born": "2000-01-01", "relationship_to_employer": "child", "payments": [{"year": 2016, "amount": 3000}]},
+    {"name": "farm", "service": "agricultural", "count": 3, "payments": [{"year": 2016, "amount": 8000}]},
+    {"name": "maid", "service": "domestic", "payments": [{"year": 2016, "amount": 2000}]}
+  ]
+}

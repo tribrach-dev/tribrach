@@ -37,7 +37,7 @@ Everything below is in this repo, built by `lake build` and checked in CI.
 | Wire and schemas | `Schema`, `Pattern`, `Wire` | JSON types described once in Lean: the JSON Schema, the codecs, and pattern trees for strings all come from one description. |
 | Stores | `Table`, `TableSuite`, `Conform`, `StorePlan`, `StoreDialect`, `StorePlanGen`, `StoreFacets` | A reference store for tables made from the same types (checks, keys, foreign keys, delete rules, migrations); whether a backfill's computed value passes a new column's checks for every row, with a search for rows that have none; run plans a runner executes against a real store; dialects saying how a store spells and reports them; one plan generator for every SQL store; facets of schema changes (locks, rewrites) and mappings from existing migration linters onto them. |
 | Evidence and readiness | `Evidence`, `Readiness` | Every result as a claim with a level, from proved through checked, tested, observed and assumed to unknown and refuted; reports, their diffs, and owners; `lake exe tribrach-ready` reads reports against what a change needs and gives a verdict. |
-| Reasoning and feedback | `Logic`, `Stratified`, `Triage` | Datalog with checked why trees; replaying user feedback against a model to tell code bugs from spec questions. |
+| Reasoning and feedback | `Logic`, `WhyNot`, `Stratified`, `Triage` | Datalog with checked why trees and why-not answers; replaying user feedback against a model to tell code bugs from spec questions. |
 
 Formats are versioned (`tribrach.<name>.v1`), with schemas in
 [schema/](schema), goldens in [tests/](tests) and conformance cases every
@@ -70,6 +70,14 @@ builds. Good places to start:
   recovery, and a backfill under concurrent writes;
 - `booking-race`: a race found by interleaving search, and the report built
   from proofs, cards and searches.
+
+## Benchmarks
+
+[bench/](bench) holds studies of what Tribrach changes for coding agents:
+whether why-queries save effort when diagnosing bugs and over long sessions
+([bench/why-queries](bench/why-queries)), writing a spec before a feature
+([bench/featbench](bench/featbench)), and a policy guard for a customer-service
+agent ([bench/taubench](bench/taubench)).
 
 See [docs/architecture.md](docs/architecture.md) for the design and
 [docs/roadmap.md](docs/roadmap.md) for what's next.

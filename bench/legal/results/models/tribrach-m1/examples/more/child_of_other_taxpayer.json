@@ -1,0 +1,12 @@
+{
+  "description": "Bob, Alice's brother with no income, is a qualifying child of a taxpayer outside the case (§152(d)(1)(D)), so he is not Alice's qualifying relative. 2016: 40000 - 3000 - 2000 = 35000; 3315 + 28% of 12900 = 6927.",
+  "expected_tax": 6927,
+  "taxpayer": "Alice",
+  "year": 2016,
+  "gross_income": 40000,
+  "people": [
+    {"name": "Alice", "born": "1975-01-01"},
+    {"name": "Bob", "born": "2000-01-01", "qualifying_child_of_other_taxpayer": true}
+  ],
+  "relations": [{"person": "Bob", "is": "brother", "of": "Alice"}]
+}

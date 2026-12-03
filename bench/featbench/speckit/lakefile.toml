@@ -1,0 +1,16 @@
+name = "spec"
+defaultTargets = ["why"]
+
+[[require]]
+name = "tribrach"
+path = "TRIBRACH_PATH"
+
+[[lean_lib]]
+name = "SpecKit"
+
+[[lean_lib]]
+name = "Spec"
+
+[[lean_exe]]
+name = "why"
+root = "Main"

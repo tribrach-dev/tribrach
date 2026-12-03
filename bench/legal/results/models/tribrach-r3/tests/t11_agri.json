@@ -1,0 +1,3 @@
+{"description":"5 farm hands at 4500 cash: cash 22500 >= 20000 so employment; wages 22500>=20000 so employer: 6%*22500=1350",
+ "expected_tax":1350,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"count":5,"amount":4500,"service":"agricultural"}]}

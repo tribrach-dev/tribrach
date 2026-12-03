@@ -1,0 +1,3 @@
+{"taxpayer":"Alice","year":2016,"people":[{"name":"Alice"},{"name":"Eve","died":"2014-06-01"}],
+ "payments":[{"employee":"Eve","amount":3000,"year":2016,"nature":"survivor_payment"},
+             {"employee":"Frank","amount":2000,"year":2016}]}

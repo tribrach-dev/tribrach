@@ -1,0 +1,14 @@
+{
+  "description": "Alice and Bob got married on Feb 3rd, 1992. Alice paid each of her 87 employees $5207 for work done in 2015. Alice paid each of her 70 employees $6341 for work done in 2016. Alice and Bob file jointly in 2015 and had no income. They take the standard deduction.",
+  "year": 2015,
+  "taxpayer": {"name": "Alice", "gross_income": 0, "deduction": "standard"},
+  "marriages": [
+    {"spouse": {"name": "Bob", "gross_income": 0}, "start_date": "1992-02-03"}
+  ],
+  "files_jointly": true,
+  "employees": [
+    {"name": "2015 employees", "count": 87, "payments": [{"year": 2015, "amount": 5207}]},
+    {"name": "2016 employees", "count": 70, "payments": [{"year": 2016, "amount": 6341}]}
+  ],
+  "tax": 27181
+}

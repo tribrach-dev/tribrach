@@ -1,0 +1,4 @@
+{"description":"Joint 2017, Alice 66, Bob 67 and blind. Spouse additional amounts need a spouse exemption under 151(b), which is not allowable on a joint return, so only Alice's 600: std 6000+600=6600. Exemption: Alice 2000 only (spouse none on joint). Gross 60000+10000=70000. TI=70000-6600-2000=61400; 5535+.28*(61400-36900)=12395",
+ "expected_tax":12395,"taxpayer":"Alice","year":2017,"joint_return":true,
+ "people":[{"name":"Alice","born":"1951-01-01","gross_income":60000},{"name":"Bob","born":"1950-01-01","blind":true,"gross_income":10000}],
+ "marriages":[{"between":["Alice","Bob"],"date":"1980-06-01"}]}

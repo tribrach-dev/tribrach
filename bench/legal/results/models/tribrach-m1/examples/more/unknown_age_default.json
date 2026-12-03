@@ -1,0 +1,13 @@
+{
+  "description": "Same as unknown_age.json but no age information: the age test is not shown, Charlie has income so is no dependent; Alice is unmarried: 50000 - 3000 - 2000 = 45000; 3315 + 28% of 22900 = 9727.",
+  "expected_tax": 9727,
+  "taxpayer": "Alice",
+  "year": 2016,
+  "gross_income": 50000,
+  "people": [
+    {"name": "Alice", "born": "1975-01-01"},
+    {"name": "Charlie", "gross_income": 5000}
+  ],
+  "relations": [{"person": "Charlie", "is": "child", "of": "Alice"}],
+  "households": [{"maintained_by": "Alice", "members": ["Alice", "Charlie"]}]
+}

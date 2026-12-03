@@ -1,0 +1,3 @@
+{"description":"Single 2017, AGI 262600, standard: excess 12600 over 250000 -> ceil(12600/2500)=6 -> 12% -> exemption 1760; std 3000. TI=262600-3000-1760=257840; 79772+.396*7840=82876.64 -> 82877",
+ "expected_tax":82877,"taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","born":"1970-01-01","gross_income":262600}]}

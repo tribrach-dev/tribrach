@@ -1,0 +1,13 @@
+{
+ "wall_s": 401.1,
+ "output_tokens": 49823,
+ "tokens_read": 2660773,
+ "turns": 27,
+ "cost_usd_list": 1.3067734,
+ "arm": "tribrach",
+ "rep": 1,
+ "model": "claude-sonnet-5-5",
+ "phase": "maintain",
+ "notes": 64,
+ "is_error": false
+}

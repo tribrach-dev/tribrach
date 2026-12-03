@@ -1,0 +1,3 @@
+{"description":"Single 2017, no dependents: TI=50000-3000-2000=45000; 3315+.28*(45000-22100)=9727",
+ "expected_tax":9727,"taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","born":"1980-01-01","gross_income":50000}]}

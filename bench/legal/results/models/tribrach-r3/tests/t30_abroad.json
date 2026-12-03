@@ -1,0 +1,5 @@
+{"description":"Abroad: citizen of American employer 3000 counts; non-citizen abroad 3000 doesn't; contiguous-country agreement 3000 doesn't => 180",
+ "expected_tax":180,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"to":"A","amount":3000,"performed":"abroad","us_citizen":true,"american_employer":true},
+  {"to":"B","amount":3000,"performed":"abroad"},
+  {"to":"C","amount":3000,"performed":"abroad","us_citizen":true,"american_employer":true,"in_contiguous_country_with_agreement":true}]}

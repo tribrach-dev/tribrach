@@ -1,0 +1,13 @@
+{
+  "description": "Alice and Bob married Feb 3rd, 1992. Alice paid each of her 87 employees $5207 for work done in 2015 and each of her 70 employees $6341 for work done in 2016. They file jointly in 2015, no income, standard deduction. Tax for 2015.",
+  "expected": 27181,
+  "year": 2015,
+  "taxpayer": "Alice",
+  "people": {"Alice": {}, "Bob": {}},
+  "marriages": [{"spouses": ["Alice", "Bob"], "date": "1992-02-03"}],
+  "filing": {"joint": true, "deduction": "standard"},
+  "wages": [
+    {"employee": "employees-2015", "count": 87, "year": 2015, "amount": 5207},
+    {"employee": "employees-2016", "count": 70, "year": 2016, "amount": 6341}
+  ]
+}

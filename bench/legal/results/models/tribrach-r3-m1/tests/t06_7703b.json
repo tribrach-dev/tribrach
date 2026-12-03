@@ -1,0 +1,5 @@
+{"description":"Married, separate return, child dependent lives with Alice all year, Bob absent last 6 months: considered unmarried (7703(b)); HoH. 2017 gross 60000. std 4400; exemptions Alice+Charlie=4000 (spouse exemption not: she is not married). TI=51600; 4440+.28*(51600-29600)=10600",
+ "expected_tax":10600,"taxpayer":"Alice","year":2017,"maintains_household":true,"spouse_absent_last_6_months":true,
+ "people":[{"name":"Alice","born":"1980-01-01","gross_income":60000},{"name":"Bob","born":"1980-01-01"},
+           {"name":"Charlie","born":"2012-01-01","abode":"all_year","relation":"son"}],
+ "marriages":[{"between":["Alice","Bob"],"date":"2005-06-01"}]}

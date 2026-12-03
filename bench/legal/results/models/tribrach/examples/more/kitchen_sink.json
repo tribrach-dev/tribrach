@@ -1,0 +1,31 @@
+{
+  "description": "Hand-checked, uses most input keys. Alice (divorced) keeps up a home for her son Charlie for 8 months (55% of the cost) and a household for her mother Eve; itemizes; pays a maid $1500 and a death benefit. AGI 90000-2000 = 88000; itemized 20000; exemptions Alice, Charlie, Eve = 6000; taxable 62000; head of household: 4440 + 28% of 32400 = 13512. Excise: maid 1500 x 6% = 90 (death-plan payment excluded). Total 13602.",
+  "expected_tax": 13602,
+  "taxpayer": "Alice",
+  "year": 2016,
+  "gross_income": 90000,
+  "people": [
+    {"name": "Alice", "born": "1975-03-01"},
+    {"name": "Bob", "born": "1974-01-01", "gross_income": 30000},
+    {"name": "Charlie", "born": "2005-08-08"},
+    {"name": "Eve", "born": "1940-02-02", "blind": true}
+  ],
+  "marriages": [{"spouses": ["Alice", "Bob"], "on": "2003-05-05", "divorced": "2013-01-01"}],
+  "relations": [
+    {"person": "Charlie", "is": "child", "of": "Alice"},
+    {"person": "Eve", "is": "mother", "of": "Alice"}
+  ],
+  "households": [
+    {"cost_percent": {"Alice": 55, "Bob": 45}, "members": ["Alice", "Charlie"], "from": "2016-01-01", "to": "2016-08-31"},
+    {"maintained_by": "Bob", "members": ["Bob", {"name": "Charlie", "from": "2016-09-01"}], "from": "2016-09-01"},
+    {"cost_percent": {"Alice": 80}, "members": ["Eve"]}
+  ],
+  "return": {"itemize": true, "itemized_deductions": 20000, "deductions_for_agi": 2000},
+  "employer": {"kind": "private", "american": true, "weeks": [{"year": 2016, "weeks_with_an_employee": 3}]},
+  "employees": [
+    {"name": "maid", "service": "domestic",
+     "payments": [{"year": 2016, "amount": 1500, "date": "2016-06-01"}]},
+    {"name": "retired", "died": "2016-02-02",
+     "payments": [{"year": 2016, "amount": 5000, "kind": "death_plan", "payee": "survivor_or_estate"}]}
+  ]
+}

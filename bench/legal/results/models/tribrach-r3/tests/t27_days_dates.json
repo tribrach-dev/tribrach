@@ -1,0 +1,4 @@
+{"description":"Dated days: Mondays on 10 consecutive weeks => employer; 6%*1100=66",
+ "expected_tax":66,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"to":"Eve","amount":1100}],
+ "employed_days":[{"date":"2015-01-05"},{"date":"2015-01-12"},{"date":"2015-01-19"},{"date":"2015-01-26"},{"date":"2015-02-02"},{"date":"2015-02-09"},{"date":"2015-02-16"},{"date":"2015-02-23"},{"date":"2015-03-02"},{"date":"2015-03-09"}]}

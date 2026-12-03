@@ -1,0 +1,4 @@
+{"description":"10 dated days but only 5 different weeks => not employer: 0",
+ "expected_tax":0,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"to":"Eve","amount":1100}],
+ "employed_days":[{"date":"2015-01-05"},{"date":"2015-01-06"},{"date":"2015-01-12"},{"date":"2015-01-13"},{"date":"2015-01-19"},{"date":"2015-01-20"},{"date":"2015-01-26"},{"date":"2015-01-27"},{"date":"2015-02-02"},{"date":"2015-02-03"}]}

@@ -1,0 +1,16 @@
+name = "airline_policy"
+defaultTargets = ["policy"]
+
+[[require]]
+name = "tribrach"
+path = "../../.."
+
+[[lean_lib]]
+name = "SpecKit"
+
+[[lean_lib]]
+name = "Policy"
+
+[[lean_exe]]
+name = "policy"
+root = "Main"

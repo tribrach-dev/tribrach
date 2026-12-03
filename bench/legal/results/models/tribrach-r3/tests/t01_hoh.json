@@ -1,0 +1,5 @@
+{"description":"Head of household 2017: unmarried, child lives all year. TI=80000-4400-2*2000=71600; 4440+.28*(71600-29600)=16200",
+ "expected_tax":16200,"taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","born":"1980-01-01","gross_income":80000},
+           {"name":"Charlie","born":"2010-05-05","abode":"all_year","relation":"daughter"}],
+ "maintains_household":true}

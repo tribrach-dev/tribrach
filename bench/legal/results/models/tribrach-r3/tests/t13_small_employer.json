@@ -1,0 +1,3 @@
+{"description":"Wages of 1400 in 2015 and 0 in 2014, fewer than 10 days: not an employer: 0",
+ "expected_tax":0,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"to":"Eve","amount":1400}]}

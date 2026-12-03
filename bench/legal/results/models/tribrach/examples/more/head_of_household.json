@@ -1,0 +1,12 @@
+{
+  "description": "Hand-checked: Alice (divorced) lives with her son Charlie (born 2006) and keeps up the home; income $60,000; 2016. Head of household: 60000 - 4400 - 2x2000 = 51600; tax 4440 + 28% of 22000 = 10600.",
+  "expected_tax": 10600,
+  "taxpayer": "Alice",
+  "year": 2016,
+  "people": [{"name": "Alice", "born": "1980-01-01", "gross_income": 60000},
+             {"name": "Bob", "born": "1978-01-01"},
+             {"name": "Charlie", "born": "2006-05-05"}],
+  "marriages": [{"spouses": ["Alice", "Bob"], "on": "2004-01-01", "divorced": "2012-06-01"}],
+  "relations": [{"person": "Charlie", "is": "son", "of": "Alice"}],
+  "households": [{"maintained_by": "Alice", "members": ["Alice", "Charlie"]}]
+}

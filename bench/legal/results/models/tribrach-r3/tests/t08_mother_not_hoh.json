@@ -1,0 +1,4 @@
+{"description":"Mother dependent but household not maintained: single filing. std 3000+exemptions 4000 -> TI=33000; (c): 3315+.28*(33000-22100)=6367",
+ "expected_tax":6367,"taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","born":"1975-01-01","gross_income":40000},
+           {"name":"Mary","born":"1945-01-01","relation":"mother"}]}

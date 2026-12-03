@@ -1,0 +1,10 @@
+{"taxpayer":"Alice","year":2016,
+ "people":[{"name":"Alice"},{"name":"Bob"},{"name":"Charlie","born":"1994-02-02","parents":["Alice"]},{"name":"Dana","born":"2000-02-02","parents":["Alice"]},{"name":"Mom"}],
+ "marriages":[{"spouses":["Alice","Bob"],"date":"2000-01-01"}],
+ "relations":[{"person":"Mom","is":"parent","of":"Alice"}],
+ "payments":[
+  {"employee":"Bob","amount":4000,"year":2016,"paid":"2016-03-01"},
+  {"employee":"Charlie","amount":4000,"year":2016,"paid":"2016-03-01"},
+  {"employee":"Dana","amount":4000,"year":2016,"paid":"2016-03-01"},
+  {"employee":"Mom","amount":4000,"year":2016,"paid":"2016-03-01"},
+  {"employee":"Stranger","amount":2000,"year":2016}]}

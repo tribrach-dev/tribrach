@@ -1,0 +1,3 @@
+{"description":"One employee paid 5000 + 4000 in the year: wages capped at 7000: 420",
+ "expected_tax":420,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"to":"Eve","amount":5000},{"to":"Eve","amount":4000}]}

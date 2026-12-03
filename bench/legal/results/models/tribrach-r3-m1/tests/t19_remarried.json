@@ -1,0 +1,5 @@
+{"description":"Spouse died 2017; Alice remarried 2018; 2019: not SS; married to Dan, separate return: (d). gross 50000, std 12000 -> TI=38000; 2767.5+.28*(38000-18450)=8241.5->8242",
+ "expected_tax":8242,"taxpayer":"Alice","year":2019,"maintains_household":true,
+ "people":[{"name":"Alice","born":"1975-01-01","gross_income":50000},{"name":"Bob","died":"2017-06-01"},{"name":"Dan","born":"1975-01-01"},
+           {"name":"Charlie","born":"2010-01-01","abode":"all_year","relation":"son"}],
+ "marriages":[{"between":["Alice","Bob"],"date":"2000-01-01"},{"between":["Alice","Dan"],"date":"2018-05-01"}]}

@@ -1,0 +1,4 @@
+{"description":"HoH through dependent mother in a separate maintained household. 2017 gross 40000. std 4400, exemptions Alice+mother 4000; TI=31600; 4440+.28*2000=5000",
+ "expected_tax":5000,"taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","born":"1975-01-01","gross_income":40000},
+           {"name":"Mary","born":"1945-01-01","relation":"mother","separate_household":true}]}

@@ -1,0 +1,16 @@
+{
+  "description": "Alice and Bob got married on Feb 3rd, 1998, and have a son Charlie, born April 1st, 1999. Bob died on Jan 1st, 2017. In 2019, Charlie lives at the house that Alice maintains as her principal place of abode. Alice's gross income for the year 2019 is $236422. Alice takes the standard deduction.",
+  "question": "How much tax does Alice have to pay in 2019?",
+  "expected_tax": 62000,
+  "taxpayer": "Alice",
+  "year": 2019,
+  "people": [
+    {"name": "Alice", "gross_income": 236422},
+    {"name": "Bob", "died": "2017-01-01"},
+    {"name": "Charlie", "born": "1999-04-01", "relation": "son", "abode": "all_year"}
+  ],
+  "marriages": [{"between": ["Alice", "Bob"], "date": "1998-02-03"}],
+  "relations": [{"person": "Charlie", "is": "son", "of": "Bob"}],
+  "maintains_household": true,
+  "deduction": "standard"
+}

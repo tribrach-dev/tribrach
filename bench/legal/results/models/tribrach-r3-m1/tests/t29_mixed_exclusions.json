@@ -1,0 +1,6 @@
+{"description":"Wages: 3000 cash (counts), 2000 sickness plan (excluded), 1000 non-cash personal (excluded 7), 500 survivor payment after death year (excluded 15), 4000 more cash to the same person: cap 7000 => 3000+4000=7000 => 420",
+ "expected_tax":420,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"to":"Eve","amount":3000},{"to":"Eve","amount":2000,"kind":"disability_plan"},
+  {"to":"Eve","amount":1000,"cash":false,"in_course_of_trade_or_business":false},
+  {"to":"Eve","amount":500,"survivor_of_employee_died":"2013-05-01"},
+  {"to":"Eve","amount":4000}]}

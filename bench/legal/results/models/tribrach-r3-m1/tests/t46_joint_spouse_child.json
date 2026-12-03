@@ -1,0 +1,41 @@
+{
+ "description": "Joint 2017, gross 65000. Charlie (10) is Bob's child and lives all year with Bob only: Bob's qualifying child, and Bob is a taxpayer on the joint return, so exemptions Alice, Bob, Charlie = 6000. Std 6000. TI 53000: 5535+.28*(53000-36900)=10043",
+ "taxpayer": "Alice",
+ "year": 2017,
+ "joint_return": true,
+ "people": [
+  {
+   "name": "Alice",
+   "born": "1980-01-01",
+   "gross_income": 65000
+  },
+  {
+   "name": "Bob",
+   "born": "1978-01-01"
+  },
+  {
+   "name": "Charlie",
+   "born": "2007-01-01",
+   "abode_with": {
+    "Bob": "all_year"
+   }
+  }
+ ],
+ "marriages": [
+  {
+   "between": [
+    "Alice",
+    "Bob"
+   ],
+   "date": "2010-01-01"
+  }
+ ],
+ "relations": [
+  {
+   "person": "Charlie",
+   "is": "son",
+   "of": "Bob"
+  }
+ ],
+ "expected_tax": 10043
+}

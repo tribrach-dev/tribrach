@@ -1,0 +1,1036 @@
+[
+ {
+  "id": "cancel-plain-economy",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [],
+   "action": "cancel",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "cancel-within-24h",
+  "allow": true,
+  "input": {
+   "membership": "regular",
+   "payments": [],
+   "action": "cancel",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 3,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "cancel-business",
+  "allow": true,
+  "input": {
+   "membership": "regular",
+   "payments": [],
+   "action": "cancel",
+   "reservation": {
+    "cabin": "business",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "cancel-insured",
+  "allow": true,
+  "input": {
+   "membership": "regular",
+   "payments": [],
+   "action": "cancel",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": true,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   }
+  },
+  "note": "allowed only for a covered reason; the guard cannot see the reason"
+ },
+ {
+  "id": "cancel-airline-cancelled",
+  "allow": true,
+  "input": {
+   "membership": "regular",
+   "payments": [],
+   "action": "cancel",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "cancelled",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "cancel-flown-business",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [],
+   "action": "cancel",
+   "reservation": {
+    "cabin": "business",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "landed",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "change-flights-economy",
+  "allow": true,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "credit_card_1",
+     "source": "credit_card"
+    }
+   ],
+   "action": "change_flights",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   },
+   "request": {
+    "cabin": "economy",
+    "segments": [
+     {
+      "flight": "B1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "change-flights-basic",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "credit_card_1",
+     "source": "credit_card"
+    }
+   ],
+   "action": "change_flights",
+   "reservation": {
+    "cabin": "basic_economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   },
+   "request": {
+    "cabin": "basic_economy",
+    "segments": [
+     {
+      "flight": "B1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "change-cabin-basic",
+  "allow": true,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "credit_card_1",
+     "source": "credit_card"
+    }
+   ],
+   "action": "change_flights",
+   "reservation": {
+    "cabin": "basic_economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   },
+   "request": {
+    "cabin": "economy",
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   }
+  },
+  "note": "basic economy may change cabin without changing flights"
+ },
+ {
+  "id": "change-cabin-after-flown",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "credit_card_1",
+     "source": "credit_card"
+    }
+   ],
+   "action": "change_flights",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "landed",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   },
+   "request": {
+    "cabin": "business",
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "change-destination",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "credit_card_1",
+     "source": "credit_card"
+    }
+   ],
+   "action": "change_flights",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   },
+   "request": {
+    "cabin": "economy",
+    "segments": [
+     {
+      "flight": "B1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "LAX"
+     },
+     {
+      "flight": "B2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "LAX",
+      "destination": "JFK"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "change-paid-by-certificate",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "certificate_1",
+     "source": "certificate"
+    }
+   ],
+   "action": "change_flights",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   },
+   "request": {
+    "cabin": "economy",
+    "segments": [
+     {
+      "flight": "B1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "bags-add-regular-economy",
+  "allow": true,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "credit_card_1",
+     "source": "credit_card"
+    }
+   ],
+   "action": "change_bags",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   },
+   "request": {
+    "total_bags": 3,
+    "nonfree_bags": 1
+   }
+  }
+ },
+ {
+  "id": "bags-wrong-nonfree",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "credit_card_1",
+     "source": "credit_card"
+    }
+   ],
+   "action": "change_bags",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   },
+   "request": {
+    "total_bags": 3,
+    "nonfree_bags": 3
+   }
+  }
+ },
+ {
+  "id": "bags-remove",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "credit_card_1",
+     "source": "credit_card"
+    }
+   ],
+   "action": "change_bags",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   },
+   "request": {
+    "total_bags": 1,
+    "nonfree_bags": 0
+   }
+  }
+ },
+ {
+  "id": "bags-gold-free",
+  "allow": true,
+  "input": {
+   "membership": "gold",
+   "payments": [
+    {
+     "id": "credit_card_1",
+     "source": "credit_card"
+    }
+   ],
+   "action": "change_bags",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   },
+   "request": {
+    "total_bags": 6,
+    "nonfree_bags": 0
+   }
+  }
+ },
+ {
+  "id": "passengers-same-count",
+  "allow": true,
+  "input": {
+   "membership": "regular",
+   "payments": [],
+   "action": "change_passengers",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   },
+   "request": {
+    "passengers": 2
+   }
+  }
+ },
+ {
+  "id": "passengers-add-one",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [],
+   "action": "change_passengers",
+   "reservation": {
+    "cabin": "economy",
+    "flight_type": "round_trip",
+    "origin": "JFK",
+    "destination": "SFO",
+    "hours_since_booking": 200,
+    "insurance": false,
+    "passengers": 2,
+    "total_bags": 2,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     },
+     {
+      "flight": "A2",
+      "date": "2024-05-25",
+      "status": "available",
+      "origin": "SFO",
+      "destination": "JFK"
+     }
+    ]
+   },
+   "request": {
+    "passengers": 3
+   }
+  }
+ },
+ {
+  "id": "book-ok",
+  "allow": true,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "credit_card_1",
+     "source": "credit_card"
+    }
+   ],
+   "action": "book",
+   "request": {
+    "cabin": "economy",
+    "flight_type": "one_way",
+    "origin": "JFK",
+    "destination": "SFO",
+    "passengers": 1,
+    "total_bags": 0,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "book-six",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "credit_card_1",
+     "source": "credit_card"
+    }
+   ],
+   "action": "book",
+   "request": {
+    "cabin": "economy",
+    "flight_type": "one_way",
+    "origin": "JFK",
+    "destination": "SFO",
+    "passengers": 6,
+    "total_bags": 0,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "book-two-certificates",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "certificate_1",
+     "source": "certificate"
+    },
+    {
+     "id": "certificate_2",
+     "source": "certificate"
+    }
+   ],
+   "action": "book",
+   "request": {
+    "cabin": "economy",
+    "flight_type": "one_way",
+    "origin": "JFK",
+    "destination": "SFO",
+    "passengers": 1,
+    "total_bags": 0,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "book-unknown-card",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [
+    {
+     "id": "credit_card_9",
+     "source": "missing"
+    }
+   ],
+   "action": "book",
+   "request": {
+    "cabin": "economy",
+    "flight_type": "one_way",
+    "origin": "JFK",
+    "destination": "SFO",
+    "passengers": 1,
+    "total_bags": 0,
+    "nonfree_bags": 0,
+    "segments": [
+     {
+      "flight": "A1",
+      "date": "2024-05-20",
+      "status": "available",
+      "origin": "JFK",
+      "destination": "SFO"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "certificate-regular-uninsured",
+  "allow": false,
+  "input": {
+   "membership": "regular",
+   "payments": [],
+   "action": "certificate",
+   "request": {
+    "amount": 200,
+    "reservations": [
+     {
+      "id": "R1",
+      "passengers": 2,
+      "cabin": "economy",
+      "insurance": false,
+      "any_cancelled": true,
+      "any_delayed": false
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "certificate-silver-cancelled",
+  "allow": true,
+  "input": {
+   "membership": "silver",
+   "payments": [],
+   "action": "certificate",
+   "request": {
+    "amount": 200,
+    "reservations": [
+     {
+      "id": "R1",
+      "passengers": 2,
+      "cabin": "economy",
+      "insurance": false,
+      "any_cancelled": true,
+      "any_delayed": false
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "certificate-silver-wrong-amount",
+  "allow": false,
+  "input": {
+   "membership": "silver",
+   "payments": [],
+   "action": "certificate",
+   "request": {
+    "amount": 150,
+    "reservations": [
+     {
+      "id": "R1",
+      "passengers": 2,
+      "cabin": "economy",
+      "insurance": false,
+      "any_cancelled": true,
+      "any_delayed": false
+     }
+    ]
+   }
+  }
+ }
+]

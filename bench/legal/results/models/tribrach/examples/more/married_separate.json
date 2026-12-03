@@ -1,0 +1,10 @@
+{
+  "description": "Hand-checked: Alice (65 or older, blind) files separately from Bob (65 or older, no income); income $80,000; 2016. Standard deduction 3000 + 3 x 600 (herself aged, herself blind, spouse aged); exemptions 2 x 2000; taxable 71200; tax 17964.25 + 36% of 1200 = 18396.25.",
+  "expected_tax": 18396,
+  "taxpayer": "Alice",
+  "year": 2016,
+  "people": [{"name": "Alice", "born": "1950-01-01", "gross_income": 80000, "blind": true},
+             {"name": "Bob", "born": "1949-01-01"}],
+  "marriages": [{"spouses": ["Alice", "Bob"], "on": "1990-01-01"}],
+  "return": {"joint": false}
+}

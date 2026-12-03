@@ -1,0 +1,2 @@
+{"taxpayer": "Alice", "year": 2018, "income": 12000,
+ "people": [{"name": "Alice", "born": 1980}, {"name": "Bob", "born": 2010, "parent": "Alice"}]}

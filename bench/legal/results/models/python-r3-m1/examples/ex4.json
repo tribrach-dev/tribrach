@@ -1,0 +1,6 @@
+{
+  "description": "Alice was paid $1200 in 2019 for services performed in jail. Committed Jan 24 2015 to May 5 2019. From May 5 2019 to Dec 31 2019 paid $5320. Standard deduction. (Alice is the employee; no gross income is stated and she employs no one.)",
+  "taxable_year": 2019,
+  "taxpayer": {"name": "Alice"},
+  "tax": 0
+}

@@ -1,0 +1,4 @@
+{"description":"Spouse died during 2017: still married for 2017. Joint return: std 6000; exemptions Alice 2000 only. Gross 40000. TI=32000; 15%->4800",
+ "expected_tax":4800,"taxpayer":"Alice","year":2017,"joint_return":true,
+ "people":[{"name":"Alice","born":"1975-01-01","gross_income":40000},{"name":"Bob","died":"2017-03-01"}],
+ "marriages":[{"between":["Alice","Bob"],"date":"2000-01-01"}]}

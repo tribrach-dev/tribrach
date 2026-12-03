@@ -1,0 +1,4 @@
+{"description":"Same, but the cost is split 50/50: nobody furnishes OVER half, so Alice does not maintain the home and is not head of household. Unmarried (§1(c)): TI = 50,000 - 3,000 - 2*2,000 = 43,000; 3,315 + 28% x 20,900 = 9,167",
+ "taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","gross_income":50000},{"name":"Charlie","born":"2010-05-01","parents":["Alice"]}],
+ "households":[{"cost_shares":{"Alice":50,"Bob":50},"members":["Alice","Charlie"]}]}

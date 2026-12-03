@@ -1,0 +1,4 @@
+{"description":"§2(b)(1)(A)(i), (b)(1) last sentence: Alice furnishes 60% of the cost of the home Charlie (b. 2010) lives in, so she maintains it: head of household. TI = 50,000 - 4,400 - 2*2,000 = 41,600; 4,440 + 28% x 12,000 = 7,800",
+ "taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","gross_income":50000},{"name":"Charlie","born":"2010-05-01","parents":["Alice"]}],
+ "households":[{"cost_shares":{"Alice":60,"Bob":40},"members":["Alice","Charlie"]}]}

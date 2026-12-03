@@ -1,0 +1,25 @@
+{
+ "description": "2017: Bob is Alice's son, no age or birth date given: age tests taken to be met (INPUT.md reading 6) -> qualifying child, lives all year with Alice who maintains the household -> HOH: std 4400, exemptions Alice+Bob 4000, gross 40000, TI 31600, 1(b): 4440+.28*(31600-29600)=5000",
+ "taxpayer": "Alice",
+ "year": 2017,
+ "maintains_household": true,
+ "people": [
+  {
+   "name": "Alice",
+   "born": "1980-01-01",
+   "gross_income": 40000
+  },
+  {
+   "name": "Bob",
+   "abode": "all_year"
+  }
+ ],
+ "relations": [
+  {
+   "person": "Bob",
+   "is": "son",
+   "of": "Alice"
+  }
+ ],
+ "expected_tax": 5000
+}

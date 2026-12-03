@@ -1,0 +1,37 @@
+{
+  "description": "Alice was paid $1200 in 2019 for services performed in jail. Alice was committed to jail from January 24, 2015 to May 5th, 2019. From May 5th 2019 to Dec 31st 2019, Alice was paid $5320 in remuneration. Alice takes the standard deduction.",
+  "question": "How much tax does Alice have to pay in 2019?",
+  "expected_tax": 0,
+  "taxpayer": "Alice",
+  "year": 2019,
+  "people": [
+    {
+      "name": "Alice",
+      "penal_commitments": [
+        {
+          "from": "2015-01-24",
+          "to": "2019-05-05"
+        }
+      ]
+    }
+  ],
+  "payments": [
+    {
+      "employer": "Employer",
+      "employee": "Alice",
+      "amount": 1200,
+      "year": 2019,
+      "employee_status": [
+        "committed_to_penal_institution"
+      ]
+    },
+    {
+      "employer": "Employer",
+      "employee": "Alice",
+      "amount": 5320,
+      "year": 2019,
+      "service_from": "2019-05-06",
+      "service_to": "2019-12-31"
+    }
+  ]
+}

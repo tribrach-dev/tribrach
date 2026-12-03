@@ -1,0 +1,3 @@
+{"description":"Single, 70 and blind, 2017: std 3000+750+750=4500; exemption 2000; TI=30000-4500-2000=23500; 3315+.28*(23500-22100)=3707",
+ "expected_tax":3707,"taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","born":"1947-03-03","blind":true,"gross_income":30000}]}
