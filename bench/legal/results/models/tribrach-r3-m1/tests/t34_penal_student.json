@@ -1,0 +1,5 @@
+{"description":"Jail work not employment; school student not employment; foreign govt not employment; ordinary 2000 counts => 120",
+ "expected_tax":120,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"amount":3000,"employee_is":"committed_to_penal_institution"},
+  {"amount":3000,"employer_is":"school","employee_is":"enrolled_student"},
+  {"amount":3000,"employer_is":"foreign_government"},{"amount":2000}]}

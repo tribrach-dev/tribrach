@@ -1,0 +1,7 @@
+{
+  "description": "Alice was paid $1200 in 2019 for services performed in jail. She was committed to jail from Jan 24, 2015 to May 5, 2019. From May 5 to Dec 31, 2019 she was paid $5320 in remuneration. Standard deduction. Tax in 2019? (Alice is the worker here, not an employer: her only income is what she was paid.)",
+  "expected_tax": 0,
+  "taxpayer": "Alice",
+  "year": 2019,
+  "people": [{"name": "Alice", "gross_income": 6520}]
+}

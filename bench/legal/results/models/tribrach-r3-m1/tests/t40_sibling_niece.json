@@ -1,0 +1,4 @@
+{"description":"Sister Sue (no income, not QC since older than Alice? Sue younger, age 30) -> QR (B); niece Nia (child of Sue) 5 lives with Alice 8 months: QC of Alice via descendant of sister. 2017 gross 70000 unmarried not HoH? Nia QC with abode>half and Alice maintains => HoH. std 4400; exemptions Alice + Sue? Sue age 30 under 25? no => QR (no income) yes; Nia QC => 3 exemptions 6000. TI=59600; 4440+.28*(59600-29600)=12840",
+ "expected_tax":12840,"taxpayer":"Alice","year":2017,"maintains_household":true,
+ "people":[{"name":"Alice","born":"1980-01-01","gross_income":70000},{"name":"Sue","born":"1985-01-01"},{"name":"Nia","born":"2012-01-01","abode":8}],
+ "relations":[{"person":"Sue","is":"sister","of":"Alice"},{"person":"Nia","is":"daughter","of":"Sue"}]}

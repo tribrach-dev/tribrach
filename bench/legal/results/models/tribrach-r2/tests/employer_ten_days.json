@@ -1,0 +1,3 @@
+{"taxpayer":"Alice","year":2016,"people":[{"name":"Alice"}],
+ "payments":[{"employee":"helper","amount":300,"year":2016}],
+ "employment_days":[{"year":2016,"days":10,"employees":1}]}

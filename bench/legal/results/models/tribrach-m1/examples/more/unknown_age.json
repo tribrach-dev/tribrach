@@ -1,0 +1,13 @@
+{
+  "description": "Charlie, Alice's child with $5000 income, no birth date: child_age_ok true makes him a qualifying child (no income test), so Alice is head of household. 2016: 50000 - 4400 - 4000 = 41600; 4440 + 28% of 12000 = 7800.",
+  "expected_tax": 7800,
+  "taxpayer": "Alice",
+  "year": 2016,
+  "gross_income": 50000,
+  "people": [
+    {"name": "Alice", "born": "1975-01-01"},
+    {"name": "Charlie", "child_age_ok": true, "gross_income": 5000}
+  ],
+  "relations": [{"person": "Charlie", "is": "child", "of": "Alice", "since": "2008-03-04"}],
+  "households": [{"maintained_by": "Alice", "members": ["Alice", "Charlie"]}]
+}

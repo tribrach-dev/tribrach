@@ -1,0 +1,4 @@
+{"description":"MFS 2017, spouse itemizes: Alice's standard deduction is zero. gross 30000, exemptions Alice 2000 + spouse(no income) 2000. TI=26000: 2767.5+.28*(26000-18450)=4881.5 -> 4882",
+ "expected_tax":4882,"taxpayer":"Alice","year":2017,"spouse_itemizes":true,
+ "people":[{"name":"Alice","born":"1970-01-01","gross_income":30000},{"name":"Bob","born":"1970-01-01"}],
+ "marriages":[{"between":["Alice","Bob"],"date":"1995-06-01"}]}

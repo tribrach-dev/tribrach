@@ -1,0 +1,3 @@
+{"taxpayer":"Alice","year":2016,
+ "people":[{"name":"Alice","gross_income":400000,"itemizes":true,"itemized_deductions":50000,"files_joint_return":true},{"name":"Bob"}],
+ "marriages":[{"spouses":["Alice","Bob"],"date":"2000-01-01"}]}

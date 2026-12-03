@@ -1,0 +1,7 @@
+{
+  "description": "Alice was paid $1200 in 2019 for services performed in jail. Alice was committed to jail from January 24, 2015 to May 5th, 2019. From May 5th 2019 to Dec 31st 2019, Alice was paid $5320 in remuneration. Alice takes the standard deduction.",
+  "year": 2019,
+  "taxpayer": {"name": "Alice", "gross_income": 0, "deduction": "standard",
+               "notes": "Alice is only an employee here (not an employer), so there is no employer tax; the statutes do not define gross income, none was stated."},
+  "tax": 0
+}

@@ -1,0 +1,4 @@
+{"description":"Farm: 5 individuals on 10 days (different weeks) in 2014 => employment in 2015 too (preceding year); 2 workers paid 2000 each in 2015; wages 4000 < 20000 but (2)(B) preceding-year days => employer: 240",
+ "expected_tax":240,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"count":2,"amount":2000,"service":"agricultural"}],
+ "employed_days":[{"year":2014,"service":"agricultural","individuals":5,"days_in_different_weeks":10}]}

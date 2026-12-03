@@ -1,0 +1,2 @@
+{"taxpayer":"Alice","year":2016,"people":[{"name":"Alice"},{"name":"Carl","us_citizen":true}],
+ "payments":[{"employee":"Carl","amount":3000,"year":2016,"location":"abroad"}]}

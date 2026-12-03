@@ -1,0 +1,4 @@
+{"taxpayer":"Alice","year":2016,
+ "people":[{"name":"Alice","gross_income":60000},{"name":"Bob","died":"2015-03-15"},{"name":"Charlie","born":"2016-03-01","parents":["Alice","Bob"]}],
+ "marriages":[{"spouses":["Alice","Bob"],"date":"2010-01-01"}],
+ "households":[{"maintained_by":"Alice","members":["Alice",{"person":"Charlie","from":"2016-03-01"}]}]}

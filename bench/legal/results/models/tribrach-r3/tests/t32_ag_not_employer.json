@@ -1,0 +1,3 @@
+{"description":"Farm: 3 workers at 5000 cash = 15000 < 20000 and no 10-day test: not employment => 0",
+ "expected_tax":0,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"count":3,"amount":5000,"service":"agricultural"}]}

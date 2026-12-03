@@ -1,0 +1,3 @@
+{"description":"Farm: 6 workers at 4000 cash = 24000 incl. H aliens; H alien (4000) not employment; wages 5*4000=20000 >= 20000 => employer; tax 1200",
+ "expected_tax":1200,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"count":5,"amount":4000,"service":"agricultural"},{"to":"H","amount":4000,"service":"agricultural","alien_h_agricultural":true}]}

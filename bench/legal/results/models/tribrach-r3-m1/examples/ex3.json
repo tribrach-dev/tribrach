@@ -1,0 +1,16 @@
+{
+  "description": "Alice and Bob got married on November 23rd, 1994. Their son Charlie was born on July 5th, 2000. Bob died on March 15th, 2015. In 2017, Alice and Charlie lived in a house maintained by Alice. Alice's gross income for the year 2017 is $95129. Alice takes the standard deduction.",
+  "question": "How much tax does Alice have to pay in 2017?",
+  "expected_tax": 19039,
+  "taxpayer": "Alice",
+  "year": 2017,
+  "people": [
+    {"name": "Alice", "gross_income": 95129},
+    {"name": "Bob", "died": "2015-03-15"},
+    {"name": "Charlie", "born": "2000-07-05", "abode": "all_year"}
+  ],
+  "marriages": [{"between": ["Alice", "Bob"], "date": "1994-11-23"}],
+  "relations": [{"person": "Charlie", "is": "son", "of": ["Alice", "Bob"]}],
+  "maintains_household": true,
+  "deduction": "standard"
+}

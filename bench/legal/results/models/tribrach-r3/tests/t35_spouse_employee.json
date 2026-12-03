@@ -1,0 +1,5 @@
+{"description":"Employee is the taxpayer's spouse: not employment; and her parent: not employment; stranger 1500 counts => 90",
+ "expected_tax":90,"taxpayer":"Alice","year":2015,
+ "people":[{"name":"Alice","born":"1970-01-01"},{"name":"Bob"},{"name":"Mom","relation":"mother"}],
+ "marriages":[{"between":["Alice","Bob"],"date":"1995-01-01"}],
+ "payments":[{"to":"Bob","amount":3000},{"to":"Mom","amount":3000},{"amount":1500}]}

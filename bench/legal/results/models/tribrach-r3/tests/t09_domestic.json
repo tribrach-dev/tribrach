@@ -1,0 +1,3 @@
+{"description":"Domestic worker paid 1200 cash in 2015: employment (>=1000), employer under (3): 6%*1200=72. Alice no income.",
+ "expected_tax":72,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"to":"Dora","amount":1200,"service":"domestic"}]}

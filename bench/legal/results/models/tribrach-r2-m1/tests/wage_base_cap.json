@@ -1,0 +1,2 @@
+{"taxpayer":"Alice","year":2016,"people":[{"name":"Alice"}],
+ "payments":[{"employee":"Eve","amount":9000,"year":2016}]}

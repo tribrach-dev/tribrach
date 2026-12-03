@@ -1,0 +1,5 @@
+{"description":"Spouse died 3 years ago: not a surviving spouse; child lives with Alice: HoH. 2019 gross 50000, std 18000, exemptions 0. TI=32000; 4440+.28*(32000-29600)=5112",
+ "expected_tax":5112,"taxpayer":"Alice","year":2019,"maintains_household":true,
+ "people":[{"name":"Alice","born":"1975-01-01","gross_income":50000},{"name":"Bob","died":"2016-06-01"},
+           {"name":"Charlie","born":"2010-01-01","abode":"all_year","relation":"son"}],
+ "marriages":[{"between":["Alice","Bob"],"date":"2000-01-01"}]}

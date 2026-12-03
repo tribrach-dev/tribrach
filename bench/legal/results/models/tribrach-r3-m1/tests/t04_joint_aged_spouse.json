@@ -1,0 +1,29 @@
+{
+ "description": "Joint 2017, Alice 66, Bob 67 and blind. On a joint return each spouse is a taxpayer (\u00a7151(a),(b), \u00a763(f)(1)(A), (2)(A)): additional amounts Alice aged, Bob aged, Bob blind = 3x600; std 6000+1800=7800. Exemptions Alice 2000 + Bob 2000. Gross 70000. TI=70000-7800-4000=58200; 5535+.28*(58200-36900)=11499",
+ "expected_tax": 11499,
+ "taxpayer": "Alice",
+ "year": 2017,
+ "joint_return": true,
+ "people": [
+  {
+   "name": "Alice",
+   "born": "1951-01-01",
+   "gross_income": 60000
+  },
+  {
+   "name": "Bob",
+   "born": "1950-01-01",
+   "blind": true,
+   "gross_income": 10000
+  }
+ ],
+ "marriages": [
+  {
+   "between": [
+    "Alice",
+    "Bob"
+   ],
+   "date": "1980-06-01"
+  }
+ ]
+}

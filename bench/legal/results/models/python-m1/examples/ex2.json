@@ -1,0 +1,14 @@
+{
+  "description": "Married 1998-02-03, son Charlie b. 1999-04-01. Bob died 2017-01-01. In 2019 Charlie lives in the house Alice maintains. Alice's gross income 2019 is 236422. Standard deduction.",
+  "expected": 62000,
+  "year": 2019,
+  "taxpayer": "Alice",
+  "people": {
+    "Alice": {"gross_income": 236422},
+    "Bob": {"death": "2017-01-01"},
+    "Charlie": {"birth": "1999-04-01", "relation": "child", "abode": true}
+  },
+  "marriages": [{"spouses": ["Alice", "Bob"], "date": "1998-02-03"}],
+  "household": {"taxpayer_furnishes_over_half_cost": true},
+  "filing": {"deduction": "standard"}
+}

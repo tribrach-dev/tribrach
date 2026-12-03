@@ -1,0 +1,4 @@
+{"description":"Employing own son (age 15) is not employment; employing a stranger 2000 is: 120",
+ "expected_tax":120,"taxpayer":"Alice","year":2015,
+ "people":[{"name":"Alice","born":"1970-01-01"},{"name":"Sam","born":"2000-01-01","relation":"son"}],
+ "payments":[{"to":"Sam","amount":3000},{"to":"Zed","amount":2000}]}

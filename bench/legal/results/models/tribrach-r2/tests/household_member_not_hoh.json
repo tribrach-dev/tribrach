@@ -1,0 +1,3 @@
+{"taxpayer":"Alice","year":2016,
+ "people":[{"name":"Alice","gross_income":50000},{"name":"Gina"}],
+ "households":[{"maintained_by":"Alice","members":["Alice","Gina"]}]}

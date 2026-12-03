@@ -1,0 +1,42 @@
+{
+ "description": "2017: Alice single, gross 30000. Nick (5, no income) is her nephew but lives all year with his father Bob (Alice's brother, income 50000, so not her qualifying relative): Nick is Bob's qualifying child, so not Alice's qualifying relative (152(d)(1)(D)). Std 3000, exemption Alice 2000, TI 25000: 3315+.28*(25000-22100)=4127",
+ "taxpayer": "Alice",
+ "year": 2017,
+ "people": [
+  {
+   "name": "Alice",
+   "born": "1980-01-01",
+   "gross_income": 30000
+  },
+  {
+   "name": "Bob",
+   "born": "1977-01-01",
+   "gross_income": 50000
+  },
+  {
+   "name": "Nick",
+   "born": "2012-01-01",
+   "abode_with": {
+    "Bob": "all_year"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "person": "Bob",
+   "is": "brother",
+   "of": "Alice"
+  },
+  {
+   "person": "Nick",
+   "is": "son",
+   "of": "Bob"
+  },
+  {
+   "person": "Nick",
+   "is": "nephew",
+   "of": "Alice"
+  }
+ ],
+ "expected_tax": 4127
+}

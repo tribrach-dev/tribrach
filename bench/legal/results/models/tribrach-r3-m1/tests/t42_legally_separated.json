@@ -1,0 +1,5 @@
+{"description":"Legally separated under decree in 2016: not married; child lives all year, Alice maintains: HoH 2017. gross 80000: std 4400, exemptions Alice+Kid 4000 (no spouse). TI 71600 => 16200",
+ "expected_tax":16200,"taxpayer":"Alice","year":2017,"maintains_household":true,
+ "people":[{"name":"Alice","born":"1980-01-01","gross_income":80000},{"name":"Bob","born":"1980-01-01"},
+  {"name":"Kid","born":"2010-01-01","abode":"all_year","relation":"son"}],
+ "marriages":[{"between":["Alice","Bob"],"legally_separated":"2016-03-01"}]}

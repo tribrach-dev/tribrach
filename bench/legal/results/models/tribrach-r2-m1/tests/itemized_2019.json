@@ -1,0 +1,2 @@
+{"taxpayer":"Alice","year":2019,
+ "people":[{"name":"Alice","gross_income":100000,"itemizes":true,"itemized_deductions":20000}]}

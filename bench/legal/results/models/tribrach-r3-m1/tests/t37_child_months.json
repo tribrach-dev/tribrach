@@ -1,0 +1,5 @@
+{"description":"Child lived with Alice 11 months: not SS (whole year needed) but HoH (over half): spouse died 2017; 2018 gross 100000, std 18000, TI 82000: HoH 17544+.31*(82000-76400)=19280",
+ "expected_tax":19280,"taxpayer":"Alice","year":2018,"maintains_household":true,
+ "people":[{"name":"Alice","born":"1975-01-01","gross_income":100000},{"name":"Bob","died":"2017-02-02"},
+  {"name":"Sid","born":"2005-01-01","abode":11,"relation":"son"}],
+ "marriages":[{"between":["Alice","Bob"]}]}

@@ -1,0 +1,3 @@
+{"description":"Domestic worker paid 900: not employment -> 0",
+ "expected_tax":0,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"to":"Dora","amount":900,"service":"domestic"}]}

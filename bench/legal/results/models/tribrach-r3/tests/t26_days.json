@@ -1,0 +1,4 @@
+{"description":"Employer by 10 days in different weeks (1100 paid, below 1500): 12 days summary => employer; wages 1100*6% = 66",
+ "expected_tax":66,"taxpayer":"Alice","year":2015,"people":[{"name":"Alice"}],
+ "payments":[{"to":"Eve","amount":1100}],
+ "employed_days":[{"year":2015,"days_in_different_weeks":12}]}

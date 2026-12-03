@@ -1,0 +1,4 @@
+{"description":"Alice is a dependent of her mother: she has no dependents (152(b)(1)); her child Kid lives with her; she can't be HoH via Kid? Kid is a QC (HoH (A)(i) doesn't need dependency) => HoH. std limited by 63(c)(5): earned 20000 => min(18000, 20250)=18000 (2018). gross 40000. exemptions 0. TI=22000. HoH 15% => 3300",
+ "expected_tax":3300,"taxpayer":"Alice","year":2018,"maintains_household":true,
+ "people":[{"name":"Alice","born":"1998-01-01","gross_income":40000,"earned_income":20000,"dependent_of_another":true},
+  {"name":"Kid","born":"2018-01-01","abode":"all_year","relation":"son"}]}

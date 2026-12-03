@@ -1,0 +1,6 @@
+#!/bin/sh
+# Builds the spec (quietly unless it fails), then answers from it.
+d="$(cd "$(dirname "$0")" && pwd)"
+cd "$d" || exit 2
+out="$(PATH="$HOME/.elan/bin:$PATH" lake build 2>&1)" || { echo "$out" | grep -v "^✔\|^⣿\|^info: \[" | tail -n 40; exit 1; }
+exec ./.lake/build/bin/why "$@"

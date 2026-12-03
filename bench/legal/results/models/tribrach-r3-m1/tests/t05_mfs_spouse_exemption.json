@@ -1,0 +1,4 @@
+{"description":"Married filing separately 2017, spouse has no income: std 3000, exemptions 2000+2000; Alice gross 30000. TI=30000-3000-4000=23000; (d): 15% to 18450 =2767.5 then 28%*(23000-18450)=1274 => 4041.5 -> 4042 (round half up of 4041.50)",
+ "expected_tax":4042,"taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","born":"1970-01-01","gross_income":30000},{"name":"Bob","born":"1970-01-01"}],
+ "marriages":[{"between":["Alice","Bob"],"date":"1995-06-01"}]}

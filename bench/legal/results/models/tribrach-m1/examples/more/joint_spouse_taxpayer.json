@@ -1,0 +1,16 @@
+{
+  "description": "Joint return 2016: both spouses are the taxpayer (§151(b), §63(f)(1)(A), (2)(A)). Bob (born 1945) is aged and blind: standard deduction 6000+600+600 = 7200. Exemptions: Alice, Bob and Bob's son Charlie = 6000. 100000 - 7200 - 6000 = 86800; 5535 + 28% of 49900 = 19507.",
+  "expected_tax": 19507,
+  "taxpayer": "Alice",
+  "year": 2016,
+  "gross_income": 100000,
+  "people": [
+    {"name": "Alice", "born": "1960-01-01"},
+    {"name": "Bob", "born": "1945-06-01", "blind": true},
+    {"name": "Charlie", "born": "2005-01-01"}
+  ],
+  "marriages": [{"spouses": ["Alice", "Bob"], "on": "1980-01-01"}],
+  "relations": [{"person": "Charlie", "is": "child", "of": "Bob"}],
+  "households": [{"maintained_by": "Bob", "members": ["Bob", "Charlie"]}],
+  "return": {"joint": true}
+}

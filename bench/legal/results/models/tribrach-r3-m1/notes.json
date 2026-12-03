@@ -1,0 +1,202 @@
+[
+ {
+  "case": "tax_case_25",
+  "note": "The model cannot apply the \u00a7152(f) stepchild rule, so Bob (Alice's stepson through her marriage to Charlie) is not treated as her qualifying child. It treats him as a qualifying relative and dependent instead. Under the statute he would be her qualifying child, with no tie-breaker needed. Either way the 2018 exemption amount is zero (\u00a7151(d)(5)), so the tax is unchanged at $259,487."
+ },
+ {
+  "case": "tax_case_32",
+  "note": "The model could not represent the dates of Bob's employment (Jan 1, 2011 to Feb 9, 2019) or his retirement at 65. It didn't need them. Alice is an employer under \u00a73306(a)(1)(A) because she paid wages of $1,500 or more in 2019 ($3,255 + $12,980). The retirement bonus is ordinary remuneration, not a disability or death payment under \u00a73306(b)(2) or (10), so it counts as wages. Wages are capped at $7,000 for Bob under \u00a73306(b)(1), so the \u00a73301 tax is 6% \u00d7 $7,000 = $420. Income tax is $2,242,413.14: single filer under \u00a71(c), $12,000 standard deduction, taxable income $5,711,215. The total is $2,242,833. I did not enter any employed days, since the case gives none and \u00a73306(a)(1)(B) isn't needed. I also did not enter the statute's rule that employment means service the employee performs for the person employing him. The case doesn't say whether the $12,980 bonus counts as wages for service performed in 2019, but the model counted it."
+ },
+ {
+  "case": "tax_case_98",
+  "note": "The case does not give Bob's age and the model requires one for a child. I used a placeholder of 10 in case.json. Age 40 with no income gives the same result: qualifying relative instead of qualifying child, still head of household and dependent, tax 14,296. The case does not mention Bob's income or other claimants either, so I assumed none. Nothing else is missing: there is no spouse, no employer payments (Alice is an employee, so no \u00a73301 tax), and AGI of 73,200 is below the \u00a7151(d)(3) phase-out."
+ },
+ {
+  "case": "tax_case_56",
+  "note": "Nothing in the case was unrepresentable. The three itemized deductions ($4,571 + $1,973 + $15,271) were entered as one total, $21,815, because the input takes a single number. Marital status and dependents are not stated in the case, so I assumed Alice is unmarried with no dependents."
+ },
+ {
+  "case": "tax_case_3",
+  "note": "The model represents every fact in the case. The only reading to note is the joint-return exemption. Under \u00a7151(b) as written, Bob gets no exemption on a joint return, so only Alice's own $2,000 exemption counts. Bob's no-income status doesn't change that. Alice's blindness adds one $600 amount under \u00a763(f)(2)(A). The \"same principal place of abode 2017\u20132020\" fact doesn't affect the 2017 tax, so it only appears as abode in the input. Result: standard deduction $6,000 + $600 = $6,600. Taxable income is $33,200 \u2212 $6,600 \u2212 $2,000 = $24,600, taxed at 15%, which gives $3,690. There is no \u00a73301 tax."
+ },
+ {
+  "case": "tax_case_99",
+  "note": "The case gives no birth date or age for Bob, but the model requires one for a child. I entered \"born\": \"2000-01-01\" as a placeholder, so he is under 25 at the end of 2017 and younger than Alice. The model rejects a child with no age, so this had to be supplied. If Bob were actually 25 or older, he would not be a qualifying child. The result would then depend on the qualifying-relative rules (gross income test, support, and so on), which the case does not give. The case also does not say Alice paid over half the cost of the home. I took \"maintained\" to mean that and set maintains_household to true. Everything else is represented. Bob's abode is entered as the period 2015-09-01 to 2019-11-03, which covers all of 2017."
+ },
+ {
+  "case": "tax_case_22",
+  "note": "The case doesn't say Alice furnishes over half the cost of maintaining the household. I read \"Alice's place\" as her maintained home and set maintains_household=true, so she is head of household (\u00a72(b)). Without that she would be unmarried, with a $3,000 standard deduction and \u00a71(c) rates, for $2,384 tax. Everything else in the case is represented."
+ },
+ {
+  "case": "tax_case_52",
+  "note": "No fact was unrepresentable. I did a few things by judgment. (1) I read \"Alice was paid $233200\" as Alice's gross income. (2) The retirement-fund and health-insurance payments are entered as ordinary remuneration to Bob. The statute has no exclusion for either one: \u00a73306(b)(2) covers only disability and death plans, and there is no retirement-plan exclusion. They are therefore wages in principle, but the $7,000 per-employee cap in \u00a73306(b)(1) is already used up by the $45,252 pay. Treating them as excluded would give the same $420. (3) The case gives no deduction for Alice's payments to Bob, so deductions_for_agi is 0. If those payments were a deductible business expense, her income tax would be lower, but the statutes provided do not say so."
+ },
+ {
+  "case": "tax_case_45",
+  "note": "The model has no input for services an employee performs for a hospital where she is a patient. That patient rule (\u00a73306) applies to an employer's wages, and Alice is the employee, so the $200 is just her gross income. Even with no exemption or head-of-household status, $200 is below the $4,400 standard deduction, so the tax is still $0. Alice's birth date is not given, so the model assumes Bob is younger than her, which is safe since Bob was born in 2014."
+ },
+ {
+  "case": "tax_case_35",
+  "note": "The case does not say Alice furnishes over half the cost of maintaining the household (\u00a72(b)(1)(A)). I did not assume it, so Alice is an unmarried individual under \u00a71(c), not a head of household. If maintenance were assumed, she would be head of household with a $4,400 standard deduction under \u00a71(b), and the tax would be $2,174. Bob's age is not given, so I entered age 10; any age under 25 and below Alice's gives the same result."
+ },
+ {
+  "case": "tax_case_44",
+  "note": "The case says Alice \"was paid\" $117,192. I read that as her gross income for 2017, since the model has no separate field for pay. The model also taxes all of Alice's gross income. It doesn't separate out income that a nonresident alien would not be taxed on (for example, foreign-source income). The statutes provided have no such rule, so this does not change the answer."
+ },
+ {
+  "case": "tax_case_4",
+  "note": "The model cannot represent Bob's payment to Alice as work Alice did for Bob. I entered the $4,500 only as Alice's gross income, and its Mar 31 to Dec 31 work dates don't matter. Alice is an unmarried individual with no income tax: $4,500 \u2212 $3,000 standard deduction \u2212 $2,000 exemption is taxable income of $0. The model has no field for \"private home\", so I took the domestic service in Baltimore as a private-home service. None of this changes the answer. The $192 is the \u00a73301 tax: 6% \u00d7 $3,200 of domestic cash wages paid to Bob, since $3,200 is over $1,000 and under the $7,000 cap."
+ },
+ {
+  "case": "tax_case_36",
+  "note": "The model can't derive that Charlie is Bob's qualifying child. `abode` is measured only against the taxpayer (Alice), and Charlie lived with Bob, not Alice. I set `qualifying_child_of_other: true` on Charlie. That is a conclusion, not a raw fact, but it follows from the case. Charlie is Bob's child, was 17, was younger than Bob, and shared Bob's home for the whole year, which satisfies \u00a7152(c). With that flag, \u00a7152(d)(1)(D) stops Charlie being Alice's qualifying relative, and \u00a7152(c)(1)(B) already stops him being her qualifying child because her abode was elsewhere in 2017. Charlie is therefore not Alice's dependent, and there is no dependent exemption. Without the flag the model wrongly makes him a dependent, with a $2,000 exemption and tax of $10,578. Bob's maintaining the home is not a model input here, because the joint return makes the head-of-household and \u00a77703(b) tests irrelevant. Following the model's reading of \u00a7151(b) and \u00a763(f), Bob gets no spouse exemption on the joint return. Only Alice's age-65 additional standard deduction counts, and Bob, at 62, has none anyway. Computation: gross income $65,511, minus standard deduction $6,600 ($6,000 plus $600 for Alice's age), minus one $2,000 exemption, gives taxable income $56,911. The \u00a71(a) tax is $5,535 + 28% \u00d7 ($56,911 \u2212 $36,900) = $11,138.08. There is no \u00a73301 tax. Alice and Bob file jointly, so this is their joint tax; the model does not split it between them."
+ },
+ {
+  "case": "tax_case_47",
+  "note": "The statute text supplied has no exclusion for retirement-fund payments or health/medical insurance plan payments. It excludes only sickness/accident disability and death plan payments. So Alice's $983 retirement payment and $5,322 health-insurance payment were entered as ordinary remuneration, and the three payments to Charlie ($10,830) are capped at $7,000 of wages, giving $420 of \u00a73301 tax. If those two payments were excluded as in the full real-world statute, wages would be $4,525 and the tax $271.50. The case does not say Charlie is related to Alice, so no family relation was entered. The model also gives no exemption to Bob on a joint return (\u00a7151(b) read literally), which is a modelling choice, not a case fact. Every other fact of the case is represented."
+ },
+ {
+  "case": "tax_case_18",
+  "note": "The model has no field for \"X is Y's relative since <date>\". I read those dates as the younger person's birth (Alice born 1994-04-15, Bob born 1992-10-12). Neither date changes the result, and Charlie's birth date is not needed. The case says nothing about Alice maintaining a household for her father. So I left maintains_household and separate_household unset, and the model finds she is not a head of household. If she did maintain a home for him (\u00a72(b)(1)(B)), the tax would be lower."
+ },
+ {
+  "case": "tax_case_37",
+  "note": "The model has no field for adoption, so Bob is entered as Alice's son. Under \u00a7152(c)(2)(A) a child of the taxpayer includes an adopted child, so this does not change the result. His abode is entered from the adoption date (2018-03-04), 303 days and so more than half the year. Any earlier stay with Alice is not counted, and it would not change the outcome."
+ },
+ {
+  "case": "tax_case_20",
+  "note": "The case does not give the daughter's age or birth date, and the model requires one for a child. I entered age 10, which makes her a qualifying child and a dependent, so Alice is a surviving spouse (2016 death, household maintained, no remarriage). The result is the same for any age under 25 that is younger than Alice. If she were 25 or older, Alice would not be a surviving spouse and the tax would differ. The husband is unnamed in the case, so I named him \"Husband\". Everything else in the case was representable: Bob's $45,252 and $9,832 payments are two payments to one employee, capped at $7,000 of wages. The health insurance paid for Charlie is not wages, because he is not an employee. Charlie counts as a dependent qualifying relative because he is her father and has no income. The statute has no support test, so none was applied."
+ },
+ {
+  "case": "tax_case_11",
+  "note": "The case says nothing about who supports whom, and the statute text provided has no support test in \u00a7152(d)(1) (paragraph (C) is missing). So the model treats Bob (Alice's nephew) as her dependent through the qualifying-relative rule without asking whether Alice pays over half of his support, and it can't say whether Alice is Charlie's dependent. Neither affects the result. Without Bob's exemption, taxable income is max(0, 2,312 \u2212 3,000 \u2212 2,000) = $0. If Alice were Charlie's dependent she would get no exemption, and her standard deduction would be the greater of $1,000 or earned income plus $350 ($2,662), so taxable income would still be $0. Bob's residence with Charlie is not entered, because the model records abode only with the taxpayer. Alice's birth date is read as 1992-10-12 from \"sister since October 12th, 1992\"."
+ },
+ {
+  "case": "tax_case_61",
+  "note": "The case doesn't say Alice furnishes over half the cost of maintaining the household, so I left maintains_household false and she is taxed as an unmarried individual under \u00a71(c). If she does furnish over half, she is head of household (\u00a72(b)(1)(A)(ii), Bob being a dependent father). Standard deduction $4,400, taxable income $93,868, tax $22,959. Everything else in the case is represented."
+ },
+ {
+  "case": "tax_case_96",
+  "note": "All the facts are represented: Alice's $54,313 income, Bob's zero income, the 1985 marriage, the joint return and the standard deduction. The model finds Alice and Bob married, a joint return under \u00a71(a), a $6,000 standard deduction, one $2,000 exemption and taxable income of $46,313. The tax is $5,535 + 28% \u00d7 ($46,313 \u2212 $36,900) = $8,170.64, which rounds to $8,171.\n\nThe model's reading of \u00a7151(b) is a judgment call. As written in statute.md, the spouse's exemption applies only \"if a joint return is not made\", so on a joint return only Alice's own $2,000 exemption counts. I followed that reading. Under the usual practice, where each spouse on a joint return gets an exemption, there would be a second $2,000. Taxable income would then be $44,313 and the tax $7,610.64, or $7,611. The case file and the model can't express that alternative, because the exemption follows from the statute and isn't an input."
+ },
+ {
+  "case": "tax_case_29",
+  "note": "The model matches the case, but three facts are assumed. (1) Bob's identity: I assumed he is not Alice's spouse, child or parent, so his pay is wages. If he were her spouse, the \u00a73301 tax would be $0 and the total $41,189. (2) The model has no support test for a dependent parent. Charlie is treated as a dependent because he had no income, so Alice gets a $2,000 exemption for him. (3) The case gives only combined gross income for Alice and her spouse, so I entered it all under Alice. The retirement-fund payment for Bob is wages because \u00a73306(b) excludes only disability, sickness and death plans. Together with his $4,525 pay it is capped at $7,000 of wages, giving $420 of tax. The $5,322 health insurance for Charlie is not wages because service by a parent is not employment under \u00a73306(c)(5). I entered it as non-cash, which makes no difference to the result."
+ },
+ {
+  "case": "tax_case_59",
+  "note": "Nothing material. Dorothy (Bob's other parent) has no role in Alice's tax and is entered only as a name. Bob is Charlie's qualifying child, so I set qualifying_child_of_other for him; this blocks him as Alice's qualifying relative and cannot change the tax (exemption amount is zero in 2020, and Alice is not head of household because she is married and Bob is only her stepson). Charlie's income is not given, so I left it at 0; it does not affect Alice's standard deduction because she does not itemize."
+ },
+ {
+  "case": "tax_case_58",
+  "note": "Bob is Alice's brother, but the model needs a birth date or age for any stated sibling, and the case gives none. I left the sibling relation out of case.json and entered Bob as an unrelated person with $3,200 of income. This doesn't change the answer. A sibling's wages are not excluded from employment, because \u00a73306(c)(5) exempts only a parent, spouse or child under 21. Bob can't be a dependent either. He has $3,200 of income, so he isn't a qualifying relative, and he doesn't live with Alice, so he isn't a qualifying child. The model also has no field for Baltimore or the Feb 1 to Sep 2 service period. I entered the payment as general service in the US dated 2017-09-02, which is enough for \u00a73306. All of this was checked against the model's output. The spouse got no exemption on the joint return, which matches the model's reading of \u00a7151(b). Income tax is $22,062.82 and the \u00a73301 tax is $192. That is $22,254.82 in total, or $22,255 rounded."
+ },
+ {
+  "case": "tax_case_80",
+  "note": "The case does not state Bob's income, so I assumed none (the model's default). Alice's age and blindness are also unstated, so I assumed neither. If Bob had any income, he would not be a qualifying relative. Alice would then lose his exemption and her head-of-household status, so her tax would be higher. Every stated fact fit the model."
+ },
+ {
+  "case": "tax_case_97",
+  "note": "Nothing material was left out. Two points:\n(1) The case gives two itemized deductions, $2,939 and $8,744. The model takes one total, so I entered their sum, $11,683. I elected itemizing, since $11,683 is well above the standard deduction.\n(2) The model has no field for the $4,512 payment to Bob being for work from Feb 1 to Sep 2, 2005. I recorded it as a 2005 general-service payment to Bob, who is unrelated to Alice. The dates don't change the result. $4,512 is at least $1,500, so Alice is an employer. It is under the $7,000 wage cap, so the whole amount is wages.\nThe result: income tax is $32,798.12 on taxable income of $119,517 ($133,200 \u2212 $11,683 \u2212 $2,000 exemption), under \u00a71(c) for an unmarried individual. The \u00a768 reduction is $0 because AGI is below $250,000. The \u00a73301 tax is 6% \u00d7 $4,512 = $270.72. The total is $33,068.84, which rounds to $33,069."
+ },
+ {
+  "case": "tax_case_60",
+  "note": "The case gives no ages for Bob or Charlie, but the model requires one for any stated child. I used placeholders of 10 and 2. I also tried Bob at 30 and at 50, and the answer stayed $4,631, because Bob is a dependent either way: a qualifying child if under 25, otherwise a qualifying relative with no income. Charlie's exact age does not change it as long as he is under 25, which a grandson living with his father in 2015 almost certainly is. The case does not say who pays for the household. I set maintains_household to true, which has no effect on a joint return. The model has no split of gross income between the spouses, so I put all $42,876 on Alice and $0 on the spouse; only the total matters on a joint return."
+ },
+ {
+  "case": "tax_case_62",
+  "note": "All case facts are represented. Bob's age, blindness and separate income are not given, so he is entered with no facts. The model reads \u00a7151(b) literally, so on a joint return only Alice's own $2,000 exemption and her own $600 aged additional amount count. Bob's exemption and any aged amount for him are not allowed. If Bob's own exemption were allowed (a common practical reading), taxable income would be $12,295 and the tax $1,844. I kept the model's reading. The model applies no credits."
+ },
+ {
+  "case": "tax_case_12",
+  "note": "Nothing material. The model cannot name Charlie as the payee of the survivor payment, so I entered it as a payment to Bob with the death date, and the model excludes it under \u00a73306(b)(15). Alice's 2019 payment to Bob was entered as 2019 agricultural cash wages. The Feb 1\u2013Nov 19 service dates are recorded but don't affect 2020 tax. The $25,000 food-bank deduction was entered as an itemized deduction, since it exceeds the $12,000 standard deduction."
+ },
+ {
+  "case": "tax_case_74",
+  "note": "The model has no field for Alice's patient status or the hospital's payment to her, because its payments input covers only what the taxpayer pays as an employer. The \u00a73306(c)(10)(B) patient exclusion affects only the hospital's wages and its \u00a73301 tax, not Alice's. I put the $200 into Alice's gross income ($200 + $31,220 = $31,420) by hand. Her stay at the hospital has no effect on her own tax."
+ },
+ {
+  "case": "tax_case_13",
+  "note": "Alice's birth date/age is not given in the case, but the model requires one for a child. I assumed born 1997-01-01. It doesn't change the result: an older Alice (tested born 1985) would be a qualifying relative, since she has no income, and so would still be Bob's dependent. Bob's employment at Johns Hopkins and Alice's enrollment there only matter to the \u00a73306(c)(10) student exclusion on the employer side, which doesn't apply to Bob as the employee. Everything else in the case is represented."
+ },
+ {
+  "case": "tax_case_94",
+  "note": "Charlie's income is not stated in the case. The model treats unlisted income as 0, so Charlie counts as Alice's qualifying relative and she gets a $2,000 exemption for him. This assumes a retired father has no income. If he had income, the exemption would be lost: taxable income would rise by $2,000 and the tax would be about $63,345 + 0.36 \u00d7 2,000 = $64,065. The case states no marriage between Alice and Bob, so I treated Bob as an unrelated employee. The statute has no separate retirement-plan exclusion, so the $9,832 fund payment is ordinary remuneration; it falls above the $7,000 per-employee cap and has no effect on the tax."
+ },
+ {
+  "case": "tax_case_63",
+  "note": "Nothing in the case was unrepresentable. One reading to flag: the model gives no additional aged amount for Alice, who is over 65. \u00a763(f)(1)(B) requires that an additional exemption be allowable for the spouse under \u00a7151(b), and \u00a7151(b) allows it only when a joint return is not made. On a joint return the condition fails, so the standard deduction is the basic $24,000. Bob is 64 and gets no aged amount. If Alice's $600 did apply, the tax would be about $20,112."
+ },
+ {
+  "case": "tax_case_87",
+  "note": "Bob's age or birth date is not given, and the model requires one for a child. I tried ages 5, 17 and 30 and the tax was the same each time. The case also doesn't say Alice maintains the household. Head of household is barred anyway because Alice is a nonresident alien (\u00a72(b)(3)(A)), and the dependent exemption is $0 for 2018. The result doesn't depend on either missing fact."
+ },
+ {
+  "case": "tax_case_70",
+  "note": "No gap that changes the answer. Bob (brother, born 2014, lives with his parents) was entered as a qualifying child of another taxpayer, so he is not Alice's dependent. Even if he were a qualifying relative, the \u00a7151(d)(3) phase-out reduces every exemption to $0, so the tax is the same. Alice and her husband's exemptions are also $0 for that reason."
+ },
+ {
+  "case": "tax_case_39",
+  "note": "The case says Alice, Bob and Charlie share a principal abode but not that Bob furnishes over half the cost of the household, so I left maintains_household false and the model treats Bob as unmarried under \u00a71(c) with a $3,000 standard deduction. If Bob does pay over half, he is head of household under \u00a72(b)(1)(A): the standard deduction is $4,400, \u00a71(b) applies, and the tax is $5,445. Alice's income is not stated, so the model treats it as zero, which makes her a qualifying relative and a $2,000 exemption. If she had any income she would not be Bob's dependent and his tax would be higher."
+ },
+ {
+  "case": "tax_case_86",
+  "note": "The case says nothing about Alice's own income, so I entered none (gross income 0). Her income tax is therefore $0 whatever the deductions or exemptions. The case also doesn't say what kind of work Bob did. I used the default \"general\" service, which doesn't matter here. Bob is Alice's parent, so the $45,252 is not wages and not employment (\u00a73306(c)(5)). The \u00a73301 tax is $0. I entered the payment as Bob's gross income, which means he is not Alice's dependent. Leaving it out would have made him a dependent, but the tax would still be $0."
+ },
+ {
+  "case": "tax_case_73",
+  "note": "Nothing in the case changes the result, but the model leaves out three details. (1) Bob's 40% / Alice's 60% share of the home costs, and who Charlie lived with, are not entered. `maintains_household` and `abode` only matter for head of household, surviving spouse or \u00a77703(b), and a married couple filing jointly uses \u00a71(a) regardless. Whether Charlie counts as a qualifying child or a qualifying relative of Alice, the \u00a7151(c) exemption is the same $2,000. The model treated him as a qualifying relative. (2) The $15,669 is the joint-return tax, so it is the couple's joint liability, which Alice owes in full. The model does not split it between spouses. (3) Read literally, \u00a7151(b) gives Bob no exemption on a joint return. The model therefore allows two exemptions, Alice's and Charlie's ($4,000), plus the $6,000 joint standard deduction. Taxable income is $83,092 \u2212 $6,000 \u2212 $4,000 = $73,092. The \u00a71(a) tax is $5,535 + 28% \u00d7 ($73,092 \u2212 $36,900) = $15,668.76, which rounds to $15,669. The \u00a73301 tax is $0. \u00a768 and the \u00a7151(d)(3) phase-out do not apply, because AGI is below the thresholds."
+ },
+ {
+  "case": "tax_case_14",
+  "note": "Bob's gross income is not stated in the case. I set it to $3,200, the pay Alice gave him, so the model allows no spouse exemption under \u00a7151(b), which needs a spouse with no gross income. If Bob had no gross income, Alice would get an extra $2,000 exemption and the tax would be about $8,022. The model has no field for living apart, which does not matter here because \u00a77703(b) needs a child living with Alice and there is none. It also has no deduction for the wages Alice paid, and she takes the standard deduction anyway. The $3,200 paid to Bob is service for her spouse, so under \u00a73306(c)(5)(A) it is not employment and the \u00a73301 tax is $0."
+ },
+ {
+  "case": "tax_case_64",
+  "note": "The case doesn't say Alice furnishes over half the cost of maintaining the household, which \u00a72(b)(1)(A) needs for head of household. I left maintains_household false, so Alice is taxed as unmarried under \u00a71(c) with a $3,000 standard deduction. If she did maintain the household, she would be head of household (\u00a71(b)) with a $4,400 standard deduction and two $2,000 exemptions, and the tax would be $78,488."
+ },
+ {
+  "case": "tax_case_65",
+  "note": "No fact of the case was unrepresentable. One reading to note: under \u00a7151(b) as written in this statute, the spouse's exemption is allowed only if no joint return is made, so on the joint return only Alice's own $2,000 exemption counts (Bob gets none). I checked this against the statute text and the model's result fits it. The $15,033 is the tax on the joint return (the statute taxes the couple's combined taxable income). No employer \u00a73301 tax applies, because Alice paid nobody as an employer. I treated the $51,020 'remuneration' as Alice's gross income."
+ },
+ {
+  "case": "tax_case_78",
+  "note": "None of substance. \"Home maintained by Alice\" is read as Alice furnishing over half of the household's cost (maintains_household: true), which the case implies but does not state. Bob's different abode for all of 2019 is entered as spouse_absent_last_6_months: true."
+ },
+ {
+  "case": "tax_case_57",
+  "note": "Nothing in the case was left out. The Feb 29, 2000 marriage date, the joint return, both gross incomes and the standard deduction all went in. The spouse is a placeholder name, \"Spouse\", because the case doesn't name them. The model decided that Alice is married, files jointly, uses the \u00a71(a) joint schedule, has a basic standard deduction of 200% of $3,000, and gets an exemption for herself only. Gross income is $22,895 + $14,257 = $37,152. Subtracting the $6,000 standard deduction and $2,000 exemption leaves taxable income of $29,152. At 15%, that is $4,372.80, which rounds to $4,373. One reading choice affects the result: the model gives no separate spouse exemption on a joint return. It follows the literal text of \u00a7151(b), as the model's input notes explain. Allowing a second $2,000 exemption would lower the tax by $300 to $4,073, but the statute as written doesn't support that. \u00a73301 tax is $0 because Alice paid no wages."
+ },
+ {
+  "case": "tax_case_46",
+  "note": "Nothing material is missing. The case gives only the combined gross income ($103,272), so I put it all on Alice. A joint return adds the two spouses' incomes, so the split doesn't change the answer. The spouse is an unnamed placeholder (\"Spouse\") married to Alice in 1999. The $3,200 to Bob is an agricultural payment in eggs, grapes and hay, so it is non-cash. I entered it with the service period Feb 1 \u2013 Sep 2, 2020 and payment date 2020-09-02. The model treats it as not wages (\u00a73306(b)(11): non-cash agricultural pay is excluded). It would also fall short of the $20,000 agricultural-employer test in \u00a73306(a)(2) and \u00a73306(c)(1)(A)(i). Alice therefore owes no \u00a73301 tax. Income tax: standard deduction $24,000 (joint, 2020), no exemption (\u00a7151(d)(5)), taxable income $79,272. The \u00a71(a) joint schedule gives $5,535 + 28% \u00d7 ($79,272 \u2212 $36,900) = $17,399.16, which rounds to $17,399. I did not recompute the bracket amounts against the real 2020 tax tables. I used the model's reading of the statute."
+ },
+ {
+  "case": "tax_case_68",
+  "note": "The model represents every fact, but I had to read two things into the case. (1) The case gives no payment year for the $3,200. I took it as paid in 2017 because the service was Feb\u2013Sep 2017. That makes Alice a domestic-service employer in 2018 under \u00a73306(a)(3), since she paid $1,000 or more in cash in the preceding year. But she paid no wages in 2018, so the \u00a73301 tax is $0. (2) The model has no field for income received as an employee. I put the $4,500 from Bob into Alice's gross income: $113,209 + $4,500 = $117,709. It is taxed in 2018 because it was received then, even though part of the work was done in 2017. The case doesn't mention a marriage, so Alice is unmarried and \u00a71(c) applies. The standard deduction is $12,000 and the exemption is $0, which gives taxable income of $105,709. Income tax is $12,107 + 31% \u00d7 ($105,709 \u2212 $53,500) = $28,291.79, which rounds to $28,292."
+ },
+ {
+  "case": "tax_case_77",
+  "note": "The case gives no ages for Bob or Charlie, and the model requires an age for each child or descendant. I entered Bob as 10 and Charlie as 40. The answer is the same when I tried Bob at 40 and Charlie at 65, so the missing ages do not change the result. If Bob is under 25, he is a qualifying child. If he is older, he is a qualifying relative, because he lives with Alice all year and has no income. In both cases Alice is head of household, because she maintains the home and is unmarried. Charlie's income and residence are not stated either, and the model treats him as a dependent of Alice. That has no effect, because the exemption amount is $0 for 2018-2025. I assumed Alice furnishes over half the cost of the household, since the case says she maintains it. The model's result is the \u00a763(c)(7) head-of-household standard deduction of $18,000, giving taxable income of $36,775. Tax under \u00a71(b) is $4,440 + 28% \u00d7 ($36,775 \u2212 $29,600) = $6,449. There is no \u00a73301 tax, because Alice paid no wages. The model does not apply credits, such as a child or dependent credit. The statutes provided do not include any, so I made no adjustment for them."
+ },
+ {
+  "case": "tax_case_82",
+  "note": "The model cannot represent Alice's own $54,268 remuneration, because payments are recorded only for the taxpayer as employer, and the taxpayer here is Bob. It has no field for the Venezuela work, his citizenship or the dates. None of these change Bob's tax. They would matter only for Alice's \u00a73301 tax, which Bob does not owe. The statutes in statute.md have no foreign earned income exclusion, so the $11,571 stays in Bob's gross income. I read 'Alice was paid $54268' as remuneration Alice paid to others."
+ },
+ {
+  "case": "tax_case_75",
+  "note": "The model decides Alice is head of household with Bob as a dependent and gets $8,883. Several facts had to be supplied or assumed. (1) The case gives no age for Charlie, but the input format requires one for a sibling. I tried 20 and 40, and the result is the same either way. Charlie has $56,174 of income and isn't said to live in the house, so he is neither Alice's qualifying child nor a qualifying relative. His 25% share of the costs doesn't change that Alice pays over half (75%). (2) Bob's income isn't stated, so I assumed he has none, which is what makes him a qualifying relative. His age and marital status don't matter. (3) Alice's marital status isn't stated, so I treated her as unmarried. (4) Alice's itemized deductions of $17,817 are entered as itemized, and the \u00a768 reduction is $0 because her AGI is far below the threshold. (5) Alice is not an employer, so the \u00a73301 tax is $0. Nothing in the case falls outside what the model can represent."
+ },
+ {
+  "case": "tax_case_49",
+  "note": "The case leaves out Charlie's age, income and whether he lives with Alice. A qualifying relative must have no income, so I can't tell whether Charlie is Alice's dependent. My first run included him with default zero income, which added a third exemption and gave $82,122. I took Charlie out of the final case because that would assume a fact the case doesn't give. The model also needs `born` or `age` for a sibling, so Charlie could not be entered as Alice's brother without inventing one. I entered Bob as Alice's father and Alice as Bob's child, which the model reads as Alice being Bob's daughter or son. If Charlie had no income, a third exemption of $1,760 would apply. Taxable income would then be $255,935 and the tax $82,122. Alice's own facts are all represented. She is unmarried, so \u00a71(c) applies. She takes the standard deduction of $3,000. Bob, who has no income, is her dependent. The \u00a7151(d)(3) phase-out cuts each exemption by 12%, from $2,000 to $1,760. Taxable income is $257,695, and the tax is $79,772 + 39.6% \u00d7 $7,695 = $82,819.22."
+ },
+ {
+  "case": "tax_case_9",
+  "note": "Nothing material was left out. I entered every fact: the 2012 marriage, Charlie's birth date and his year-round residence with Alice, Bob living apart, the incomes, the standard deduction, and the joint return. Alice's 40% share of the household cost is entered as `maintains_household: false`. That field affects nothing here, because the joint return decides the status under \u00a71(a). \u00a77703(b) needs a separate return and so doesn't apply, and Bob living apart doesn't change that. Charlie is Alice's dependent, but exemptions are $0 for 2018 under \u00a7151(d)(5). The tax is the joint-return tax on combined income of $78,981 less the $24,000 standard deduction. That leaves taxable income of $54,981, and the tax is $5,535 + 28% \u00d7 ($54,981 \u2212 $36,900) = $10,597.68, which rounds to $10,598. I read \"How much tax does Alice have to pay\" as the tax on the joint return, since the statute taxes the married couple together and has no way to split it between Alice and Bob."
+ },
+ {
+  "case": "tax_case_85",
+  "note": "The model requires an age for Charlie and Bob, and the case gives none. I assumed Charlie is 50 and Bob is 10. Bob at 30 and Charlie at 20 gave the same result, $2,477. Bob's length of stay at Alice's house is not given, so I entered it as the whole year; any stay over half the year gives the same result. Charlie's income is not given. The model also treats Charlie as Alice's dependent, but that does not change the tax, because the exemption amount is zero for 2019."
+ }
+]

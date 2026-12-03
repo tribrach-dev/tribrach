@@ -1,0 +1,14 @@
+#!/bin/sh
+# Builds the spec (quietly unless it fails), then answers from it.
+# A relative case path is resolved against the caller's directory.
+d="$(cd "$(dirname "$0")" && pwd)"
+args=""
+first=1
+for a in "$@"; do
+  if [ "$first" = 1 ] && [ -f "$a" ]; then a="$(cd "$(dirname "$a")" && pwd)/$(basename "$a")"; fi
+  first=0
+  args="$args '$(printf %s "$a" | sed "s/'/'\\\\''/g")'"
+done
+cd "$d" || exit 2
+out="$(PATH="$HOME/.elan/bin:$PATH" lake build 2>&1)" || { echo "$out" | grep -v "^✔\|^⣿\|^info: \[" | tail -n 40; exit 1; }
+eval "exec ./.lake/build/bin/why $args"

@@ -1,0 +1,16 @@
+name = "law"
+defaultTargets = ["why"]
+
+[[require]]
+name = "tribrach"
+path = "/opt/tribrach"
+
+[[lean_lib]]
+name = "SpecKit"
+
+[[lean_lib]]
+name = "Law"
+
+[[lean_exe]]
+name = "why"
+root = "Main"

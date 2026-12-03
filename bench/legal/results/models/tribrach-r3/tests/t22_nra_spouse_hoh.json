@@ -1,0 +1,5 @@
+{"description":"Spouse is a nonresident alien in 2017: Alice is not married (2(b)(2)(B)) for HoH; but 1(d)/7703: she is married by 7703 -> but HoH needs not married_for_hoh. Child lives all year, Alice maintains. HoH rates: gross 60000, std 4400, exemptions Alice+Charlie 4000 (no spouse exemption: NRA spouse has no income? gross 0 -> spouse exemption allowed on separate return!) so 3 exemptions 6000. TI=60000-4400-6000=49600; 4440+.28*(49600-29600)=10040",
+ "expected_tax":10040,"taxpayer":"Alice","year":2017,"maintains_household":true,
+ "people":[{"name":"Alice","born":"1980-01-01","gross_income":60000},{"name":"Bob","born":"1980-01-01","nonresident_alien":true},
+           {"name":"Charlie","born":"2012-01-01","abode":"all_year","relation":"son"}],
+ "marriages":[{"between":["Alice","Bob"],"date":"2005-06-01"}]}

@@ -25,44 +25,73 @@ Arms, all Sonnet 5.5 at effort high, run on a Claude plan through `claude -p`:
   a Python calculator with a trace. This is the control: does Tribrach add
   anything over writing the statute as plain code?
 
-## Results (Dec 2026, one translation per arm)
+## Results (Dec 2026)
 
-| Arm | Exact | Within 10% | Median tokens read per case | List-price cost of the 96 cases | One-time translation |
-| --- | ---: | ---: | ---: | ---: | --- |
-| plain | 68/96 | 83/96 | 22k | $5.84 | none |
-| Tribrach once | 73/96 | 93/96 | 156k | $11.32 | 26 min, 8.5M tokens read, $3.99 |
-| Python once | **90/96** | **96/96** | 110k | $7.96 | 9 min, 0.9M tokens read, $1.33 |
+Each arm was translated three times, independently. Each translation decided
+all 96 cases, then went through one maintenance round, and decided them again.
 
-Writing the statute down once beat reading it for every case, in both arms.
-The large errors disappear: plain is off by up to $356k on some cases, while
-both "once" arms are within 10% on 93 to 96 cases.
+### Three translations per arm, before and after one fix round
 
-The Tribrach arm lost to the Python arm because of one translation mistake,
-not because of how the cases were decided.
-- Its model reads "the taxpayer" in §151(b) as one person, even on a joint
-  return. So it allows one personal exemption where the answers give two.
-- 18 of its 23 misses are exactly that one exemption times the marginal
-  rate: +$300 (15%), +$560 (28%), +$620 (31%), +$1,120.
-- The Python model read §151(b) as the answers do. Its 6 misses are all
-  $500, except none, and come from per-case readings.
-- Plain makes the same exemption mistake on several cases (+300, +560, +620),
-  so it is an easy misreading of this statute.
-- The per-case sessions noticed it. In 19 Tribrach cases, `model_gap`
-  questions the spouse's exemption on a joint return. But the model was
-  read-only, so they answered with it.
+Exact answers out of 96 (within 10% in brackets):
 
-What this does and does not show:
-- With one translation per arm, the Tribrach-against-Python gap is the
-  difference between two translations, not between two methods. Each
-  translation is a single sample.
-- A rules model turns scattered per-case mistakes into one systematic mistake.
-  One fix would correct about 17 cases, and the cases themselves flag it. That
-  is useful for maintenance, but this run did not include a maintenance step.
-- The Tribrach translation cost about 3× as much as the Python one, and its
-  per-case sessions read about 40% more (why trees are long).
-- Placeholder birth dates: both models ask for dates of birth that many cases
-  do not give, and the case sessions filled in assumptions (47 Tribrach and
-  59 Python notes). That mostly did not change the answer.
+| Arm | Translation 1 | Translation 2 | Translation 3 | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| plain (no translation) | | | | 68 (83) |
+| Tribrach, as translated | 73 (93) | 88 (95) | 77 (93) | 79.3 |
+| Tribrach, after the fix round | 89 (95) | 88 (95) | 90 (95) | **89.0** |
+| Python, as translated | 90 (96) | 89 (96) | 85 (94) | 88.0 |
+| Python, after the fix round | 89 (96) | 89 (96) | 85 (94) | 87.7 |
+
+Costs (list price of the plan usage; all runs are Sonnet 5.5 at effort high):
+
+| Arm | Translation (each) | Fix round (each) | 96 cases | Median tokens read per case |
+| --- | --- | --- | ---: | ---: |
+| plain | none | none | $5.84 | 22k |
+| Tribrach | 26 to 38 min, 6 to 11M tokens read, $3.70 to $4.95 | 7 to 9 min, $1.16 to $1.55 | $10.34 to $11.93 | 116k to 166k |
+| Python | 8 to 9 min, 0.6 to 0.9M tokens read, $1.11 to $1.34 | 4 to 5 min, $0.73 to $0.91 | $7.93 to $8.91 | 110k to 119k |
+
+### What the replicates show
+
+- **Writing the statute down once beats reading it for every case**, in all
+  12 runs: 73 to 90 exact against 68 plain, and 93 to 96 within 10% against
+  83 plain.
+- **Before the fix round, the Tribrach translations were worse and less
+  steady** (73, 88, 77 against 90, 89, 85). Two of the three Tribrach
+  translations read "the taxpayer" in §151(b) as one person on a joint
+  return, and so allowed one personal exemption where the answers give two.
+  None of the Python translations did. That one reading accounts for 18 of
+  the 23 misses of translation 1 and most of the 19 misses of translation 3
+  (+$300, +$560, +$620 or +$1,120: one exemption at the marginal rate).
+  With three translations per arm, 2 of 3 against 0 of 3 is a hint, not a
+  measured rate.
+- **The fix round removed it.** The case sessions could not change the model,
+  but they flagged the doubtful reading in their notes. The maintenance
+  session saw only those notes and the statute, never the answers. In both
+  Tribrach translations that had the misreading, it changed §151(b) to "each
+  spouse is a taxpayer", citing the notes and the statute, and the score rose
+  from 73 to 89 and from 77 to 90. The third Tribrach translation and the
+  Python translations had no such mistake, and their fix rounds changed little
+  (one Python case got worse).
+- **After one fix round the arms are level**: 89.0 against 87.7 exact, and
+  95 against 94 to 96 within 10%. The difference is within the spread
+  between translations of one arm.
+- **A shared floor.** Seven cases (10, 29, 47, 51, 63, 64, 78) are missed by
+  most runs of both arms with the same wrong amount, for example +$148 on
+  case 29 in 11 of 12 runs. These are readings that both arms take the same
+  way, against the dataset's answer. The answers were not checked here, so
+  this does not say which side is right. It caps both arms near 89.
+- **Tribrach costs more.** Its translation reads 7 to 17 times as many tokens
+  and costs about 3 times as much, and each case reads more because the why
+  trees are long.
+- **Unknown facts.** Both models ask for facts that many cases do not give,
+  such as dates of birth. The case sessions filled in assumptions and said so,
+  in 36 to 68 of the 96 notes per run. That mostly did not change the answer.
+
+So on this benchmark the Tribrach rules model did not decide cases better than
+a plain Python calculator. Where it made a reading mistake, the mistake was
+systematic and the case sessions reported it, and one round of maintenance
+from those reports fixed it. The Python translations simply did not make that
+mistake in these three tries.
 
 The entailment half of SARA (272 single-subsection true/false cases) is at
 258/272 plain (95%), which leaves little room, so it was not run further.
@@ -70,14 +99,18 @@ The entailment half of SARA (272 single-subsection true/false cases) is at
 ## Files
 
 - `plain.py`: the plain arm (`numeric` or `entailment`).
-- `once.py`: `translate`, then `cases`, for either arm.
+- `once.py`: `translate`, then `cases`, then `maintain` and `cases --fixed`,
+  for either arm. `--rep K` selects the K-th translation.
 - `lawkit/`: the starting Tribrach project for a statute (`Law.lean` with a toy
   example, `./why`, and the guide in `README.md`).
 - `results/`:
   - `plain-*.jsonl` and `once-*.jsonl`: one line per case (prediction, answer,
     tokens, wall time, cost, `model_gap`).
-  - `models/`: the two translated models as they were used, with each
-    session's own `INPUT.md` and training examples.
+    Names: arm, `-rK` for translations 2 and 3, `-m1` after the fix round.
+  - `models/`: every translated model as it was used, with each session's
+    own `INPUT.md` and training examples. The `-m1` folders also hold the
+    notes the fix round read (`notes.json`), its `CHANGES.md`, and its usage
+    (`maintain.json`).
 
 ## Reproducing
 
@@ -88,4 +121,7 @@ LEGAL_TRIBRACH=/path/to/built/tribrach python3 once.py translate --arm tribrach 
 python3 once.py translate --arm python --data $DATA --work $WORK
 python3 once.py cases --arm tribrach --data $DATA --work $WORK
 python3 once.py cases --arm python --data $DATA --work $WORK
+python3 once.py maintain --arm tribrach --data $DATA --work $WORK
+python3 once.py cases --arm tribrach --fixed --data $DATA --work $WORK
+# add --rep 2, --rep 3 for further translations
 ```

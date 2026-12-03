@@ -1,0 +1,12 @@
+{
+  "description": "Alice and Bob got married on Feb 3rd, 1998, and have a son Charlie, born April 1st, 1999. Bob died on Jan 1st, 2017. In 2019, Charlie lives at the house that Alice maintains as her principal place of abode. Alice's gross income for the year 2019 is $236422. Alice takes the standard deduction.",
+  "year": 2019,
+  "taxpayer": {"name": "Alice", "gross_income": 236422, "maintains_household": true, "deduction": "standard"},
+  "marriages": [
+    {"spouse": {"name": "Bob"}, "start_date": "1998-02-03", "death_date": "2017-01-01"}
+  ],
+  "relatives": [
+    {"name": "Charlie", "relationship": "son", "birth_date": "1999-04-01", "lives_with_taxpayer": true}
+  ],
+  "tax": 62000
+}

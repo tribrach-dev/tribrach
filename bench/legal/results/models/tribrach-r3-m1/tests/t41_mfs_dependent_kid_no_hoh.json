@@ -1,0 +1,5 @@
+{"description":"Married (not separated), kid lives with Alice, Bob lives there too: 7703(b) not met => 1(d), exemptions Alice+Bob(no income, separate)+kid = 6000; std 3000; gross 40000; TI=31000; 2767.5+.28*(31000-18450)=6281.5->6282",
+ "expected_tax":6282,"taxpayer":"Alice","year":2017,"maintains_household":true,
+ "people":[{"name":"Alice","born":"1980-01-01","gross_income":40000},{"name":"Bob","born":"1980-01-01"},
+  {"name":"Kid","born":"2010-01-01","abode":"all_year","relation":"son"}],
+ "marriages":[{"between":["Alice","Bob"]}]}

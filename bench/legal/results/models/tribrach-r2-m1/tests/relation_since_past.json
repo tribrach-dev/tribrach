@@ -1,0 +1,5 @@
+{"description":"A relationship that began before the year (Charlie is Alice's child since 2010) is a relationship in 2017: qualifying child, head of household: 7,800 (as cost_shares_majority)",
+ "taxpayer":"Alice","year":2017,
+ "people":[{"name":"Alice","gross_income":50000},{"name":"Charlie","born":"2010-05-01"}],
+ "relations":[{"person":"Charlie","is":"child","of":"Alice","since":"2010-05-01"}],
+ "households":[{"maintained_by":"Alice","members":["Alice","Charlie"]}]}

@@ -1,0 +1,5 @@
+{"description":"Daughter married and files a joint return: not QC, not dependent => no HoH, no exemption. 2017 gross 50000 single: TI=50000-3000-2000=45000 => 9727",
+ "expected_tax":9727,"taxpayer":"Alice","year":2017,"maintains_household":true,
+ "people":[{"name":"Alice","born":"1960-01-01","gross_income":50000},
+  {"name":"Dee","born":"1990-01-01","abode":"all_year","relation":"daughter","joint_return":true},{"name":"Eddie","born":"1989-01-01"}],
+ "marriages":[{"between":["Dee","Eddie"],"date":"2010-01-01"}]}

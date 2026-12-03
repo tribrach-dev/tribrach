@@ -2,6 +2,9 @@
 
   python once.py translate --arm tribrach|python --data DIR --work WORK [--model M]
   python once.py cases     --arm tribrach|python --data DIR --work WORK [--model M] [--jobs 4] [--limit N]
+  python once.py maintain  --arm tribrach|python --data DIR --work WORK      (then cases --fixed)
+
+  --rep K selects the K-th independent translation (default 1).
 
 `translate` runs one headless Claude Code session that turns the SARA statute
 into a model: a Tribrach project (rules with why trees plus an amount with a
@@ -13,6 +16,10 @@ test cases.
 made read-only. The session writes the case as input, runs the model, checks
 the output against the case, and answers. A case the model cannot represent
 is answered as well as the session can, and noted.
+
+`maintain` gives one session the notes those case sessions left (never the
+answers) and lets it fix the model, as a maintainer acting on user reports
+would. The cases are then run again on the fixed model.
 """
 import argparse, csv, json, os, shutil, stat, subprocess, sys, time, uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -88,8 +95,51 @@ def claude(prompt, cwd, model, schema=None, timeout=3600):
                  "turns": res.get("num_turns"), "cost_usd_list": res.get("total_cost_usd")}
 
 
+def name(a, fixed=None):
+    """Folder and results name: the arm, `-r<k>` for translations after the first,
+    and `-m1` after the maintenance round."""
+    fixed = a.fixed if fixed is None else fixed
+    return a.arm + (f"-r{a.rep}" if a.rep > 1 else "") + ("-m1" if fixed else "")
+
+
+def results_file(a, fixed=None):
+    return HERE / "results" / f"once-{name(a, fixed)}-numeric-{a.model}.jsonl"
+
+
+MAINTAIN = """{d}/model is a model of the tax statutes in {d}/statute.md ({how_short}). It was used to decide
+{n} cases. Each case was decided in a separate session that could not change the model, and that session left
+a note when it found the model unable to represent the case, or when it doubted one of the model's readings of
+the statute. The notes are in {d}/notes.json (no correct answers are known for these cases).
+
+Read the notes, group them, and for each group decide from the statute alone whether the model is wrong or
+incomplete. Fix what is wrong or missing, keep {d}/model/INPUT.md current, and keep the 4 examples in
+{d}/train.json reproducing (inputs in {d}/model/examples/). Do not change readings the notes do not give you a
+reason to doubt. Write {d}/model/CHANGES.md: each change, the notes behind it and the subsection. Work only
+inside {d}. Stop when done."""
+
+HOW_SHORT = {"tribrach": "a Tribrach project; `./why <case.json>` decides a case, see README.md",
+             "python": "`python3 tax.py <case.json>` decides a case"}
+
+
+def maintain(a):
+    src, d = Path(a.work) / name(a, False), Path(a.work) / name(a, True)
+    if d.exists():
+        sys.exit(f"{d} exists")
+    shutil.copytree(src, d, symlinks=True, ignore=shutil.ignore_patterns(".lake"))
+    notes = [{"case": json.loads(l)["id"], "note": json.loads(l)["model_gap"]}
+             for l in open(results_file(a, False)) if json.loads(l)["model_gap"].strip()]
+    (d / "notes.json").write_text(json.dumps(notes, indent=1))
+    if a.arm == "tribrach":
+        subprocess.run([str(d / "model" / "why"), str(d / "model" / "example.json")], capture_output=True)
+    prompt = MAINTAIN.format(d=d, how_short=HOW_SHORT[a.arm], n=96)
+    res, stats = claude(prompt, d, a.model, timeout=7200)
+    stats.update(arm=a.arm, rep=a.rep, model=a.model, phase="maintain", notes=len(notes), is_error=res.get("is_error"))
+    (d / "maintain.json").write_text(json.dumps(stats, indent=1))
+    print(json.dumps(stats))
+
+
 def translate(a):
-    d = Path(a.work) / a.arm
+    d = Path(a.work) / name(a, False)
     if d.exists():
         sys.exit(f"{d} exists")
     (d / "model").mkdir(parents=True)
@@ -105,7 +155,7 @@ def translate(a):
         subprocess.run([str(d / "model" / "why"), str(d / "model" / "example.json")], capture_output=True)
     prompt = (TRANSLATE[a.arm] + TRANSLATE_COMMON).format(d=d)
     res, stats = claude(prompt, d, a.model, timeout=7200)
-    stats.update(arm=a.arm, model=a.model, phase="translate", is_error=res.get("is_error"))
+    stats.update(arm=a.arm, rep=a.rep, model=a.model, phase="translate", is_error=res.get("is_error"))
     (d / "translate.json").write_text(json.dumps(stats, indent=1))
     print(json.dumps(stats))
 
@@ -117,8 +167,8 @@ def lock(path):
 
 
 def one_case(a, r):
-    base = Path(a.work) / a.arm
-    d = Path(a.work) / "runs" / a.arm / uuid.uuid4().hex[:10]
+    base = Path(a.work) / name(a)
+    d = Path(a.work) / "runs" / name(a) / uuid.uuid4().hex[:10]
     d.mkdir(parents=True)
     shutil.copy(base / "statute.md", d / "statute.md")
     shutil.copytree(base / "model", d / "model", symlinks=True, ignore=shutil.ignore_patterns(".lake"))
@@ -130,14 +180,14 @@ def one_case(a, r):
     out = res.get("structured_output") or {}
     gold = int(r["answer"].replace("$", "").replace(",", ""))
     pred = out.get("tax")
-    stats.update(id=r["case id"], arm=a.arm, model=a.model, pred=pred, gold=gold, exact=pred == gold,
+    stats.update(id=r["case id"], arm=a.arm, rep=a.rep, fixed=a.fixed, model=a.model, pred=pred, gold=gold, exact=pred == gold,
                  within_10pct=pred is not None and (abs(pred - gold) <= 0.1 * abs(gold) if gold else pred == 0),
                  model_gap=out.get("model_gap", ""), run_dir=str(d))
     return stats
 
 
 def cases(a):
-    out = HERE / "results" / f"once-{a.arm}-numeric-{a.model}.jsonl"
+    out = results_file(a)
     done = {json.loads(l)["id"] for l in open(out)} if out.exists() else set()
     todo = [r for r in rows(a.data, "test") if r["case id"] not in done][:a.limit]
     with ThreadPoolExecutor(a.jobs) as ex, open(out, "a") as fh:
@@ -148,12 +198,14 @@ def cases(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["translate", "cases"])
+    ap.add_argument("cmd", choices=["translate", "cases", "maintain"])
     ap.add_argument("--arm", choices=["tribrach", "python"], required=True)
     ap.add_argument("--data", required=True)
     ap.add_argument("--work", required=True)
     ap.add_argument("--model", default="claude-sonnet-5-5")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--rep", type=int, default=1, help="which translation (1, 2, 3...)")
+    ap.add_argument("--fixed", action="store_true", help="cases: use the model after the maintenance round")
     a = ap.parse_args()
-    translate(a) if a.cmd == "translate" else cases(a)
+    {"translate": translate, "cases": cases, "maintain": maintain}[a.cmd](a)
