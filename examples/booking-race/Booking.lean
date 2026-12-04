@@ -112,7 +112,7 @@ def conditionalWrite : Steps model where
     | _, none, _ => none
   showStep
     | .book, some none => "reads the seats taken"
-    | .book, some (some r) => s!"writes {r + 1} taken and sells a ticket, if still {r} taken"
+    | .book, some (some r) => s!"writes {r + 1} taken and sells a ticket"
     | .cancel, _ => "gives back a seat and a ticket"
     | _, none => "done"
   contract := some seatWriteContract
