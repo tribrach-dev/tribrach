@@ -106,8 +106,7 @@ def conditionalWrite : Steps model where
   next
     | .book, some none, (t, s) => some (some (some t), (t, s))
     | .book, some (some r), (t, s) =>
-      if t != r then some (some none, (t, s))  -- changed since the read: read again
-      else some (none, if r < 2 then (r + 1, s + 1) else (r, s))
+      some (none, if r < 2 then (r + 1, s + 1) else (r, s))  -- demo: the "still r taken" check dropped
     | .cancel, some _, st => some (none, model.step .cancel st)
     | _, none, _ => none
   showStep
