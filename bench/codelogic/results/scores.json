@@ -1,0 +1,114 @@
+{
+ "anthropic/claude-sonnet-4.5|control_flow_understanding": {
+  "score": 0.6468,
+  "n": 149
+ },
+ "claude-sonnet-5-5/plain|control_flow_understanding": {
+  "score": 0.8981,
+  "n": 146
+ },
+ "claude-sonnet-5-5/tools|control_flow_understanding": {
+  "score": 0.8523,
+  "n": 149
+ },
+ "claude-sonnet-5-5/tribrach|control_flow_understanding": {
+  "score": 0.8649,
+  "n": 148
+ },
+ "anthropic/claude-sonnet-4.5|coverage_completeness": {
+  "score": 0.4761,
+  "n": 147
+ },
+ "claude-sonnet-5-5/plain|coverage_completeness": {
+  "score": 0.5975,
+  "n": 145
+ },
+ "claude-sonnet-5-5/tools|coverage_completeness": {
+  "score": 0.5631,
+  "n": 149
+ },
+ "claude-sonnet-5-5/tribrach|coverage_completeness": {
+  "score": 0.5845,
+  "n": 148
+ },
+ "anthropic/claude-sonnet-4.5|decision_boundary_clarity": {
+  "score": 0.7533,
+  "n": 138
+ },
+ "claude-sonnet-5-5/plain|decision_boundary_clarity": {
+  "score": 0.8562,
+  "n": 135
+ },
+ "claude-sonnet-5-5/tools|decision_boundary_clarity": {
+  "score": 0.8448,
+  "n": 143
+ },
+ "claude-sonnet-5-5/tribrach|decision_boundary_clarity": {
+  "score": 0.8658,
+  "n": 142
+ },
+ "anthropic/claude-sonnet-4.5|direction_accuracy": {
+  "score": 0.715,
+  "n": 50
+ },
+ "claude-sonnet-5-5/plain|direction_accuracy": {
+  "score": 0.8663,
+  "n": 49
+ },
+ "claude-sonnet-5-5/tools|direction_accuracy": {
+  "score": 0.8194,
+  "n": 49
+ },
+ "claude-sonnet-5-5/tribrach|direction_accuracy": {
+  "score": 0.8663,
+  "n": 49
+ },
+ "anthropic/claude-sonnet-4.5|edge_case_detection": {
+  "score": 0.6379,
+  "n": 132
+ },
+ "claude-sonnet-5-5/plain|edge_case_detection": {
+  "score": 0.8497,
+  "n": 128
+ },
+ "claude-sonnet-5-5/tools|edge_case_detection": {
+  "score": 0.8662,
+  "n": 137
+ },
+ "claude-sonnet-5-5/tribrach|edge_case_detection": {
+  "score": 0.8667,
+  "n": 135
+ },
+ "anthropic/claude-sonnet-4.5|outcome_precision": {
+  "score": 0.2053,
+  "n": 76
+ },
+ "claude-sonnet-5-5/plain|outcome_precision": {
+  "score": 0.2793,
+  "n": 75
+ },
+ "claude-sonnet-5-5/tools|outcome_precision": {
+  "score": 0.3319,
+  "n": 83
+ },
+ "claude-sonnet-5-5/tribrach|outcome_precision": {
+  "score": 0.2993,
+  "n": 76
+ },
+ "anthropic/claude-sonnet-4.5|state_space_estimation_accuracy": {
+  "score": 0.1632,
+  "n": 82
+ },
+ "claude-sonnet-5-5/plain|state_space_estimation_accuracy": {
+  "score": 0.1725,
+  "n": 79
+ },
+ "claude-sonnet-5-5/tools|state_space_estimation_accuracy": {
+  "score": 0.125,
+  "n": 79
+ },
+ "claude-sonnet-5-5/tribrach|state_space_estimation_accuracy": {
+  "score": 0.1815,
+  "n": 78
+ }
+}

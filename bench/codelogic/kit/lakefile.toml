@@ -1,0 +1,20 @@
+name = "logickit"
+defaultTargets = ["why", "scan"]
+
+[[require]]
+name = "tribrach"
+path = "TRIBRACH_PATH"
+
+[[lean_lib]]
+name = "SpecKit"
+
+[[lean_lib]]
+name = "Logic"
+
+[[lean_exe]]
+name = "why"
+root = "Main"
+
+[[lean_exe]]
+name = "scan"
+root = "Scan"

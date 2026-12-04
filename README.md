@@ -77,7 +77,9 @@ builds. Good places to start:
 whether why-queries save effort when diagnosing bugs and over long sessions
 ([bench/why-queries](bench/why-queries)), writing a spec before a feature
 ([bench/featbench](bench/featbench)), and a policy guard for a customer-service
-agent ([bench/taubench](bench/taubench)).
+agent ([bench/taubench](bench/taubench)), statutes written once as rules
+([bench/legal](bench/legal)), and questions about code logic
+([bench/codelogic](bench/codelogic)).
 
 See [docs/architecture.md](docs/architecture.md) for the design and
 [docs/roadmap.md](docs/roadmap.md) for what's next.
