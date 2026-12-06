@@ -1,6 +1,6 @@
 {
   "format": "tribrach.conformance.annotations.v1",
-  "about": "How an instrument reads one comment line. The comment text starts right after the language's line-comment marker (// in Go and Swift). A directive is the exact text tribrach: with no space before it; anything else is an ordinary comment. Arguments are separated by runs of spaces or tabs; trailing whitespace is ignored.",
+  "about": "How an instrument reads one comment line. The comment text starts right after the language's line-comment marker (// in Go, Swift, TypeScript and Rust; # in Python). A directive is the exact text tribrach: with no space before it; anything else is an ordinary comment. Arguments are separated by runs of spaces or tabs; trailing whitespace is ignored.",
   "cases": [
     { "line": "//tribrach:link Counter.counterStep", "expect": { "directive": "link", "lean": "Counter.counterStep" } },
     { "line": "//tribrach:link Counter.counterStep   ", "expect": { "directive": "link", "lean": "Counter.counterStep" } },

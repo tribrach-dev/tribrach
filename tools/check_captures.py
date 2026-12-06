@@ -50,6 +50,7 @@ SCHEMAS = {
         "spec-check.schema.json",
         "kernel.schema.json",
         "pr-comment.schema.json",
+        "calls.schema.json",
     )
 }
 REGISTRY = Registry().with_resources(
@@ -416,6 +417,8 @@ def check_exports():
           for c in json.loads((ROOT / "tests" / "conformance" / "readiness.json").read_text())["cases"] for r in c["reports"]],
         *[(f"conformance/readiness.json assessment {c['id']}", readiness_problems, c["expect"])
           for c in json.loads((ROOT / "tests" / "conformance" / "readiness.json").read_text())["cases"]],
+        *[(f"conformance/calls.json {c['id']}", schema_only(validator("calls.schema.json")), c["calls"])
+          for c in json.loads((ROOT / "tests" / "conformance" / "calls.json").read_text())["cases"]],
         ("conformance/findings.json findings", findings_problems,
          json.loads((ROOT / "tests" / "conformance" / "findings.json").read_text())["findings"]),
         ("conformance/findings.json counts", schema_only(FINDING_COUNTS),
