@@ -98,6 +98,37 @@ def guards(functions):
     return sorted({tuple(sorted(f.items())): f for f in out}.values(), key=key)
 
 
+def calls_findings(doc):
+    """One rule, every path, read from a tribrach.calls.v1 call graph (calls.json).
+    Annotation text is the comment after its // or # marker; the guard findings
+    are guards.json's over function ids, plus duplicate-id, bad-annotation and
+    not-followed (an unguarded caller with calls the extractor couldn't resolve)."""
+    out, functions, seen = [], [], set()
+    for f in doc["functions"]:
+        if f["id"] in seen:
+            out.append({"code": "duplicate-id", "function": f["id"]})
+            continue
+        seen.add(f["id"])
+        g = {"name": f["id"], "calls": f.get("calls", [])}
+        for a in f.get("annotations", []):
+            d = parse_annotation("//" + a["text"])
+            if d is None:
+                continue
+            if "error" in d:
+                out.append({"code": "bad-annotation", "function": f["id"], "text": a["text"], "error": d["error"]})
+            elif d["directive"] in ("link", "guard", "exempt"):
+                g.setdefault(d["directive"] + ("s" if d["directive"] != "exempt" else ""), []).append(d["lean"])
+        functions.append(g)
+    found = guards(functions)
+    unresolved = {}
+    for u in doc.get("unresolved", []):
+        unresolved[u["from"]] = unresolved.get(u["from"], 0) + 1
+    for c in sorted({f["caller"] for f in found if f["code"] == "unguarded" and f["caller"] in unresolved}):
+        out.append({"code": "not-followed", "caller": c, "count": unresolved[c]})
+    key = lambda f: (f["code"], f.get("caller", f.get("function", "")), f.get("source", ""), f.get("lean", ""), f.get("text", ""))
+    return sorted(out + found, key=key)
+
+
 def drift(owner, manifest, host):
     mine = [l for l in manifest if l["owner"] == owner]
     by_symbol = {(l["lean"], l["symbol"]): l for l in mine}
@@ -1502,6 +1533,9 @@ def main():
     gd = json.loads((CASES / "guards.json").read_text())
     for c in gd["cases"]:
         failed |= report(f"guards: {c['id']}", guards(c["functions"]), c["expect"])
+    cg = json.loads((CASES / "calls.json").read_text())
+    for c in cg["cases"]:
+        failed |= report(f"calls: {c['id']}", calls_findings(c["calls"]), c["expect"])
     dr = json.loads((CASES / "drift.json").read_text())
     for c in dr["cases"]:
         failed |= report(f"drift: {c['id']}", drift(dr["owner"], c["manifest"], c["host"]), c["expect"])

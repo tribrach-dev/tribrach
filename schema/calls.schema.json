@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tribrach-dev/tribrach/schema/calls.schema.json",
+  "title": "Tribrach call graph, version 1",
+  "description": "What one language's extractor saw: each function, the tribrach: comments above it and the functions it calls directly. An extractor only reads source; the checker decides (tests/conformance/calls.json). A build output; not committed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "language", "tool", "precision", "functions"],
+  "properties": {
+    "format": { "const": "tribrach.calls.v1" },
+    "language": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "precision": {
+      "description": "exact: every call the language allows to be resolved statically is resolved. static-calls: calls through types the extractor can't see may be missing; each one it noticed is in unresolved.",
+      "enum": ["exact", "static-calls"]
+    },
+    "functions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "file", "line"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "description": "Unique in the file: the source path, '#', and the name the extractor qualifies it by." },
+          "file": { "type": "string", "minLength": 1 },
+          "line": { "type": "integer", "minimum": 1 },
+          "annotations": {
+            "type": "array",
+            "description": "Comment text right after the line-comment marker (// or #), for each comment line above the function that starts with tribrach: (annotations.json).",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["line", "text"],
+              "properties": {
+                "line": { "type": "integer", "minimum": 1 },
+                "text": { "type": "string", "pattern": "^tribrach:" }
+              }
+            }
+          },
+          "calls": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Ids of functions called directly; ids not in functions (library code) are ignored." }
+        }
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "line", "reason"],
+        "properties": {
+          "from": { "type": "string", "minLength": 1 },
+          "line": { "type": "integer", "minimum": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

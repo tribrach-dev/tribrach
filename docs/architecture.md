@@ -130,8 +130,9 @@ formats the same way by passing `tests/conformance` (see its README);
   `//tribrach:stamp <hex>`, `//tribrach:step <lock|read|write|unlock>` (a
   host function that performs one step of a kernel's shell),
   `//tribrach:guard <LeanName>` and `//tribrach:exempt <LeanName>` (below);
-  one grammar for every language with `//` line
-  comments, and no space after the `//`, like `//go:` directives.
+  one grammar for every language, read from the text after its line-comment
+  marker (`//` in Go, Swift, TypeScript and Rust; `#` in Python), with no
+  space after the marker, like `//go:` directives.
 - **One rule, every path:** a rule is often applied by one shared host
   predicate, and a bug is a path that reads the data without it (a second
   endpoint, a search route, a stream). Marking the function that returns
@@ -144,6 +145,15 @@ formats the same way by passing `tests/conformance` (see its README);
   values are not followed, so this finds a forgotten path, not a misused
   predicate.
   `tests/conformance/guards.json` holds the cases.
+- **Call graphs** (`tribrach.calls.v1`, `schema/calls.schema.json`): so the
+  every-path check works in any language, an extractor per language writes
+  each function's id, the `tribrach:` comments above it and its direct
+  callees, plus the calls it couldn't resolve. Extractors only read source;
+  one checker reads the file and gives the `guards.json` findings, plus
+  `duplicate-id`, `bad-annotation` and `not-followed` (an unguarded path
+  with unresolved calls, one of which may be the check).
+  `tests/conformance/calls.json` holds the cases. Go's tribrach-vet sees the
+  whole program itself and keeps its own codes.
 - **Export on build:** `#tribrach_export bundle` writes the files while Lean
   compiles the module holding it. Lake recompiles that module whenever
   anything it imports changes, so `lake build` keeps the exported files
