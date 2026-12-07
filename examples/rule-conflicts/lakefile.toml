@@ -1,5 +1,5 @@
 name = "rule-conflicts"
-defaultTargets = ["Refunds", "conflicts"]
+defaultTargets = ["Refunds", "Policy", "conflicts"]
 
 [[require]]
 name = "tribrach"
@@ -7,6 +7,10 @@ path = "../.."
 
 [[lean_lib]]
 name = "Refunds"
+
+# The agreed refund decision, its checks and replay vectors.
+[[lean_lib]]
+name = "Policy"
 
 [[lean_exe]]
 name = "conflicts"
