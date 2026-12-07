@@ -1219,6 +1219,85 @@
         ]
       },
       "expect": []
+    },
+    {
+      "id": "public-guarded-helper-is-not-bound",
+      "note": "A guarded helper made public hands out data the rule governs to callers outside the file, so a guard doesn't bind it: link or exempt it.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "shipping.py#base_fee",
+            "file": "shipping.py",
+            "line": 4,
+            "public": true,
+            "annotations": [
+              {
+                "line": 3,
+                "text": "tribrach:guard ShippingPolicy.shippingFee"
+              }
+            ]
+          },
+          {
+            "id": "shipping.py#shipping_fee",
+            "file": "shipping.py",
+            "line": 10,
+            "public": true,
+            "annotations": [
+              {
+                "line": 9,
+                "text": "tribrach:link ShippingPolicy.shippingFee"
+              }
+            ],
+            "calls": [
+              "shipping.py#base_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#quote",
+            "file": "shipping.py",
+            "line": 17,
+            "public": true,
+            "annotations": [
+              {
+                "line": 16,
+                "text": "tribrach:link ShippingPolicy.quote"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#checkout",
+            "file": "shipping.py",
+            "line": 22,
+            "public": true,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:link ShippingPolicy.checkout"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "unbound-public",
+          "function": "shipping.py#base_fee",
+          "file": "shipping.py"
+        }
+      ]
     }
   ]
 }
