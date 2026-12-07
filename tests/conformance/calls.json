@@ -1,6 +1,6 @@
 {
   "format": "tribrach.conformance.calls.v1",
-  "about": "One rule, every path, from a call graph any language's extractor writes (schema/calls.schema.json). Annotation text is the comment after its line-comment marker (// in Go, Swift, TypeScript and Rust; # in Python), read as annotations.json says. Each function becomes a guards.json function under its id (links, guards and exempt from its link, guard and exempt annotations) and the guards.json findings follow, with function ids as caller and source. Added findings: duplicate-id (function: a second function with an id already seen, left out); bad-annotation (function, text, error: an annotation annotations.json rejects, left out); not-followed (caller, count: an unguarded caller that also has calls the extractor couldn't resolve, one of which may be the check). Calls to ids not listed are ignored. Findings are sorted by code, then caller or function, source, lean and text.",
+  "about": "One rule, every path, from a call graph any language's extractor writes (schema/calls.schema.json). Annotation text is the comment after its line-comment marker (// in Go, Swift, TypeScript and Rust; # in Python), read as annotations.json says. Each function becomes a guards.json function under its id (links, guards and exempt from its link, guard and exempt annotations) and the guards.json findings follow, with function ids as caller and source. Added findings: duplicate-id (function: a second function with an id already seen, left out); bad-annotation (function, text, error: an annotation annotations.json rejects, left out); not-followed (caller, count: an unguarded caller that also has calls the extractor couldn't resolve, one of which may be the check); unbound-public (function, file: a function the extractor marks public, in a file holding a function linked to some rule, that is neither linked itself nor exempt from a rule linked in that file; calling the linked function doesn't count, because only a linked function's values are replayed. Such an exemption counts as used, so it gives no exempt-unused). Calls to ids not listed are ignored. Findings are sorted by code, then caller or function, source, lean and text.",
   "cases": [
     {
       "id": "every-path-applies-the-rule",
@@ -800,6 +800,425 @@
           "function": "src/catalog.ts#Catalog.entries"
         }
       ]
+    },
+    {
+      "id": "every-public-function-linked",
+      "note": "Each public function in a file that holds a link is linked to its own rule; a private helper needs nothing.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "shipping.py#base_fee",
+            "file": "shipping.py",
+            "line": 4,
+            "public": false
+          },
+          {
+            "id": "shipping.py#shipping_fee",
+            "file": "shipping.py",
+            "line": 10,
+            "public": true,
+            "annotations": [
+              {
+                "line": 9,
+                "text": "tribrach:link ShippingPolicy.shippingFee"
+              }
+            ],
+            "calls": [
+              "shipping.py#base_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#quote",
+            "file": "shipping.py",
+            "line": 17,
+            "public": true,
+            "annotations": [
+              {
+                "line": 16,
+                "text": "tribrach:link ShippingPolicy.quote"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#checkout",
+            "file": "shipping.py",
+            "line": 22,
+            "public": true,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:link ShippingPolicy.checkout"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "new-public-function-unbound",
+      "note": "A new public function computes its own fee. No link names it, so replay never runs it.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "shipping.py#base_fee",
+            "file": "shipping.py",
+            "line": 4,
+            "public": false
+          },
+          {
+            "id": "shipping.py#shipping_fee",
+            "file": "shipping.py",
+            "line": 10,
+            "public": true,
+            "annotations": [
+              {
+                "line": 9,
+                "text": "tribrach:link ShippingPolicy.shippingFee"
+              }
+            ],
+            "calls": [
+              "shipping.py#base_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#quote",
+            "file": "shipping.py",
+            "line": 17,
+            "public": true,
+            "annotations": [
+              {
+                "line": 16,
+                "text": "tribrach:link ShippingPolicy.quote"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#checkout",
+            "file": "shipping.py",
+            "line": 22,
+            "public": true,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:link ShippingPolicy.checkout"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#estimate",
+            "file": "shipping.py",
+            "line": 30,
+            "public": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "unbound-public",
+          "function": "shipping.py#estimate",
+          "file": "shipping.py"
+        }
+      ]
+    },
+    {
+      "id": "calling-the-linked-function-is-not-a-link",
+      "note": "A new public function calls the linked fee and then changes the result. Reaching the link isn't enough: only a linked function's values are replayed.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "shipping.py#base_fee",
+            "file": "shipping.py",
+            "line": 4,
+            "public": false
+          },
+          {
+            "id": "shipping.py#shipping_fee",
+            "file": "shipping.py",
+            "line": 10,
+            "public": true,
+            "annotations": [
+              {
+                "line": 9,
+                "text": "tribrach:link ShippingPolicy.shippingFee"
+              }
+            ],
+            "calls": [
+              "shipping.py#base_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#quote",
+            "file": "shipping.py",
+            "line": 17,
+            "public": true,
+            "annotations": [
+              {
+                "line": 16,
+                "text": "tribrach:link ShippingPolicy.quote"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#checkout",
+            "file": "shipping.py",
+            "line": 22,
+            "public": true,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:link ShippingPolicy.checkout"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#estimate",
+            "file": "shipping.py",
+            "line": 30,
+            "public": true,
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "unbound-public",
+          "function": "shipping.py#estimate",
+          "file": "shipping.py"
+        }
+      ]
+    },
+    {
+      "id": "public-function-exempt",
+      "note": "A public function that shows no shipping amount is exempt from a rule linked in its file; the exemption is used, so no exempt-unused.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "shipping.py#base_fee",
+            "file": "shipping.py",
+            "line": 4,
+            "public": false
+          },
+          {
+            "id": "shipping.py#shipping_fee",
+            "file": "shipping.py",
+            "line": 10,
+            "public": true,
+            "annotations": [
+              {
+                "line": 9,
+                "text": "tribrach:link ShippingPolicy.shippingFee"
+              }
+            ],
+            "calls": [
+              "shipping.py#base_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#quote",
+            "file": "shipping.py",
+            "line": 17,
+            "public": true,
+            "annotations": [
+              {
+                "line": 16,
+                "text": "tribrach:link ShippingPolicy.quote"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#checkout",
+            "file": "shipping.py",
+            "line": 22,
+            "public": true,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:link ShippingPolicy.checkout"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#zones",
+            "file": "shipping.py",
+            "line": 30,
+            "public": true,
+            "annotations": [
+              {
+                "line": 29,
+                "text": "tribrach:exempt ShippingPolicy.shippingFee"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "exempt-from-a-rule-not-linked-here",
+      "note": "An exemption only answers for a rule linked in the same file.",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "shipping.py#base_fee",
+            "file": "shipping.py",
+            "line": 4,
+            "public": false
+          },
+          {
+            "id": "shipping.py#shipping_fee",
+            "file": "shipping.py",
+            "line": 10,
+            "public": true,
+            "annotations": [
+              {
+                "line": 9,
+                "text": "tribrach:link ShippingPolicy.shippingFee"
+              }
+            ],
+            "calls": [
+              "shipping.py#base_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#quote",
+            "file": "shipping.py",
+            "line": 17,
+            "public": true,
+            "annotations": [
+              {
+                "line": 16,
+                "text": "tribrach:link ShippingPolicy.quote"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#checkout",
+            "file": "shipping.py",
+            "line": 22,
+            "public": true,
+            "annotations": [
+              {
+                "line": 21,
+                "text": "tribrach:link ShippingPolicy.checkout"
+              }
+            ],
+            "calls": [
+              "shipping.py#shipping_fee"
+            ]
+          },
+          {
+            "id": "shipping.py#zones",
+            "file": "shipping.py",
+            "line": 30,
+            "public": true,
+            "annotations": [
+              {
+                "line": 29,
+                "text": "tribrach:exempt Other.rule"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "exempt-unused",
+          "caller": "shipping.py#zones",
+          "lean": "Other.rule"
+        },
+        {
+          "code": "unbound-public",
+          "function": "shipping.py#zones",
+          "file": "shipping.py"
+        }
+      ]
+    },
+    {
+      "id": "no-link-in-file-no-surface-check",
+      "note": "A file with no linked function isn't checked for its public surface (public isn't reported for these functions either way).",
+      "calls": {
+        "format": "tribrach.calls.v1",
+        "language": "python",
+        "tool": {
+          "name": "example-extractor",
+          "version": "0.0.0"
+        },
+        "precision": "static-calls",
+        "functions": [
+          {
+            "id": "api.py#estimate",
+            "file": "api.py",
+            "line": 3,
+            "public": true
+          }
+        ]
+      },
+      "expect": []
     }
   ]
 }

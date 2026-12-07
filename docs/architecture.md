@@ -152,6 +152,14 @@ formats the same way by passing `tests/conformance` (see its README);
   one checker reads the file and gives the `guards.json` findings, plus
   `duplicate-id`, `bad-annotation` and `not-followed` (an unguarded path
   with unresolved calls, one of which may be the check).
+- **Every public function is bound:** replay only runs the functions a
+  link names, so a new public function that computes the same thing its own
+  way passes replay unseen. When the extractor reports which functions are
+  public, a file holding a linked function must link or exempt every public
+  function in it, or the checker reports `unbound-public`. Calling the
+  linked function doesn't count: a function that calls it and then changes
+  the result is still unbound, because only a linked function's values are
+  replayed.
   `tests/conformance/calls.json` holds the cases. Go's tribrach-vet sees the
   whole program itself and keeps its own codes.
 - **Export on build:** `#tribrach_export bundle` writes the files while Lean
