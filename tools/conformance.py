@@ -101,8 +101,10 @@ def guards(functions):
 def calls_findings(doc):
     """One rule, every path, read from a tribrach.calls.v1 call graph (calls.json).
     Annotation text is the comment after its // or # marker; the guard findings
-    are guards.json's over function ids, plus duplicate-id, bad-annotation and
-    not-followed (an unguarded caller with calls the extractor couldn't resolve)."""
+    are guards.json's over function ids, plus duplicate-id, bad-annotation,
+    not-followed (an unguarded caller with calls the extractor couldn't resolve)
+    and unbound-public (a public function, in a file holding a link, that is
+    neither linked nor exempt from a rule linked there)."""
     out, functions, seen = [], [], set()
     for f in doc["functions"]:
         if f["id"] in seen:
@@ -120,6 +122,26 @@ def calls_findings(doc):
                 g.setdefault(d["directive"] + ("s" if d["directive"] != "exempt" else ""), []).append(d["lean"])
         functions.append(g)
     found = guards(functions)
+    # Public surface: in a file holding a linked function, every public function
+    # is linked itself or exempt from a rule linked in that file. An exemption
+    # that answers this check is used, so its exempt-unused finding is dropped.
+    linked_in = {}
+    for f in doc["functions"]:
+        g = next((x for x in functions if x["name"] == f["id"]), None)
+        if g is not None:
+            linked_in.setdefault(f["file"], set()).update(g.get("links", []))
+    surface_exempt = set()
+    for f in doc["functions"]:
+        g = next((x for x in functions if x["name"] == f["id"]), None)
+        rules = linked_in.get(f["file"], set())
+        if g is None or not f.get("public") or not rules or g.get("links"):
+            continue
+        used = set(g.get("exempt", [])) & rules
+        if used:
+            surface_exempt |= {(f["id"], x) for x in used}
+        else:
+            out.append({"code": "unbound-public", "function": f["id"], "file": f["file"]})
+    found = [x for x in found if not (x["code"] == "exempt-unused" and (x["caller"], x["lean"]) in surface_exempt)]
     unresolved = {}
     for u in doc.get("unresolved", []):
         unresolved[u["from"]] = unresolved.get(u["from"], 0) + 1

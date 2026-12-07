@@ -32,6 +32,7 @@
           "id": { "type": "string", "minLength": 1, "description": "Unique in the file: the source path, '#', and the name the extractor qualifies it by." },
           "file": { "type": "string", "minLength": 1 },
           "line": { "type": "integer", "minimum": 1 },
+          "public": { "type": "boolean", "description": "Visible outside its module by the language's own rule: exported in Go, pub in Rust, public or open in Swift, export in TypeScript, in __all__ (or, with no __all__, a name without a leading underscore) in Python. Absent means the extractor doesn't report it, which is never a finding." },
           "annotations": {
             "type": "array",
             "description": "Comment text right after the line-comment marker (// or #), for each comment line above the function that starts with tribrach: (annotations.json).",
