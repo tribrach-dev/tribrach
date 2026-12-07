@@ -35,3 +35,23 @@ The check reads the rules, the operations and the states they reach. It
 doesn't use what the model's own step does in the conflicting case, so it
 works while the rules are still being agreed. Once they are, the rule cards
 (`examples/rule-cards`) check that a model follows them.
+
+## The agreed decision
+
+Once the fixed rules are agreed, `Policy.lean` writes the decision they ask
+for as a model step, `Refunds.agreedStep`: a refund inside the window
+reverses an unsettled payment and credits a settled one; anything else
+changes nothing. It is checked three ways:
+
+- the rule cards find no model violation, and every seeded wrong decision
+  (reversing a settled payment, ignoring the window, refusing every refund)
+  breaks an agreed rule;
+- `agreed_follows_rules_everywhere` proves every agreed rule holds on all
+  32 states and 4 operations, reachable or not;
+- `agreed_preserves` proves a payment is still returned at most once.
+
+Host code links to `Refunds.agreedStep` and replays
+[exported/refunds.vectors.json](exported/refunds.vectors.json): four short
+stories plus one case for each of the 128 state and operation pairs, so a
+host step that passes them all agrees with the decision everywhere.
+`lake exe conflicts vectors` prints them; `check.sh` keeps the file current.
