@@ -112,6 +112,55 @@
         }
       ],
       "duplicates": []
+    },
+    {
+      "id": "wrapped",
+      "markdown": "## Requirements\n\n- **FR-001**: System MUST refuse an archive whose checksum\n  does not match the catalogue's, and say which one.\n- **FR-002**: System MUST log each refusal\nwith the entry's id.\n  - including the URL it tried\n- Not a requirement.\n- **FR-003**: Ends at a blank line.\n\nA paragraph after it.\n- **FR-004**: Ends at the next item.\n- **FR-005**: Keeps [NEEDS CLARIFICATION:\n  how long?] open across lines.\n\n### User Story 1 - Wrapped scenarios\n\n1. **Given** a pinned URL, **When** installing,\n   **Then** it downloads.\n2. **Given** a floating URL, **Then** it refuses.\n",
+      "requirements": [
+        {
+          "id": "FR-001",
+          "text": "System MUST refuse an archive whose checksum does not match the catalogue's, and say which one.",
+          "stamp": "e3a7b0aab42b1f0b",
+          "unclear": false
+        },
+        {
+          "id": "FR-002",
+          "text": "System MUST log each refusal with the entry's id. - including the URL it tried",
+          "stamp": "9cb3780b4216fc17",
+          "unclear": false
+        },
+        {
+          "id": "FR-003",
+          "text": "Ends at a blank line.",
+          "stamp": "5ca100a635a52fcd",
+          "unclear": false
+        },
+        {
+          "id": "FR-004",
+          "text": "Ends at the next item.",
+          "stamp": "dfc8275ab391dc4b",
+          "unclear": false
+        },
+        {
+          "id": "FR-005",
+          "text": "Keeps [NEEDS CLARIFICATION: how long?] open across lines.",
+          "stamp": "0454c93c912fa2ad",
+          "unclear": true
+        },
+        {
+          "id": "US1-AS1",
+          "text": "**Given** a pinned URL, **When** installing, **Then** it downloads.",
+          "stamp": "1a2b22432ef9c780",
+          "unclear": false
+        },
+        {
+          "id": "US1-AS2",
+          "text": "**Given** a floating URL, **Then** it refuses.",
+          "stamp": "79922739b43e6491",
+          "unclear": false
+        }
+      ],
+      "duplicates": []
     }
   ],
   "spec": "- **FR-001**: Pin each download to a tag.\n- **FR-002**: Verify the checksum before trusting an archive.\n- **FR-003**: Refuse an archive whose provenance can't be read.\n- **FR-004**: Keep logs for [NEEDS CLARIFICATION: how long?].\n- **SC-001**: Installs finish in under 10 s.\n- **FR-005**: Show the archive's size.\n",

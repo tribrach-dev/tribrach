@@ -26,8 +26,14 @@ check runs in CI.
   item's number as written.
 
 Lines inside fenced code blocks and HTML comments are skipped; so are
-items whose text is empty. A requirement is one line. Its text is
-everything after the id (and its colon), as written, with Markdown left in.
+items whose text is empty. A requirement or scenario runs on over the lines
+that follow it until a blank line, a heading, a fence, a comment, another
+requirement or scenario, or a list item that isn't indented: Spec Kit wraps
+long requirements, and an edit to a wrapped line is an edit to the
+requirement. Indented lines (nested items too) and unindented lines that
+aren't list items continue it. Its text is everything after the id (and
+its colon), as written, with Markdown left in and each continuation line
+trimmed and joined with a space.
 
 ## The stamp
 
@@ -146,10 +152,22 @@ def storyHeading (cs : List Char) : Option Nat := do
 
 def contains (s pat : String) : Bool := (s.splitOn pat).length ≥ 2
 
+/-- Whether a trimmed line starts a list item: `- `, `* `, `+ `, `1. ` or `1) `. -/
+def isListStart (cs : List Char) : Bool :=
+  match cs with
+  | '-' :: ' ' :: _ | '*' :: ' ' :: _ | '+' :: ' ' :: _ => true
+  | _ =>
+    let d := cs.takeWhile Char.isDigit
+    !d.isEmpty && (match cs.drop d.length with
+      | '.' :: ' ' :: _ | ')' :: ' ' :: _ => true
+      | _ => false)
+
 structure ReadState where
   story : Option Nat := none
   fence : Bool := false
   comment : Bool := false
+  /-- The last requirement found may continue on the next line. -/
+  cont : Bool := false
   found : Array Requirement := #[]
 
 /-- Every requirement in a spec, in order of appearance. -/
@@ -158,21 +176,30 @@ def read (md : String) : List Requirement :=
   let st := lines.foldl (init := ({} : ReadState)) fun st line =>
     let cs := trimChars line.toList
     let t := String.ofList cs
+    let indented := match line.toList with
+      | ' ' :: _ | '\t' :: _ => true
+      | _ => false
     if st.comment then
-      { st with comment := !contains t "-->" }
+      { st with comment := !contains t "-->", cont := false }
     else if t.startsWith "```" || t.startsWith "~~~" then
-      { st with fence := !st.fence }
+      { st with fence := !st.fence, cont := false }
     else if st.fence then st
     else if t.startsWith "<!--" then
-      { st with comment := !contains t "-->" }
+      { st with comment := !contains t "-->", cont := false }
     else if t.startsWith "#" then
-      { st with story := storyHeading cs }
+      { st with story := storyHeading cs, cont := false }
+    else if t.isEmpty then
+      { st with cont := false }
     else match requirementLine cs with
-      | some (id, text) => { st with found := st.found.push { id, text } }
+      | some (id, text) => { st with found := st.found.push { id, text }, cont := true }
       | none =>
         match st.story, scenarioLine cs with
-        | some n, some (k, text) => { st with found := st.found.push { id := s!"US{n}-AS{k}", text } }
-        | _, _ => st
+        | some n, some (k, text) =>
+          { st with found := st.found.push { id := s!"US{n}-AS{k}", text }, cont := true }
+        | _, _ =>
+          if st.cont && (indented || !isListStart cs) then
+            { st with found := st.found.modify (st.found.size - 1) fun r => { r with text := r.text ++ " " ++ t } }
+          else { st with cont := false }
   st.found.toList
 
 /-- Ids that appear more than once, each once, in order. -/

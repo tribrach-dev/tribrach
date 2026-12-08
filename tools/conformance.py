@@ -1472,29 +1472,41 @@ def spec_story(t):
     return int(m.group(1)) if m else None
 
 
+def spec_list_start(t):
+    return bool(re.match(r"[-*+] |[0-9]+[.)] ", t))
+
+
 def spec_read(md):
-    """Tribrach.Spec.read: requirements in order of appearance."""
-    story, fence, comment, found = None, False, False, []
+    """Tribrach.Spec.read: requirements in order of appearance; each runs on
+    over its wrapped lines."""
+    story, fence, comment, cont, found = None, False, False, False, []
     for line in md.split("\n"):
         t = line.strip(SPEC_WS)
         if comment:
-            comment = "-->" not in t
+            comment, cont = "-->" not in t, False
         elif t.startswith("```") or t.startswith("~~~"):
-            fence = not fence
+            fence, cont = not fence, False
         elif fence:
             pass
         elif t.startswith("<!--"):
-            comment = "-->" not in t
+            comment, cont = "-->" not in t, False
         elif t.startswith("#"):
-            story = spec_story(t)
+            story, cont = spec_story(t), False
+        elif not t:
+            cont = False
         else:
             r = spec_requirement_line(t)
+            sc = spec_scenario_line(t) if not r and story is not None else None
             if r:
                 found.append({"id": r[0], "text": r[1]})
-            elif story is not None:
-                sc = spec_scenario_line(t)
-                if sc:
-                    found.append({"id": f"US{story}-AS{sc[0]}", "text": sc[1]})
+                cont = True
+            elif sc:
+                found.append({"id": f"US{story}-AS{sc[0]}", "text": sc[1]})
+                cont = True
+            elif cont and (line[:1] in (" ", "\t") or not spec_list_start(t)):
+                found[-1]["text"] += " " + t
+            else:
+                cont = False
     for r in found:
         r["stamp"] = spec_stamp(r["text"])
         r["unclear"] = "[NEEDS CLARIFICATION" in r["text"]
