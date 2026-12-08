@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tribrach-dev/tribrach/schema/conflicts.schema.json",
+  "title": "Tribrach rule conflicts",
+  "description": "Pairs of rules no outcome satisfies together, each at its first witness (Tribrach.Cards.Setup.conflictsJson, `cards conflicts --json`).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "title", "conflicts"],
+  "$defs": {
+    "rule": {
+      "type": "object", "additionalProperties": false, "required": ["name", "plain", "requirements"],
+      "properties": {
+        "name": { "type": "string" },
+        "plain": { "type": "string" },
+        "requirements": {
+          "type": "array", "description": "The spec requirements the rule states, with the stamp it was written from.",
+          "items": { "type": "object", "additionalProperties": false, "required": ["id", "stamp"],
+            "properties": { "id": { "type": "string" }, "stamp": { "type": "string", "pattern": "^[0-9a-f]{16}$" } } }
+        }
+      }
+    }
+  },
+  "properties": {
+    "format": { "const": "tribrach.conflicts.v1" },
+    "title": { "type": "string" },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["first", "second", "where", "state", "op"],
+        "properties": {
+          "first": { "$ref": "#/$defs/rule" },
+          "second": { "$ref": "#/$defs/rule" },
+          "where": { "type": "string", "description": "The shortest path to the state, and the operation, in words." },
+          "state": { "type": "string" },
+          "op": { "type": "string" }
+        }
+      }
+    }
+  }
+}

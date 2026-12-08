@@ -142,7 +142,7 @@ structure Setup (m : Model) where
   text : Text := {}
   /-- Spec requirements that are deliberately not rules, with why (a speed
   target, a visual). `--spec` counts them as settled. -/
-  notRules : List (String × String) := []
+  notRules : List Spec.NotRule := []
 
 namespace Setup
 
@@ -602,7 +602,7 @@ def reviewMain (args : List String) : IO UInt32 := do
   let code ← match args.tail with
     | ["--write", out] => IO.FS.writeFile out text; IO.println s!"wrote {out}"; pure 0
     | ["--check", out] =>
-      if (← IO.FS.readFile out) == text then IO.println s!"{out} is up to date"; pure 0
+      if (← Spec.readPage out) == text then IO.println s!"{out} is up to date"; pure 0
       else IO.println s!"{out} is out of date; run `lake exe cards --review {path} --write {out}`"; pure 1
     | ["--json"] => IO.println (S.reviewJson reviews).pretty; pure 0
     | _ => IO.print text; pure 0
@@ -639,6 +639,7 @@ def statusText : Spec.Status → String
   | .uncovered => "**no rule states it**"
   | .unclear => "**still has an open question**"
   | .notRule why => s!"not a rule: {why}"
+  | .notRuleChanged why _ => s!"**declared not a rule ({why}), and changed since**"
 
 def renderSpec (path : String) (c : Spec.Check) (reviews : Option (List RuleReview)) : String :=
   let count (p : Spec.Status → Bool) := (c.lines.filter (fun l => p l.status)).length
@@ -680,7 +681,7 @@ def renderSpec (path : String) (c : Spec.Check) (reviews : Option (List RuleRevi
     "# Spec check", "",
     s!"Each requirement in `{path}` with the rules that state it. A rule records the stamp of the",
     "text it was written from, so editing a requirement shows here until its rule is read again.", "",
-    s!"{c.lines.length} requirements: {count (· == .current)} current, {count (· matches .drifted _)} changed since their rule, " ++
+    s!"{c.lines.length} requirements: {count (· == .current)} current, {count (fun s => s matches .drifted _ || s matches .notRuleChanged _ _)} changed since their rule, " ++
       s!"{count (· == .uncovered)} with no rule, {count (· == .unclear)} with an open question, {count (· matches .notRule _)} declared not a rule.", ""] ++
     body ++ orphans ++ dups ++ opens)
 
@@ -711,7 +712,7 @@ def specMain (args : List String) : IO UInt32 := do
   let code ← match rest with
     | ["--write", out] => IO.FS.writeFile out text; IO.println s!"wrote {out}"; pure 0
     | ["--check", out] =>
-      if (← IO.FS.readFile out) == text then IO.println s!"{out} is up to date"; pure 0
+      if (← Spec.readPage out) == text then IO.println s!"{out} is up to date"; pure 0
       else IO.println s!"{out} is out of date; run `lake exe cards --spec {path} --write {out}`"; pure 1
     | ["--json"] =>
       IO.println ((c.json path).setObjVal! "open" (Json.arr (S.unsaid.map S.exampleJson).toArray)).pretty; pure 0
@@ -744,12 +745,16 @@ variable (S : Setup m)
 - `--spec SPEC.md …` is the spec check (`specMain`).
 
 Every mode fails if the model breaks a rule, a rule is vacuous, or a
-fixture's findings changed. -/
+fixture's findings changed. `--spec SPEC.md --json` still prints the spec
+check first, so a pull request whose rules a person must choose between
+(the model can't follow both) still gets its "Which wins?" card. -/
 def main (args : List String) : IO UInt32 := do
   let problems := S.problems
   if !problems.isEmpty then
     for p in problems do
       IO.eprintln s!"problem: {p}"
+    if args.head? == some "--spec" && args.getLast? == some "--json" then
+      let _ ← S.specMain args.tail
     return 1
   let text := S.render
   match args with
@@ -760,7 +765,7 @@ def main (args : List String) : IO UInt32 := do
     IO.println s!"wrote {path}"
     return 0
   | ["--check", path] =>
-    let current ← IO.FS.readFile path
+    let current ← Spec.readPage path
     if current == text then
       IO.println s!"{path} is up to date"
       return 0

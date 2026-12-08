@@ -65,6 +65,30 @@ structure Ref where
 a hook can find the recorded stamps without building anything. -/
 def req (id stamp : String) : Ref := ⟨id, stamp⟩
 
+/-- A requirement declared not a rule (a speed target, a visual), with why,
+and the stamp of the text it was declared from. A scope limit ("no preset is
+part of this feature") is often one, so editing its text must show as much
+as editing a rule's: with a stamp, `check` reports the change. An empty
+stamp is an entry written before stamps were recorded; it stays settled. -/
+structure NotRule where
+  id : String
+  why : String
+  stamp : String := ""
+  deriving Repr, BEq, Inhabited
+
+/-- `("SC-001", "a speed target")`: an unstamped entry, as written before. -/
+instance : Coe (String × String) NotRule := ⟨fun (id, why) => { id, why }⟩
+
+/-- `notRule "FR-009" "0123456789abcdef" "a scope limit"`: the spelling
+projects use in Lean, so a hook can find the stamp without building. -/
+def notRule (id stamp why : String) : NotRule := { id, why, stamp }
+
+/-- A committed page as `--check` compares it: line endings made `\n`, so a
+checkout that turned them into `\r\n` (git's autocrlf on Windows) is still
+up to date. -/
+def readPage (path : System.FilePath) : IO String :=
+  return (← IO.FS.readFile path).replace "\r\n" "\n"
+
 def isSpace (c : Char) : Bool := c == ' ' || c == '\t' || c == '\n' || c == '\r'
 
 /-- Runs of spaces, tabs and line breaks made one space; the ends trimmed. -/
@@ -224,11 +248,14 @@ inductive Status where
   | unclear
   /-- Declared as not a rule (a speed target, a visual), with why. -/
   | notRule (why : String)
+  /-- Declared not a rule from another text: someone must say whether it
+  still isn't one. -/
+  | notRuleChanged (why : String) (was : String)
   deriving Repr, BEq
 
 def Status.name : Status → String
   | .current => "current" | .drifted _ => "drifted" | .uncovered => "uncovered"
-  | .unclear => "unclear" | .notRule _ => "not-a-rule"
+  | .unclear => "unclear" | .notRule _ => "not-a-rule" | .notRuleChanged _ _ => "not-a-rule-changed"
 
 /-- Whether the status lets a change through `--require-current`. -/
 def Status.ok : Status → Bool
@@ -262,13 +289,13 @@ records, and the ids declared as not rules. An open question wins over
 everything but "not a rule"; then drift (any stating rule with another
 stamp); then current; else uncovered. -/
 def check (reqs : List Requirement) (rules : List (String × List Ref))
-    (notRules : List (String × String) := []) : Check :=
+    (notRules : List NotRule := []) : Check :=
   let lines := reqs.map fun r =>
     let stating := rules.filter (fun (_, refs) => refs.any (·.id == r.id))
     let names := stating.map (·.1)
     let stale := (stating.flatMap (·.2)).filter (fun x => x.id == r.id && x.stamp != r.stamp)
-    let status := match notRules.find? (·.1 == r.id) with
-      | some (_, why) => .notRule why
+    let status := match notRules.find? (·.id == r.id) with
+      | some n => if n.stamp.isEmpty || n.stamp == r.stamp then .notRule n.why else .notRuleChanged n.why n.stamp
       | none =>
         if r.unclear then .unclear
         else if !stale.isEmpty then .drifted (stale.map (·.stamp)).eraseDups
@@ -286,6 +313,7 @@ def Status.fix (id : String) (stampNow : String) : Status → String
   | .uncovered => s!"Write a rule for it with `req \"{id}\" \"{stampNow}\"`, or declare it not a rule (with why) if it can't be one, such as a speed target."
   | .unclear => "Answer the open question in the spec first; a rule can't be written from a requirement that is still being decided."
   | .notRule _ => ""
+  | .notRuleChanged why _ => s!"The requirement is declared not a rule ({why}) and changed since. Say whether that still holds: if so, record `notRule \"{id}\" \"{stampNow}\" \"…\"`; if it now describes behaviour, write a rule for it; if the edit was a mistake, revert it."
 
 def lineJson (l : Line) : Json :=
   Json.mkObj ([("id", Json.str l.req.id), ("text", Json.str l.req.text), ("stamp", Json.str l.req.stamp),
@@ -293,6 +321,7 @@ def lineJson (l : Line) : Json :=
     (match l.status with
      | .drifted was => [("was", Json.arr (was.map Json.str).toArray)]
      | .notRule why => [("why", Json.str why)]
+     | .notRuleChanged why was => [("why", Json.str why), ("was", Json.arr #[Json.str was])]
      | _ => []))
 
 /-- The check as `tribrach.spec-check.v1`. -/
@@ -313,6 +342,9 @@ def Check.json (c : Check) (spec : String) : Json :=
 #guard (read "### User Story 2 - Install (Priority: P1)\n\n1. **Given** a, **When** b, **Then** c\n2. Not a scenario").map (·.id) == ["US2-AS1"]
 #guard (read "<!--\n- **FR-009**: hidden\n-->\n```\n- **FR-008**: code\n```\n- **FR-001**: shown").map (·.id) == ["FR-001"]
 #guard (check (read "- **FR-001**: a\n- **FR-002**: b") [("R", [req "FR-001" (stamp "a"), req "FR-003" "x"])]).orphans == [{ rule := "R", id := "FR-003" }]
+#guard ((check (read "- **FR-009**: No preset.") [] [notRule "FR-009" (stamp "No preset.") "scope"]).lines.map (·.status)) == [.notRule "scope"]
+#guard ((check (read "- **FR-009**: A preset.") [] [notRule "FR-009" (stamp "No preset.") "scope"]).lines.map (·.status)) == [.notRuleChanged "scope" (stamp "No preset.")]
+#guard ((check (read "- **FR-009**: A preset.") [] [("FR-009", "scope")]).lines.map (·.status)) == [.notRule "scope"]
 
 end Spec
 end Tribrach

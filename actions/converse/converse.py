@@ -1,6 +1,8 @@
 """Answer `/tribrach` commands left in pull request and issue comments.
 
-    python3 converse.py pack pr DIFF HEAD            # hint + data block for the PR check's comment
+    python3 converse.py pack pr DIFF HEAD [DECISIONS] # hint + data block for the PR check's comment
+    python3 converse.py decide CONFLICTS SPEC_CHECK [BASE_SPEC_CHECK]  # decisions (JSON)
+    python3 converse.py cards DECISIONS              # the "which wins?" cards (Markdown)
     python3 converse.py pack issue TRIAGE [EVIDENCE] # hint + data block for the triage digest
     python3 converse.py answer EVENT COMMENTS [--bot LOGIN]
 
@@ -16,7 +18,18 @@ Commands (the first one in a comment counts):
     /tribrach why [N]   why the check failed, or why triage reached its verdict
     /tribrach fix [N]   the change that makes the rule hold again
     /tribrach rules     every claim the check knows and how strongly it holds
+    /tribrach choose X [N]  pick option X of decision N (people with write access)
     /tribrach help      this list
+
+Decisions: where the PR check finds two rules that can't both hold
+(`cards conflicts --json`, tribrach.conflicts.v1) or a requirement declared
+not a rule whose text changed (tribrach.spec-check.v1, not-a-rule-changed),
+the comment carries a card asking a person which wins, with lettered
+options derived from the finding alone (tribrach.decisions.v1; no model
+writes them). `/tribrach choose` answers one: the reply quotes the option
+and ends with a hidden choice record (`<!-- tribrach-choice:... -->`,
+tribrach.choice.v1) that a tool such as the Spec Kit extension writes into
+the spec's Clarifications.
 
 The comment text is untrusted: only the command name and a number are read
 from it, and neither is echoed back except as one of the names above.
@@ -28,7 +41,9 @@ import re
 import sys
 
 MARK = "<!-- tribrach-data:"
-COMMANDS = ("why", "fix", "rules", "help")
+CHOICE = "<!-- tribrach-choice:"
+COMMANDS = ("why", "fix", "rules", "choose", "help")
+WRITERS = ("admin", "maintain", "write")
 LEVELS = ["refuted", "unchecked", "assumed", "tested", "checked", "proved"]
 
 
@@ -47,13 +62,13 @@ def slim(c):
 HINT = "<sub>Ask me in a comment: `/tribrach why` · `/tribrach fix` · `/tribrach rules` · `/tribrach help`</sub>"
 
 
-def block(data):
+def block(data, mark=MARK):
     raw = base64.b64encode(gzip.compress(json.dumps(data, separators=(",", ":")).encode())).decode()
-    return f"{MARK}{raw} -->"
+    return f"{mark}{raw} -->"
 
 
-def unblock(body):
-    m = re.search(re.escape(MARK) + r"([A-Za-z0-9+/=]+) -->", body or "")
+def unblock(body, mark=MARK):
+    m = re.search(re.escape(mark) + r"([A-Za-z0-9+/=]+) -->", body or "")
     if not m:
         return None
     try:
@@ -62,7 +77,7 @@ def unblock(body):
         return None
 
 
-def pack_pr(diff, head):
+def pack_pr(diff, head, decisions=None):
     claims = {}
     for sec in head.get("sections", []):
         for c in sec.get("claims", []):
@@ -72,7 +87,116 @@ def pack_pr(diff, head):
                 "head": (e.get("head") or {}).get("level", "absent"),
                 "owners": e.get("owners", [])}
                for e in diff.get("entries", []) if e.get("changes") and e["changes"] != ["keyed"]]
-    return {"kind": "pr", "changed": changed, "claims": claims}
+    out = {"kind": "pr", "changed": changed, "claims": claims}
+    if decisions and decisions.get("decisions"):
+        out["decisions"] = decisions["decisions"]
+    return out
+
+
+# --- decisions: "which wins?" ----------------------------------------------
+
+SCENARIO = re.compile(r"^US\d+-AS\d+$")
+
+
+def ids(reqs, rule=None):
+    """The requirements a rule states (acceptance scenarios only when it
+    states nothing else), or the rule's name when it states none."""
+    named = [r["id"] for r in reqs if not SCENARIO.match(r["id"])] or [r["id"] for r in reqs]
+    if named:
+        return " and ".join(named)
+    return f"\"{rule['name']}\"" if rule else "this rule"
+
+
+def changed_ids(head_check, base_check):
+    """Requirement ids whose text differs from the base's (new ones too)."""
+    if base_check is None:
+        return set()
+    base = {l["id"]: l["stamp"] for l in base_check.get("requirements", [])}
+    return {l["id"] for l in head_check.get("requirements", []) if base.get(l["id"]) != l["stamp"]}
+
+
+def with_text(refs, head_check):
+    text = {l["id"]: l["text"] for l in (head_check or {}).get("requirements", [])}
+    return [{"id": r["id"], "stamp": r["stamp"], **({"text": text[r["id"]]} if r["id"] in text else {})} for r in refs]
+
+
+def lettered(options):
+    return [{"letter": "ABCDEFGH"[i], **o} for i, o in enumerate(options)]
+
+
+def conflict_decision(c, head_check, changed):
+    first, second = c["first"], c["second"]
+    fr, sr = first.get("requirements", []), second.get("requirements", [])
+    edited = [side for side, refs in ((first, fr), (second, sr)) if any(r["id"] in changed for r in refs)]
+    where = c["where"]
+    name = lambda rule, refs: f"{ids(refs)} ({rule['name']})" if refs else ids(refs, rule)
+    q = (f"{name(first, fr)} and {name(second, sr)} can't both hold. When {where}, "
+         "both rules apply and no outcome satisfies both.")
+    if len(edited) == 1:
+        e, o = (first, second) if edited[0] is first else (second, first)
+        er, orr = e.get("requirements", []), o.get("requirements", [])
+        E, O = ids(er, e), ids(orr, o)
+        options = [
+            {"label": f"Keep {O}: revert the edit to {E}", "effect": "revert", "requirements": [r["id"] for r in er]},
+            {"label": f"{E} wins: change {O} and the code to agree", "effect": "wins", "requirements": [r["id"] for r in orr]},
+            {"label": f"Narrow {E} so it leaves this case ({c['op']} from {c['state']}) to {O}", "effect": "narrow", "requirements": [r["id"] for r in er]},
+            {"label": "Neither as written: discuss before changing anything", "effect": "discuss", "requirements": []}]
+    else:
+        options = [
+            {"label": f"{ids(fr, first)} wins: change {ids(sr, second)} and the code to agree", "effect": "wins", "requirements": [r["id"] for r in sr]},
+            {"label": f"{ids(sr, second)} wins: change {ids(fr, first)} and the code to agree", "effect": "wins", "requirements": [r["id"] for r in fr]},
+            {"label": "Neither as written: discuss before changing anything", "effect": "discuss", "requirements": []}]
+    keys = sorted(r["id"] for r in fr + sr) or [first["name"], second["name"]]
+    return {"id": "conflict:" + "+".join(keys), "kind": "conflict", "question": q, "where": where,
+            "rules": [first["name"], second["name"]],
+            "requirements": with_text(fr + sr, head_check), "options": lettered(options)}
+
+
+def not_rule_decision(line, base_check):
+    was = next((l["text"] for l in (base_check or {}).get("requirements", []) if l["id"] == line["id"]), None)
+    q = (f"{line['id']} changed. It is declared not a rule ({line['why']}), so no rule checks it, "
+         "and only a person can say whether the change is meant.")
+    options = [
+        {"label": "Intended: it is still not a rule (record the new text)", "effect": "restamp", "requirements": [line["id"]]},
+        {"label": "Not intended: revert the edit", "effect": "revert", "requirements": [line["id"]]},
+        {"label": "It describes behaviour now: write a rule for it", "effect": "write-rule", "requirements": [line["id"]]}]
+    req = {"id": line["id"], "stamp": line["stamp"], "text": line["text"]}
+    if was is not None:
+        req["was"] = was
+    return {"id": "not-a-rule:" + line["id"], "kind": "not-a-rule-changed", "question": q,
+            "requirements": [req], "options": lettered(options)}
+
+
+def decide(conflicts, head_check, base_check=None):
+    """tribrach.decisions.v1: one card per conflict and per changed not-a-rule entry."""
+    changed = changed_ids(head_check or {}, base_check)
+    out = [conflict_decision(c, head_check, changed) for c in (conflicts or {}).get("conflicts", [])]
+    out += [not_rule_decision(l, base_check) for l in (head_check or {}).get("requirements", [])
+            if l.get("status") == "not-a-rule-changed"]
+    return {"format": "tribrach.decisions.v1", "decisions": out}
+
+
+def render_cards(decisions):
+    ds = decisions.get("decisions", [])
+    if not ds:
+        return ""
+    out = ["## Which wins?", "",
+           "The check found something only a person can settle. Pick an option with a comment; "
+           "the choice is recorded and the follow-up is the change it names.", ""]
+    for i, d in enumerate(ds, 1):
+        num = f" {i}" if len(ds) > 1 else ""
+        out += [f"### Decision{num}", "", d["question"], ""]
+        reqs = []
+        for r in d["requirements"]:
+            if r.get("was") is not None:
+                reqs += [f"- **{r['id']}** was: {r['was']}", f"- **{r['id']}** now: {r.get('text', '')}"]
+            elif r.get("text"):
+                reqs += [f"- **{r['id']}**: {r['text']}"]
+        out += (reqs + [""] if reqs else []) + [f"- **{o['letter']}.** {o['label']}" for o in d["options"]] + [""]
+        out += [f"Reply `/tribrach choose {d['options'][0]['letter']}{num}` (any letter above). "
+                "People with write access can choose.", ""]
+    return "\n".join(out)
+
 
 
 def pack_issue(res, evidence):
@@ -98,8 +222,12 @@ def pack_issue(res, evidence):
 
 
 def command(body):
-    """The first `/tribrach <command> [N]` in the comment, or None."""
+    """The first `/tribrach <command> [N]` in the comment, or None. For
+    `choose`, the second value is (letter, N)."""
     for line in (body or "").splitlines():
+        m = re.search(r"(?:^|\s)/tribrach[ \t]+choose(?:[ \t]+([A-Ha-h])\b)?(?:[ \t]+(\d{1,3}))?", line, re.I)
+        if m:
+            return "choose", ((m.group(1) or "").upper() or None, int(m.group(2)) if m.group(2) else None)
         m = re.search(r"(?:^|\s)/tribrach(?:[ \t]+(\w+))?(?:[ \t]+(\d{1,3}))?\b", line, re.I)
         if m:
             name = (m.group(1) or "help").lower()
@@ -111,6 +239,7 @@ HELP = ["You can ask me, one command per comment:", "",
         "- `/tribrach why [N]`: why the check failed (or why triage reached its verdict), with the shortest failing case",
         "- `/tribrach fix [N]`: the change that makes the rule hold again",
         "- `/tribrach rules`: every claim the check knows and how strongly it holds",
+        "- `/tribrach choose X [N]`: pick option X of a \"Which wins?\" card (people with write access)",
         "- `/tribrach help`: this list", "",
         "N picks one rule when several changed. My answers come from the check's own results, never from a guess."]
 
@@ -214,7 +343,43 @@ def rules_issue(data):
     return ["Rules this report touches:", ""] + [f"- **{name_of(r)}**: {r.get('level')} ({r.get('source')})" for r in rules]
 
 
-def answer(event, comments, bot):
+def choose(data, pick_, event, permission):
+    letter, n = pick_
+    ds = data.get("decisions", [])
+    comment = event.get("comment", {})
+    who = (comment.get("user") or {}).get("login")
+    if not ds:
+        return ["There is no open decision on this pull request: the check found nothing only a person can settle."], None
+    if permission not in WRITERS:
+        return [f"Only people with write access to the repository can choose, so I didn't record this. "
+                "Someone who can merge here can reply with the same command."], None
+    if n is None and len(ds) > 1:
+        return [f"This check has {len(ds)} decisions: add which one, such as `/tribrach choose {letter or 'A'} 1`."], None
+    n = n or 1
+    if not 1 <= n <= len(ds):
+        return [f"There is no decision {n} here; this check has {len(ds)}."], None
+    d = ds[n - 1]
+    opt = next((o for o in d["options"] if o["letter"] == letter), None)
+    if opt is None:
+        letters = ", ".join(o["letter"] for o in d["options"])
+        return [f"Decision {n} has options {letters}: reply with one of them, such as `/tribrach choose {d['options'][0]['letter']}{'' if len(ds) == 1 else ' ' + str(n)}`."], None
+    issue = event.get("issue", {})
+    record = {"format": "tribrach.choice.v1", "decision": {k: d[k] for k in ("id", "kind", "question", "requirements") if k in d},
+              "option": opt, "by": who, "at": comment.get("created_at"), "comment": comment.get("html_url"),
+              "pr": issue.get("number")}
+    nexts = {"revert": "revert the edit, so the requirements are as they were",
+             "wins": f"change {', '.join(opt['requirements']) or 'the other requirements'} to agree, then the rules and the code",
+             "narrow": f"reword {', '.join(opt['requirements'])} so it leaves this case alone, then its rule",
+             "discuss": "nothing changes yet; settle it in the discussion, then choose again",
+             "restamp": f"record the new stamp on {', '.join(opt['requirements'])}'s not-a-rule entry",
+             "write-rule": f"write a rule for {', '.join(opt['requirements'])} in place of its not-a-rule entry"}
+    body = [f"Recorded **{opt['letter']}** for decision {n}: {opt['label']}." + (f" Chosen by @{who}." if who else ""), "",
+            f"Next: {nexts.get(opt['effect'], 'make the change it names')}. The choice goes into the spec's "
+            "Clarifications, so it stays with the requirements; the check goes green once the follow-up is pushed."]
+    return body, record
+
+
+def answer(event, comments, bot, permission="write"):
     comment = event.get("comment", {})
     if (comment.get("user") or {}).get("type") == "Bot":
         return ""
@@ -223,7 +388,8 @@ def answer(event, comments, bot):
         return ""
     name, n = found
     who = (comment.get("user") or {}).get("login")
-    lines = [f"> `/tribrach{(' ' + name) if name != 'unknown' else ''}{(' ' + str(n)) if n else ''}`" + (f" (@{who})" if who else ""), ""]
+    shown = (" " + " ".join(str(x) for x in n if x)) if name == "choose" and n else ((" " + str(n)) if n else "")
+    lines = [f"> `/tribrach{(' ' + name) if name != 'unknown' else ''}{shown}`" + (f" (@{who})" if who else ""), ""]
     if name in ("help", "unknown"):
         if name == "unknown":
             lines += ["I don't know that command.", ""]
@@ -232,11 +398,20 @@ def answer(event, comments, bot):
     bots = {b.strip() for b in bot.split(",") if b.strip()}
     for c in comments:
         if (c.get("user") or {}).get("login") in bots:
-            data = unblock(c.get("body")) or data
+            found_ = unblock(c.get("body"))
+            # `choose` answers the newest check that asked something: with a
+            # comment per feature, another feature's may be newer.
+            if found_ and (name != "choose" or found_.get("decisions") or data is None or not data.get("decisions")):
+                data = found_
     if data is None:
         where = "pull request" if event.get("issue", {}).get("pull_request") else "issue"
         return "\n".join(lines + [f"No Tribrach check has run on this {where} yet, so I have nothing to go on. "
                                   "Push a commit (or edit the issue) and ask again."]) + "\n"
+    record = None
+    if name == "choose":
+        body, record = choose(data, n, event, permission) if data["kind"] == "pr" else (["Choices are only for pull request checks."], None)
+        tail = "\n\n" + block(record, CHOICE) if record else ""
+        return "\n".join(lines + body).rstrip() + "\n\n" + HINT + tail + "\n"
     if data["kind"] == "pr":
         body = {"why": lambda: why_pr(data, n), "fix": lambda: fix_pr(data, n), "rules": lambda: rules_pr(data)}[name]()
     else:
@@ -250,11 +425,16 @@ if __name__ == "__main__":
     load = lambda p: json.load(open(p))
     a = sys.argv[1:]
     if a[:2] == ["pack", "pr"] and len(a) >= 4:
-        print(HINT + "\n" + block(pack_pr(load(a[2]), load(a[3]))))
+        print(HINT + "\n" + block(pack_pr(load(a[2]), load(a[3]), load(a[4]) if len(a) > 4 and a[4] else None)))
+    elif a[:1] == ["decide"] and len(a) >= 3:
+        opt = lambda p: load(p) if p and __import__("os").path.getsize(p) else None
+        print(json.dumps(decide(opt(a[1]), opt(a[2]), opt(a[3]) if len(a) > 3 else None), indent=2))
+    elif a[:1] == ["cards"] and len(a) >= 2:
+        sys.stdout.write(render_cards(load(a[1])))
     elif a[:2] == ["pack", "issue"] and len(a) >= 3:
         res = next(json.loads(l) for l in open(a[2]) if l.startswith("{"))
         print(HINT + "\n" + block(pack_issue(res, load(a[3]) if len(a) > 3 and a[3] else None)))
     elif a[:1] == ["answer"] and len(a) >= 3:
-        sys.stdout.write(answer(load(a[1]), load(a[2]), arg("--bot", "github-actions[bot]")))
+        sys.stdout.write(answer(load(a[1]), load(a[2]), arg("--bot", "github-actions[bot]"), arg("--permission", "none")))
     else:
         sys.exit(__doc__)

@@ -20,10 +20,10 @@
           "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+[a-z]*$" },
           "text": { "type": "string", "minLength": 1 },
           "stamp": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "FNV-1a 64 of the text with whitespace runs made one space, ends trimmed." },
-          "status": { "enum": ["current", "drifted", "uncovered", "unclear", "not-a-rule"] },
+          "status": { "enum": ["current", "drifted", "uncovered", "unclear", "not-a-rule", "not-a-rule-changed"] },
           "rules": { "type": "array", "items": { "type": "string" }, "description": "Rules that state the requirement, by name." },
-          "was": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{16}$" }, "description": "For drifted: the stamps the rules recorded." },
-          "why": { "type": "string", "description": "For not-a-rule: why it isn't one." }
+          "was": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{16}$" }, "description": "For drifted: the stamps the rules recorded. For not-a-rule-changed: the stamp the entry recorded." },
+          "why": { "type": "string", "description": "For not-a-rule and not-a-rule-changed: why it isn't one." }
         }
       }
     },
