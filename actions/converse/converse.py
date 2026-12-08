@@ -398,7 +398,11 @@ def answer(event, comments, bot, permission="write"):
     bots = {b.strip() for b in bot.split(",") if b.strip()}
     for c in comments:
         if (c.get("user") or {}).get("login") in bots:
-            data = unblock(c.get("body")) or data
+            found_ = unblock(c.get("body"))
+            # `choose` answers the newest check that asked something: with a
+            # comment per feature, another feature's may be newer.
+            if found_ and (name != "choose" or found_.get("decisions") or data is None or not data.get("decisions")):
+                data = found_
     if data is None:
         where = "pull request" if event.get("issue", {}).get("pull_request") else "issue"
         return "\n".join(lines + [f"No Tribrach check has run on this {where} yet, so I have nothing to go on. "

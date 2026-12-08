@@ -254,6 +254,14 @@ python3 "$cv" answer "$tmp/cv-event.json" "$tmp/cv-comments.json" --permission w
 has "Recorded \*\*B\*\* for decision 1: FR-002 wins" "$tmp/cv-reply.md" "with write access the choice is acknowledged"
 expect "$(python3 -c 'import sys; sys.path.insert(0, sys.argv[2]); import converse as c; r = c.unblock(open(sys.argv[1]).read(), c.CHOICE); print(r["format"], r["decision"]["id"], r["option"]["effect"], r["by"], r["pr"])' "$tmp/cv-reply.md" "$root/actions/converse")" \
   "tribrach.choice.v1 conflict:FR-002+FR-003 wins visitor 5" "and carries a choice record"
+python3 - "$tmp" "$data" "$(python3 "$cv" pack pr "$tmp/rw-diff.json" "$tmp/rw-head.json")" <<'PY2'
+import json, sys
+tmp, asked, plain = sys.argv[1:]
+json.dump([{"user": {"login": "github-actions[bot]"}, "body": asked},
+           {"user": {"login": "github-actions[bot]"}, "body": plain}], open(tmp + "/cv-comments.json", "w"))
+PY2
+python3 "$cv" answer "$tmp/cv-event.json" "$tmp/cv-comments.json" --permission write > "$tmp/cv-reply.md"
+has "Recorded \*\*B\*\* for decision 1" "$tmp/cv-reply.md" "choose answers the card even when another feature's comment is newer"
 ask "/tribrach choose B" "github-actions[bot]"
 python3 "$cv" answer "$tmp/cv-event.json" "$tmp/cv-comments.json" --permission admin > "$tmp/cv-reply.md"
 has "has 2 decisions: add which one" "$tmp/cv-reply.md" "with two decisions, a bare letter asks which"
