@@ -23,7 +23,8 @@ def specCases : List (String × String) := [
   ("scenarios", "### User Story 1 - Install (Priority: P1)\n\n**Acceptance Scenarios**:\n\n1. **Given** a pinned URL, **When** installing, **Then** it downloads.\n2. **Given** a floating URL, **When** installing, **Then** it refuses.\n3. Not a scenario: no Given.\n\n### Edge Cases\n\n1. **Given** this is outside a story, **When** read, **Then** it is skipped.\n\n### User Story 12 - Update\n\n4. **Given** numbering starts at 4, **When** read, **Then** the id keeps 4.\n"),
   ("skipped", "<!--\n- **FR-009**: in a comment\n-->\n<!-- one line --> \n```markdown\n- **FR-008**: in a fence\n```\n- **FR-001**: outside both\n"),
   ("duplicates", "- **FR-001**: first\n- **FR-002**: second\n- **FR-001**: again\n"),
-  ("unclear", "- **FR-001**: System MUST keep logs for [NEEDS CLARIFICATION: how long?].\n")]
+  ("unclear", "- **FR-001**: System MUST keep logs for [NEEDS CLARIFICATION: how long?].\n"),
+  ("wrapped", "## Requirements\n\n- **FR-001**: System MUST refuse an archive whose checksum\n  does not match the catalogue's, and say which one.\n- **FR-002**: System MUST log each refusal\nwith the entry's id.\n  - including the URL it tried\n- Not a requirement.\n- **FR-003**: Ends at a blank line.\n\nA paragraph after it.\n- **FR-004**: Ends at the next item.\n- **FR-005**: Keeps [NEEDS CLARIFICATION:\n  how long?] open across lines.\n\n### User Story 1 - Wrapped scenarios\n\n1. **Given** a pinned URL, **When** installing,\n   **Then** it downloads.\n2. **Given** a floating URL, **Then** it refuses.\n")]
 
 def reqJson (r : Requirement) : Json :=
   Json.mkObj [("id", Json.str r.id), ("text", Json.str r.text), ("stamp", Json.str r.stamp), ("unclear", Json.bool r.unclear)]
