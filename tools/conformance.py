@@ -1534,7 +1534,9 @@ def spec_check(reqs, rules, not_rules, path):
                     stale.append(ref["stamp"])
         line = {"id": r["id"], "text": r["text"], "stamp": r["stamp"], "rules": [x["rule"] for x in stating]}
         nr = next((n for n in not_rules if n["id"] == r["id"]), None)
-        if nr:
+        if nr and nr.get("stamp") and nr["stamp"] != r["stamp"]:
+            line["status"], line["why"], line["was"] = "not-a-rule-changed", nr["why"], [nr["stamp"]]
+        elif nr:
             line["status"], line["why"] = "not-a-rule", nr["why"]
         elif r["unclear"]:
             line["status"] = "unclear"

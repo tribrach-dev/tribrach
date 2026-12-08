@@ -32,11 +32,14 @@ def reqJson (r : Requirement) : Json :=
 def checkSpec : String :=
   "- **FR-001**: Pin each download to a tag.\n- **FR-002**: Verify the checksum before trusting an archive.\n- **FR-003**: Refuse an archive whose provenance can't be read.\n- **FR-004**: Keep logs for [NEEDS CLARIFICATION: how long?].\n- **SC-001**: Installs finish in under 10 s.\n- **FR-005**: Show the archive's size.\n"
 
-def checkCases : List (String × List (String × List Ref) × List (String × String)) := [
+def checkCases : List (String × List (String × List Ref) × List NotRule) := [
   ("one-open-question", [("Pinned", [req "FR-001" (stamp "Pin each download to a tag.")]),
     ("Checksum first", [req "FR-002" (stamp "Verify the checksum before trusting an archive."),
       req "FR-003" (stamp "Refuse an archive whose provenance can't be read.")])],
     [("SC-001", "a speed target"), ("FR-005", "a display detail")]),
+  ("not-a-rule-stamped", [("Pinned", [req "FR-001" (stamp "Pin each download to a tag.")])],
+    [notRule "SC-001" (stamp "Installs finish in under 10 s.") "a speed target",
+     notRule "FR-005" (stamp "Show the archive's size and name.") "a display detail"]),
   ("drifted-uncovered-orphan", [("Pinned", [req "FR-001" "0000000000000000"]),
     ("Checksum first", [req "FR-002" (stamp "Verify the checksum before trusting an archive.")]),
     ("Old rule", [req "FR-009" "0123456789abcdef"])], [("SC-001", "a speed target")]),
@@ -44,7 +47,7 @@ def checkCases : List (String × List (String × List Ref) × List (String × St
     ("Pinned, older", [req "FR-001" "1111111111111111"])], [])]
 
 def file : Json := Json.mkObj [
-  ("description", "How a tool outside Lean reads requirements from a spec, stamps their text and checks the stamps rules record (Tribrach.Spec). stamps: text -> stamp (FNV-1a 64 over the UTF-8 of the text with whitespace runs made one space and the ends trimmed, as 16 hex digits). specs: Markdown -> requirements in order (id, text, stamp, unclear) and ids used twice. checks: the requirements of `spec`, each rule's refs and the ids declared not rules -> tribrach.spec-check.v1 (schema/spec-check.schema.json). Written by tools/SpecCases.lean."),
+  ("description", "How a tool outside Lean reads requirements from a spec, stamps their text and checks the stamps rules and not-a-rule entries record (Tribrach.Spec). stamps: text -> stamp (FNV-1a 64 over the UTF-8 of the text with whitespace runs made one space and the ends trimmed, as 16 hex digits). specs: Markdown -> requirements in order (id, text, stamp, unclear) and ids used twice. checks: the requirements of `spec`, each rule's refs and the ids declared not rules (with the stamp of the text each was declared from; none = settled whatever the text, as before stamps) -> tribrach.spec-check.v1 (schema/spec-check.schema.json). Written by tools/SpecCases.lean."),
   ("stamps", Json.arr (stampCases.map fun t => Json.mkObj [("text", Json.str t), ("stamp", Json.str (stamp t))]).toArray),
   ("specs", Json.arr (specCases.map fun (id, md) =>
     let rs := read md
@@ -56,7 +59,8 @@ def file : Json := Json.mkObj [
     Json.mkObj [("id", Json.str id),
       ("rules", Json.arr (rules.map fun (n, refs) => Json.mkObj [("rule", Json.str n),
         ("requirements", Json.arr (refs.map fun x => Json.mkObj [("id", Json.str x.id), ("stamp", Json.str x.stamp)]).toArray)]).toArray),
-      ("notRules", Json.arr (notRules.map fun (i, why) => Json.mkObj [("id", Json.str i), ("why", Json.str why)]).toArray),
+      ("notRules", Json.arr (notRules.map fun n => Json.mkObj ([("id", Json.str n.id), ("why", Json.str n.why)] ++
+        (if n.stamp.isEmpty then [] else [("stamp", Json.str n.stamp)]))).toArray),
       ("expect", (check (read checkSpec) rules notRules).json "spec.md")]).toArray)]
 
 def order : List String :=

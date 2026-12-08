@@ -216,6 +216,51 @@ has "(Check then insert: refuted" "$tmp/cv-reply.md" "named by that variant"
 ask "/tribrach fix" "github-actions[bot]"
 has "unique index" "$tmp/cv-reply.md" "and /tribrach fix its fix"
 
+# "Which wins?": decisions from a conflict and a changed not-a-rule entry,
+# and `/tribrach choose` recording one for people with write access only.
+python3 - "$tmp" <<'PY2'
+import json, sys
+t = sys.argv[1]
+ref = lambda i, s: {"id": i, "stamp": s * 16}
+json.dump({"format": "tribrach.conflicts.v1", "title": "Conflicts", "conflicts": [{
+    "first": {"name": "Retry gateway errors", "plain": "x", "requirements": [ref("FR-002", "a")]},
+    "second": {"name": "Certificate failures are final", "plain": "y", "requirements": [ref("FR-003", "b")]},
+    "where": "the start state reaches edge client, then receive 526", "state": "edge client", "op": "receive 526"}]},
+    open(t + "/dc-conflicts.json", "w"))
+line = lambda i, s, text, **k: {"id": i, "stamp": s * 16, "text": text, "rules": [], **k}
+json.dump({"requirements": [line("FR-002", "a", "Retry 520 to 527.", status="current"),
+                            line("FR-003", "b", "Never retry 526.", status="current"),
+                            line("FR-009", "c", "A tuning preset is part of this feature.", status="not-a-rule-changed", why="a scope limit", was=["d" * 16])]},
+          open(t + "/dc-head.json", "w"))
+json.dump({"requirements": [line("FR-002", "e", "Retry 520 to 525.", status="current"),
+                            line("FR-003", "b", "Never retry 526.", status="current"),
+                            line("FR-009", "d", "No tuning preset is part of this feature.", status="not-a-rule")]},
+          open(t + "/dc-base.json", "w"))
+PY2
+python3 "$cv" decide "$tmp/dc-conflicts.json" "$tmp/dc-head.json" "$tmp/dc-base.json" > "$tmp/dc.json"
+expect "$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["format"], [x["id"] for x in d["decisions"]])' "$tmp/dc.json")" \
+  "tribrach.decisions.v1 ['conflict:FR-002+FR-003', 'not-a-rule:FR-009']" "a decision per conflict and per changed not-a-rule entry"
+expect "$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["decisions"][0]; print([o["effect"] for o in d["options"]])' "$tmp/dc.json")" \
+  "['revert', 'wins', 'narrow', 'discuss']" "the edited side of a conflict gets revert, wins, narrow, discuss"
+python3 "$cv" cards "$tmp/dc.json" > "$tmp/dc.md"
+has "A.\*\* Keep FR-003: revert the edit to FR-002" "$tmp/dc.md" "the card names the requirements in its options"
+has "FR-009\*\* was: No tuning preset" "$tmp/dc.md" "a changed not-a-rule entry shows was and now"
+data=$(python3 "$cv" pack pr "$tmp/rw-diff.json" "$tmp/rw-head.json" "$tmp/dc.json")
+ask "/tribrach choose B 1" "github-actions[bot]"
+has "Only people with write access" "$tmp/cv-reply.md" "without write access nothing is recorded"
+if grep -q "tribrach-choice:" "$tmp/cv-reply.md"; then echo "FAIL a choice was recorded without write access"; exit 1; fi
+echo "ok   and no choice record is written"
+python3 "$cv" answer "$tmp/cv-event.json" "$tmp/cv-comments.json" --permission write > "$tmp/cv-reply.md"
+has "Recorded \*\*B\*\* for decision 1: FR-002 wins" "$tmp/cv-reply.md" "with write access the choice is acknowledged"
+expect "$(python3 -c 'import sys; sys.path.insert(0, sys.argv[2]); import converse as c; r = c.unblock(open(sys.argv[1]).read(), c.CHOICE); print(r["format"], r["decision"]["id"], r["option"]["effect"], r["by"], r["pr"])' "$tmp/cv-reply.md" "$root/actions/converse")" \
+  "tribrach.choice.v1 conflict:FR-002+FR-003 wins visitor 5" "and carries a choice record"
+ask "/tribrach choose B" "github-actions[bot]"
+python3 "$cv" answer "$tmp/cv-event.json" "$tmp/cv-comments.json" --permission admin > "$tmp/cv-reply.md"
+has "has 2 decisions: add which one" "$tmp/cv-reply.md" "with two decisions, a bare letter asks which"
+ask "/tribrach choose G 2" "github-actions[bot]"
+python3 "$cv" answer "$tmp/cv-event.json" "$tmp/cv-comments.json" --permission write > "$tmp/cv-reply.md"
+has "Decision 2 has options A, B, C" "$tmp/cv-reply.md" "a letter that isn't an option lists the options"
+
 # pr-check's comment bundle.
 bundle="$root/actions/pr-check/bundle.py"
 sha=0123456789abcdef0123456789abcdef01234567

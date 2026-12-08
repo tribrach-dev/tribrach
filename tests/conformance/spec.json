@@ -1,5 +1,5 @@
 {
-  "description": "How a tool outside Lean reads requirements from a spec, stamps their text and checks the stamps rules record (Tribrach.Spec). stamps: text -> stamp (FNV-1a 64 over the UTF-8 of the text with whitespace runs made one space and the ends trimmed, as 16 hex digits). specs: Markdown -> requirements in order (id, text, stamp, unclear) and ids used twice. checks: the requirements of `spec`, each rule's refs and the ids declared not rules -> tribrach.spec-check.v1 (schema/spec-check.schema.json). Written by tools/SpecCases.lean.",
+  "description": "How a tool outside Lean reads requirements from a spec, stamps their text and checks the stamps rules and not-a-rule entries record (Tribrach.Spec). stamps: text -> stamp (FNV-1a 64 over the UTF-8 of the text with whitespace runs made one space and the ends trimmed, as 16 hex digits). specs: Markdown -> requirements in order (id, text, stamp, unclear) and ids used twice. checks: the requirements of `spec`, each rule's refs and the ids declared not rules (with the stamp of the text each was declared from; none = settled whatever the text, as before stamps) -> tribrach.spec-check.v1 (schema/spec-check.schema.json). Written by tools/SpecCases.lean.",
   "stamps": [
     { "text": "", "stamp": "cbf29ce484222325" },
     { "text": "System MUST reject a tag-less URL.", "stamp": "e42b5763b636868c" },
@@ -229,6 +229,68 @@
             "stamp": "19fdc2366f50632e",
             "status": "not-a-rule",
             "rules": []
+          }
+        ],
+        "orphans": [],
+        "duplicates": []
+      }
+    },
+    {
+      "id": "not-a-rule-stamped",
+      "notRules": [
+        { "id": "SC-001", "why": "a speed target", "stamp": "fa03f83d151742cb" },
+        { "id": "FR-005", "why": "a display detail", "stamp": "8ce66da92f6efcde" }
+      ],
+      "rules": [{ "rule": "Pinned", "requirements": [{ "id": "FR-001", "stamp": "0d5e93b7fb2351db" }] }],
+      "expect": {
+        "spec": "spec.md",
+        "format": "tribrach.spec-check.v1",
+        "ok": false,
+        "requirements": [
+          {
+            "id": "FR-001",
+            "text": "Pin each download to a tag.",
+            "stamp": "0d5e93b7fb2351db",
+            "status": "current",
+            "rules": ["Pinned"]
+          },
+          {
+            "id": "FR-002",
+            "text": "Verify the checksum before trusting an archive.",
+            "stamp": "c0421ea6422af080",
+            "status": "uncovered",
+            "rules": []
+          },
+          {
+            "id": "FR-003",
+            "text": "Refuse an archive whose provenance can't be read.",
+            "stamp": "68d4f4d4f16a063f",
+            "status": "uncovered",
+            "rules": []
+          },
+          {
+            "id": "FR-004",
+            "text": "Keep logs for [NEEDS CLARIFICATION: how long?].",
+            "stamp": "ba4f44dacdcb6f56",
+            "status": "unclear",
+            "rules": []
+          },
+          {
+            "id": "SC-001",
+            "text": "Installs finish in under 10 s.",
+            "why": "a speed target",
+            "stamp": "fa03f83d151742cb",
+            "status": "not-a-rule",
+            "rules": []
+          },
+          {
+            "id": "FR-005",
+            "text": "Show the archive's size.",
+            "why": "a display detail",
+            "stamp": "19fdc2366f50632e",
+            "status": "not-a-rule-changed",
+            "rules": [],
+            "was": ["8ce66da92f6efcde"]
           }
         ],
         "orphans": [],

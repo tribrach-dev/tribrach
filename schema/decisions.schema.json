@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tribrach-dev/tribrach/schema/decisions.schema.json",
+  "title": "Tribrach decisions",
+  "description": "What only a person can settle on a pull request, as \"Which wins?\" cards with lettered options derived from the finding alone (actions/converse/converse.py decide): a pair of rules that can't both hold (tribrach.conflicts.v1), or a requirement declared not a rule whose text changed (tribrach.spec-check.v1, not-a-rule-changed).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "decisions"],
+  "$defs": {
+    "requirement": {
+      "type": "object", "additionalProperties": false, "required": ["id", "stamp"],
+      "properties": {
+        "id": { "type": "string" },
+        "stamp": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+        "text": { "type": "string" },
+        "was": { "type": "string", "description": "The text on the base, when it changed." }
+      }
+    },
+    "option": {
+      "type": "object", "additionalProperties": false, "required": ["letter", "label", "effect", "requirements"],
+      "properties": {
+        "letter": { "type": "string", "pattern": "^[A-H]$" },
+        "label": { "type": "string" },
+        "effect": { "enum": ["revert", "wins", "narrow", "discuss", "restamp", "write-rule"],
+          "description": "revert: undo the edit to `requirements`; wins: change `requirements` (and the code) to agree; narrow: reword `requirements` to leave the case alone; discuss: change nothing yet; restamp: record the new stamp on `requirements`' not-a-rule entries; write-rule: replace their not-a-rule entries with a rule." },
+        "requirements": { "type": "array", "items": { "type": "string" }, "description": "The requirements the follow-up changes." }
+      }
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "question", "requirements", "options"],
+      "properties": {
+        "id": { "type": "string", "description": "conflict:<ids joined by +> or not-a-rule:<id>; stable across pushes while the finding stays." },
+        "kind": { "enum": ["conflict", "not-a-rule-changed"] },
+        "question": { "type": "string" },
+        "where": { "type": "string" },
+        "rules": { "type": "array", "items": { "type": "string" } },
+        "requirements": { "type": "array", "items": { "$ref": "#/$defs/requirement" } },
+        "options": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/option" } }
+      }
+    }
+  },
+  "properties": {
+    "format": { "const": "tribrach.decisions.v1" },
+    "decisions": { "type": "array", "items": { "$ref": "#/$defs/decision" } }
+  }
+}

@@ -259,7 +259,7 @@ def mainWith (args : List String) : IO UInt32 := do
     IO.println s!"wrote {path}"
     return 0
   | ["--check", path] =>
-    let current ← IO.FS.readFile path
+    let current ← Spec.readPage path
     if current == text then
       IO.println s!"{path} is up to date"
       return 0

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tribrach-dev/tribrach/schema/choice.schema.json",
+  "title": "Tribrach choice",
+  "description": "A person's answer to a decision (tribrach.decisions.v1), recorded by actions/converse when someone with write access replies `/tribrach choose X [N]`. It travels as a hidden block (`<!-- tribrach-choice:... -->`, gzip + base64 JSON) in the bot's reply; only blocks in the bot's own comments count. Tools write it into the spec (the Spec Kit extension: the spec's Clarifications).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "decision", "option", "by", "at"],
+  "properties": {
+    "format": { "const": "tribrach.choice.v1" },
+    "decision": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "question", "requirements"],
+      "properties": {
+        "id": { "type": "string" }, "kind": { "type": "string" }, "question": { "type": "string" },
+        "requirements": { "type": "array", "items": { "$ref": "decisions.schema.json#/$defs/requirement" } }
+      }
+    },
+    "option": { "$ref": "decisions.schema.json#/$defs/option" },
+    "by": { "type": ["string", "null"], "description": "The GitHub login that chose." },
+    "at": { "type": ["string", "null"], "description": "When, as the comment's created_at." },
+    "comment": { "type": ["string", "null"], "description": "The URL of the comment that chose." },
+    "pr": { "type": ["integer", "null"] }
+  }
+}

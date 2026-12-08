@@ -1,0 +1,98 @@
+{
+  "format": "tribrach.decisions.v1",
+  "decisions": [
+    {
+      "id": "conflict:FR-002+FR-003",
+      "kind": "conflict",
+      "question": "FR-002 (Retry gateway errors) and FR-003 (Certificate failures are final) can't both hold. When the start state reaches edge client, then receive 526, both rules apply and no outcome satisfies both.",
+      "where": "the start state reaches edge client, then receive 526",
+      "rules": [
+        "Retry gateway errors",
+        "Certificate failures are final"
+      ],
+      "requirements": [
+        {
+          "id": "FR-002",
+          "stamp": "aaaaaaaaaaaaaaaa",
+          "text": "Retry 520 to 527."
+        },
+        {
+          "id": "FR-003",
+          "stamp": "bbbbbbbbbbbbbbbb",
+          "text": "Never retry 526."
+        }
+      ],
+      "options": [
+        {
+          "letter": "A",
+          "label": "Keep FR-003: revert the edit to FR-002",
+          "effect": "merge",
+          "requirements": [
+            "FR-002"
+          ]
+        },
+        {
+          "letter": "B",
+          "label": "FR-002 wins: change FR-003 and the code to agree",
+          "effect": "wins",
+          "requirements": [
+            "FR-003"
+          ]
+        },
+        {
+          "letter": "C",
+          "label": "Narrow FR-002 so it leaves this case (receive 526 from edge client) to FR-003",
+          "effect": "narrow",
+          "requirements": [
+            "FR-002"
+          ]
+        },
+        {
+          "letter": "D",
+          "label": "Neither as written: discuss before changing anything",
+          "effect": "discuss",
+          "requirements": []
+        }
+      ]
+    },
+    {
+      "id": "not-a-rule:FR-009",
+      "kind": "not-a-rule-changed",
+      "question": "FR-009 changed. It is declared not a rule (a scope limit), so no rule checks it, and only a person can say whether the change is meant.",
+      "requirements": [
+        {
+          "id": "FR-009",
+          "stamp": "cccccccccccccccc",
+          "text": "A tuning preset is part of this feature.",
+          "was": "No tuning preset is part of this feature."
+        }
+      ],
+      "options": [
+        {
+          "letter": "A",
+          "label": "Intended: it is still not a rule (record the new text)",
+          "effect": "restamp",
+          "requirements": [
+            "FR-009"
+          ]
+        },
+        {
+          "letter": "B",
+          "label": "Not intended: revert the edit",
+          "effect": "revert",
+          "requirements": [
+            "FR-009"
+          ]
+        },
+        {
+          "letter": "C",
+          "label": "It describes behaviour now: write a rule for it",
+          "effect": "write-rule",
+          "requirements": [
+            "FR-009"
+          ]
+        }
+      ]
+    }
+  ]
+}

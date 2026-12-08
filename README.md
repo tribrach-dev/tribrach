@@ -199,7 +199,24 @@ the thread from that check's own results:
   verdict, with the shortest failing case;
 - `/tribrach fix [N]`: the change that makes the rule hold again;
 - `/tribrach rules`: every claim the check knows, weakest first;
+- `/tribrach choose X [N]`: answer a "Which wins?" card (below);
 - `/tribrach help`: the list.
+
+**Which wins?** Some findings only a person can settle: two rules that
+can't both hold in some situation (`cards conflicts --json`,
+`tribrach.conflicts.v1`), or a requirement declared not a rule whose text
+changed (stamp it with `notRule "FR-009" "<stamp>" "why"`; the spec check
+then reports `not-a-rule-changed`). When the PR check's `cards` names a
+spec, its comment adds a card for each, with lettered options derived from
+the finding alone, never written by a model (`tribrach.decisions.v1`): for a
+conflict where this pull request edited one side, A keep the other (revert
+the edit), B the edited requirement wins (change the other and the code),
+C narrow the edited one, D discuss; for a changed not-a-rule entry,
+intended (record the new stamp), not intended (revert), or write a rule.
+Someone with write access replies `/tribrach choose B`; the bot quotes the
+option and ends its reply with a hidden choice record
+(`tribrach.choice.v1`), which a tool such as the Spec Kit extension writes
+into the spec. The pr-check output `decisions` counts the open cards.
 
 The check's comments end with a reminder of these, since GitHub's comment box
 can't suggest them. The answers come from a hidden data block in the bot's

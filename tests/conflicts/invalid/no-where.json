@@ -1,0 +1,30 @@
+{
+  "format": "tribrach.conflicts.v1",
+  "title": "Rule conflicts: retry policy",
+  "conflicts": [
+    {
+      "first": {
+        "name": "Retry gateway errors",
+        "plain": "A gateway error is retried.",
+        "requirements": [
+          {
+            "id": "FR-002",
+            "stamp": "aaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "second": {
+        "name": "Certificate failures are final",
+        "plain": "A certificate failure is never retried.",
+        "requirements": [
+          {
+            "id": "FR-003",
+            "stamp": "bbbbbbbbbbbbbbbb"
+          }
+        ]
+      },
+      "state": "edge client",
+      "op": "receive 526"
+    }
+  ]
+}

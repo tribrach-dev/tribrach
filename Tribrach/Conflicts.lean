@@ -22,10 +22,12 @@ it doesn't use what the model's step does in the conflicting case. A rule
 no outcome satisfies even alone is a different problem (it never says yes)
 and isn't reported here.
 
-`conflictMain` gives a command: `[--write PATH | --check PATH]`,
+`conflictMain` gives a command: `[--write PATH | --check PATH | --json]`,
 `--expect-conflict` for a rule set kept as a negative example (exits 1 if
 it stops conflicting), and exit 1 on any conflict otherwise.
 -/
+
+open Lean
 
 namespace Tribrach
 namespace Cards
@@ -85,6 +87,27 @@ def renderConflicts (title : String) : List String :=
        s!"- **{c.second.name}:** {c.second.plain}", "",
        s!"**Where they clash:** {path} reaches {S.showState c.state}. Then {S.showOp c.op}: both rules apply, and no outcome satisfies both.", ""])
 
+/-- Where a conflict happens, in words: the path, the state, the operation. -/
+def conflictWhere (c : Conflict m) : String :=
+  let path := if c.path.isEmpty then S.text.start
+    else s!"{S.text.start}, then " ++ ", ".intercalate (c.path.map S.showOp)
+  s!"{path} reaches {S.showState c.state}, then {S.showOp c.op}"
+
+def conflictRuleJson (r : Rule m) : Json :=
+  Json.mkObj [("name", Json.str r.name), ("plain", Json.str r.plain),
+    ("requirements", Json.arr (r.requirements.map fun x =>
+      Json.mkObj [("id", Json.str x.id), ("stamp", Json.str x.stamp)]).toArray)]
+
+/-- The conflicts as `tribrach.conflicts.v1` (schema/conflicts.schema.json):
+each pair with the requirements its rules record, so a pull request card
+can name which requirements can't both hold, and where. -/
+def conflictsJson (title : String) : Json :=
+  Json.mkObj [("format", "tribrach.conflicts.v1"), ("title", Json.str title),
+    ("conflicts", Json.arr (S.conflicts.map fun c => Json.mkObj [
+      ("first", conflictRuleJson c.first), ("second", conflictRuleJson c.second),
+      ("where", Json.str (S.conflictWhere c)),
+      ("state", Json.str (S.showState c.state)), ("op", Json.str (S.showOp c.op))]).toArray)]
+
 def conflictMain (title : String) (args : List String) : IO UInt32 := do
   let expect := args.contains "--expect-conflict"
   let args := args.filter (· != "--expect-conflict")
@@ -100,8 +123,9 @@ def conflictMain (title : String) (args : List String) : IO UInt32 := do
     return 0
   match args with
   | ["--write", p] => IO.FS.writeFile p page; IO.println s!"wrote {p}"; verdict
+  | ["--json"] => IO.println (S.conflictsJson title).pretty; verdict
   | ["--check", p] =>
-    if (← IO.FS.readFile p) != page then
+    if (← Spec.readPage p) != page then
       IO.println s!"{p} is out of date"; return 1
     IO.println s!"{p} is up to date"; verdict
   | _ => IO.print page; verdict

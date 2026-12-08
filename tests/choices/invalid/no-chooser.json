@@ -1,0 +1,27 @@
+{
+  "format": "tribrach.choice.v1",
+  "decision": {
+    "id": "not-a-rule:FR-009",
+    "kind": "not-a-rule-changed",
+    "question": "FR-009 changed. It is declared not a rule (a scope limit), so no rule checks it, and only a person can say whether the change is meant.",
+    "requirements": [
+      {
+        "id": "FR-009",
+        "stamp": "cccccccccccccccc",
+        "text": "A tuning preset is part of this feature.",
+        "was": "No tuning preset is part of this feature."
+      }
+    ]
+  },
+  "option": {
+    "letter": "B",
+    "label": "Not intended: revert the edit",
+    "effect": "revert",
+    "requirements": [
+      "FR-009"
+    ]
+  },
+  "at": "2026-12-08T20:00:00Z",
+  "comment": "https://github.com/o/r/pull/7#issuecomment-1",
+  "pr": 7
+}

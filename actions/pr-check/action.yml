@@ -22,6 +22,7 @@
 #             project: path/to/lean/project   # has a `report` executable
 #             sides: auto                     # optional: on a merge, which branch brought what
 #             cards: --spec ../specs/001-x/spec.md   # optional: the cards page in the comment
+#                                                    # (and a "Which wins?" card, see `decisions`)
 #
 # Only shell steps and the `gh` CLI that runners ship with. On a pull request
 # from a fork the token can't comment, so only the summary and annotations
@@ -56,6 +57,15 @@ inputs:
       `--spec ../specs/001-feature/spec.md --review rules.reviews.json` for a
       card per spec requirement. Paths are relative to `project`. Optional.
     default: ""
+  decisions:
+    description: >-
+      "true" to add a "Which wins?" card when `cards` names a spec
+      (`--spec`): one decision per pair of rules that can't both hold
+      (`cards conflicts --json`) and per requirement declared not a rule
+      whose text changed, with lettered options derived from the finding.
+      People with write access answer with `/tribrach choose X`
+      (actions/converse), which records the choice.
+    default: "true"
   key:
     description: >-
       Names this check's comment, so several checks in one pull request (a
@@ -79,6 +89,9 @@ outputs:
   status:
     description: 0 when nothing named in fail-on happened.
     value: ${{ steps.diff.outputs.status }}
+  decisions:
+    description: How many "Which wins?" decisions are open (0 when there is no card).
+    value: ${{ steps.decide.outputs.count || '0' }}
 
 runs:
   using: composite
@@ -147,6 +160,39 @@ runs:
         { printf '\n<details><summary>Rule cards</summary>\n\n'; cat "$RUNNER_TEMP/cards.md"; printf '\n</details>\n'; } > "$RUNNER_TEMP/cards-block.md"
         cat "$RUNNER_TEMP/cards-block.md" >> "$RUNNER_TEMP/comment.md"
         cat "$RUNNER_TEMP/cards-block.md" >> "$GITHUB_STEP_SUMMARY"
+    - name: Which wins?
+      id: decide
+      if: inputs.decisions == 'true' && contains(inputs.cards, '--spec')
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+        CARDS: ${{ inputs.cards }}
+      run: |
+        export PATH="$HOME/.elan/bin:$PATH"
+        read -ra args <<< "$CARDS"
+        spec=""
+        for ((i = 0; i < ${#args[@]}; i++)); do
+          if [ "${args[$i]}" = "--spec" ]; then spec="${args[$((i + 1))]}"; fi
+        done
+        cd "$PROJECT"
+        : > "$RUNNER_TEMP/conflicts.json"; : > "$RUNNER_TEMP/spec-head.json"; : > "$RUNNER_TEMP/spec-base.json"
+        lake exe cards conflicts --json > "$RUNNER_TEMP/conflicts.json" 2> /dev/null || true
+        lake exe cards --spec "$spec" --json > "$RUNNER_TEMP/spec-head.json" 2> /dev/null || true
+        if (cd "$RUNNER_TEMP/base/$PROJECT" 2> /dev/null && lake build cards > /dev/null 2>&1 && lake exe cards --spec "$spec" --json > "$RUNNER_TEMP/spec-base.json" 2> /dev/null); then :; else
+          : > "$RUNNER_TEMP/spec-base.json"
+        fi
+        # A project whose `cards` has no `conflicts --json` (or no spec) adds no card.
+        for f in conflicts spec-head spec-base; do
+          python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$RUNNER_TEMP/$f.json" 2> /dev/null || : > "$RUNNER_TEMP/$f.json"
+        done
+        python3 "$GITHUB_ACTION_PATH/../converse/converse.py" decide "$RUNNER_TEMP/conflicts.json" "$RUNNER_TEMP/spec-head.json" "$RUNNER_TEMP/spec-base.json" > "$RUNNER_TEMP/decisions.json"
+        python3 "$GITHUB_ACTION_PATH/../converse/converse.py" cards "$RUNNER_TEMP/decisions.json" > "$RUNNER_TEMP/decisions.md"
+        if [ -s "$RUNNER_TEMP/decisions.md" ]; then
+          { printf '\n'; cat "$RUNNER_TEMP/decisions.md"; } >> "$RUNNER_TEMP/comment.md"
+          { printf '\n'; cat "$RUNNER_TEMP/decisions.md"; } >> "$GITHUB_STEP_SUMMARY"
+        fi
+        python3 "$GITHUB_ACTION_PATH/../converse/converse.py" pack pr "$RUNNER_TEMP/diff.json" "$RUNNER_TEMP/head.json" "$RUNNER_TEMP/decisions.json" > "$RUNNER_TEMP/data.md"
+        echo "count=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["decisions"]))' "$RUNNER_TEMP/decisions.json")" >> "$GITHUB_OUTPUT"
     - name: Which side brought what
       if: inputs.sides == 'auto' && steps.diff.outputs.status != '0'
       shell: bash

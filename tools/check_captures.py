@@ -51,6 +51,9 @@ SCHEMAS = {
         "kernel.schema.json",
         "pr-comment.schema.json",
         "calls.schema.json",
+        "conflicts.schema.json",
+        "decisions.schema.json",
+        "choice.schema.json",
     )
 }
 REGISTRY = Registry().with_resources(
@@ -89,6 +92,9 @@ FINDING_COUNTS = validator("finding-counts.schema.json")
 READINESS_SPEC = validator("readiness-spec.schema.json")
 READINESS = validator("readiness.schema.json")
 KERNEL = validator("kernel.schema.json")
+CONFLICTS = validator("conflicts.schema.json")
+DECISIONS = validator("decisions.schema.json")
+CHOICE = validator("choice.schema.json")
 
 
 def problems(capture):
@@ -458,6 +464,9 @@ def main():
     failed |= check_goldens("pr-comments", schema_only(PR_COMMENT))
     failed |= check_goldens("rule-reviews", schema_only(RULE_REVIEWS))
     failed |= check_goldens("spec-checks", schema_only(SPEC_CHECK))
+    failed |= check_goldens("conflicts", schema_only(CONFLICTS))
+    failed |= check_goldens("decisions", schema_only(DECISIONS))
+    failed |= check_goldens("choices", schema_only(CHOICE))
     failed |= check_goldens("store-facets", store_facets_problems)
     failed |= check_goldens("store-plans", store_plan_problems)
     failed |= check_goldens("store-runs", schema_only(STORE_RUN))
@@ -470,7 +479,8 @@ def main():
     failed |= check_goldens("kernels", kernel_problems)
     for path in sys.argv[1:]:
         doc = json.loads(pathlib.Path(path).read_text())
-        check = {"tribrach.evidence-diff.v1": schema_only(EVIDENCE_DIFF), "tribrach.readiness.v1": readiness_problems,
+        check = {"tribrach.evidence-diff.v1": schema_only(EVIDENCE_DIFF), "tribrach.conflicts.v1": schema_only(CONFLICTS),
+                 "tribrach.decisions.v1": schema_only(DECISIONS), "tribrach.choice.v1": schema_only(CHOICE), "tribrach.readiness.v1": readiness_problems,
                  "tribrach.readiness-spec.v1": readiness_spec_problems,
                  "tribrach.vectors.v1": vectors_problems}.get(doc.get("format"), evidence_problems)
         errs = check(doc)

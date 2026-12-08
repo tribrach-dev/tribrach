@@ -15,7 +15,8 @@
 #         - uses: tribrach-dev/tribrach/actions/converse@<commit>
 #
 # Commands: `/tribrach why [N]`, `/tribrach fix [N]`, `/tribrach rules`,
-# `/tribrach help`. The PR check and issue triage end their comments with a
+# `/tribrach choose X [N]` (answers a "Which wins?" card; recorded only for
+# people with write access, read from the collaborators API), `/tribrach help`. The PR check and issue triage end their comments with a
 # hidden data block; this action reads the newest one written by `bot` and
 # answers from it.
 #
@@ -56,12 +57,15 @@ runs:
         ISSUE: ${{ github.event.issue.number }}
         COMMENT_ID: ${{ github.event.comment.id }}
         BOT: ${{ inputs.bot }}
+        WHO: ${{ github.event.comment.user.login }}
       run: |
         out="$RUNNER_TEMP/tribrach-converse"
         mkdir -p "$out"
         gh api "repos/$REPO/issues/$ISSUE/comments?per_page=100" --paginate \
           --jq '[.[] | {user: {login: .user.login}, body}]' | python3 -c 'import json,sys; print(json.dumps([c for l in sys.stdin for c in json.loads(l)]))' > "$out/comments.json"
-        python3 "$GITHUB_ACTION_PATH/converse.py" answer "$GITHUB_EVENT_PATH" "$out/comments.json" --bot "$BOT" > "$out/reply.md"
+        # `/tribrach choose` records a decision only for people with write access.
+        permission=$(gh api "repos/$REPO/collaborators/$WHO/permission" --jq .permission 2>/dev/null || echo none)
+        python3 "$GITHUB_ACTION_PATH/converse.py" answer "$GITHUB_EVENT_PATH" "$out/comments.json" --bot "$BOT" --permission "$permission" > "$out/reply.md"
         if [ ! -s "$out/reply.md" ]; then
           echo "No /tribrach command in this comment."
           echo "answered=false" >> "$GITHUB_OUTPUT"
