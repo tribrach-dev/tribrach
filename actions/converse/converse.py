@@ -95,10 +95,15 @@ def pack_pr(diff, head, decisions=None):
 
 # --- decisions: "which wins?" ----------------------------------------------
 
+SCENARIO = re.compile(r"^US\d+-AS\d+$")
+
+
 def ids(reqs, rule=None):
-    """The requirements a rule states, or the rule's name when it states none."""
-    if reqs:
-        return " and ".join(r["id"] for r in reqs)
+    """The requirements a rule states (acceptance scenarios only when it
+    states nothing else), or the rule's name when it states none."""
+    named = [r["id"] for r in reqs if not SCENARIO.match(r["id"])] or [r["id"] for r in reqs]
+    if named:
+        return " and ".join(named)
     return f"\"{rule['name']}\"" if rule else "this rule"
 
 
