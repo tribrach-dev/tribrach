@@ -21,3 +21,16 @@ fi
 # The agreed decision's replay vectors are current.
 lake exe conflicts vectors | diff -u exported/refunds.vectors.json - \
   || { echo "exported/refunds.vectors.json is stale; fix: lake exe conflicts vectors > exported/refunds.vectors.json"; exit 1; }
+# Spec changes need a ticket: the fix names gh:#7 and passes; the same edit
+# with no ticket fails (TR0724); a ticket that widens one side of a conflict
+# without covering the other fails (TR0727).
+lake exe conflicts spec fixed SPEC.fixed.md --base SPEC.md --require-ticket > /dev/null
+if lake exe conflicts spec unticketed SPEC.fixed.md --base SPEC.md --require-ticket > /dev/null 2> "${TMPDIR:-/tmp}/tickets.err"; then
+  echo "an edit no ticket asked for must fail the ticket gate"; exit 1
+fi
+grep -q '^TR0724 FR-002 unauthorised' "${TMPDIR:-/tmp}/tickets.err"
+if lake exe conflicts spec window SPEC.window.md --base SPEC.md --conflicts "${TMPDIR:-/tmp}/conflicts-written.json" --require-ticket > /dev/null 2> "${TMPDIR:-/tmp}/tickets.err"; then
+  echo "a ticket that leaves a conflict uncovered must fail the ticket gate"; exit 1
+fi
+grep -q '^TR0727 FR-002 incomplete' "${TMPDIR:-/tmp}/tickets.err"
+

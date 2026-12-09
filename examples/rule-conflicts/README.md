@@ -55,3 +55,27 @@ Host code links to `Refunds.agreedStep` and replays
 stories plus one case for each of the 128 state and operation pairs, so a
 host step that passes them all agrees with the decision everywhere.
 `lake exe conflicts vectors` prints them; `check.sh` keeps the file current.
+
+## Spec changes need a ticket
+
+[SPEC.md](SPEC.md) is the spec the rules were written from, and each rule
+records its requirement's stamp. Fixing finance's rule is a spec change, so
+the rule records the work item that asked for it and the text it replaced:
+
+```lean
+requirements := [Spec.req "FR-002" "fe33d8cad49e0bb6" (was := "11e7d7e4212f1b30") (ticket := "gh:#7")]
+```
+
+The ticket gate (`cards --spec … --base SPEC.md`) checks every change
+against the base spec, with no tracker call and no model:
+
+```sh
+lake exe conflicts written --json --expect-conflict > conflicts.json
+lake exe conflicts spec fixed SPEC.fixed.md --base SPEC.md --require-ticket       # passes
+lake exe conflicts spec unticketed SPEC.fixed.md --base SPEC.md --require-ticket  # TR0724: no ticket asked for the edit
+lake exe conflicts spec window SPEC.window.md --base SPEC.md --conflicts conflicts.json --require-ticket
+  # TR0727: gh:#8 widened FR-001, whose rule still conflicts with FR-002's
+```
+
+`check.sh` runs all three.
+

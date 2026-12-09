@@ -54,6 +54,7 @@ SCHEMAS = {
         "conflicts.schema.json",
         "decisions.schema.json",
         "choice.schema.json",
+        "tickets.schema.json",
     )
 }
 REGISTRY = Registry().with_resources(
@@ -95,6 +96,7 @@ KERNEL = validator("kernel.schema.json")
 CONFLICTS = validator("conflicts.schema.json")
 DECISIONS = validator("decisions.schema.json")
 CHOICE = validator("choice.schema.json")
+TICKETS = validator("tickets.schema.json")
 
 
 def problems(capture):
@@ -467,6 +469,7 @@ def main():
     failed |= check_goldens("conflicts", schema_only(CONFLICTS))
     failed |= check_goldens("decisions", schema_only(DECISIONS))
     failed |= check_goldens("choices", schema_only(CHOICE))
+    failed |= check_goldens("tickets", schema_only(TICKETS))
     failed |= check_goldens("store-facets", store_facets_problems)
     failed |= check_goldens("store-plans", store_plan_problems)
     failed |= check_goldens("store-runs", schema_only(STORE_RUN))

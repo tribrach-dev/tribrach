@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tribrach-dev/tribrach/schema/tickets.schema.json",
+  "title": "Tribrach ticket gate, version 1",
+  "description": "Whether each change to a spec since its base is one a work item asked for (Tribrach.Tickets): the entry stating the requirement at its new text names the ticket and, for an edit, the stamp of the text it replaced; and a ticket that changed one side of a rule conflict covers the other. Every finding comes from a Datalog run that passed Tribrach.Logic.Run.check, with its why tree. Written by `cards --spec SPEC.md --base BASE.md --json` under `tickets`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "spec", "base", "ok", "checked", "changes", "findings"],
+  "properties": {
+    "format": { "const": "tribrach.tickets.v1" },
+    "spec": { "type": "string", "description": "The head spec's path, as given." },
+    "base": { "type": "string", "description": "The base spec's path, as given. A missing file reads as an empty spec." },
+    "ok": { "type": "boolean", "description": "checked, and no findings." },
+    "checked": { "type": "boolean", "description": "The gate's run reached its fixpoint and passed Run.check, so every finding (and every absence) follows from the facts." },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "stamp", "change", "tickets"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+[a-z]*$" },
+          "stamp": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "The head's stamp." },
+          "change": { "enum": ["added", "edited"] },
+          "was": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "For edited: the base's stamp." },
+          "tickets": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Tickets an entry at the head's stamp names; opaque ids, never looked up." }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "kind", "id", "why", "fix"],
+        "properties": {
+          "code": { "enum": ["TR0724", "TR0725", "TR0726", "TR0727"] },
+          "kind": { "enum": ["unauthorised", "unanchored", "stale", "incomplete"] },
+          "id": { "type": "string", "description": "The requirement: the one changed (unauthorised, unanchored, stale) or the one the ticket doesn't cover (incomplete)." },
+          "was": { "type": "string", "description": "For stale: the stamp the change says it replaced, which the base no longer has." },
+          "ticket": { "type": "string", "description": "For incomplete: the ticket that changed the other side of the conflict." },
+          "why": { "type": "array", "items": { "type": "string" }, "description": "The finding's why tree in plain English, one Markdown list line each." },
+          "fix": { "type": "string" }
+        }
+      }
+    }
+  }
+}

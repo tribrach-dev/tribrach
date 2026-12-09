@@ -2,6 +2,7 @@ import Lean
 import Tribrach.Model
 import Tribrach.Contract
 import Tribrach.Spec
+import Tribrach.Tickets
 
 /-!
 # Rule cards
@@ -707,18 +708,44 @@ def renderSpec (path : String) (c : Spec.Check) (reviews : Option (List RuleRevi
       s!"{count (· == .uncovered)} with no rule, {count (· == .unclear)} with an open question, {count (· matches .notRule _)} declared not a rule.", ""] ++
     body ++ orphans ++ dups ++ opens)
 
-/-- `--spec SPEC.md [--review REVIEWS.json] [--write PATH | --check PATH | --json] [--require-current]`.
+/-- The ticket gate (`Tribrach.Tickets`) for this spec against its base,
+given pairs of requirement ids whose rules can't both hold. -/
+def ticketGate (base md : String) (conflicts : List (String × String)) : Except String Tickets.Gate :=
+  Tickets.run (Spec.read base) (Spec.read md) (Tickets.entries S.specRules S.notRules) conflicts
+
+/-- `--spec SPEC.md [--review REVIEWS.json] [--base BASE.md [--conflicts CONFLICTS.json]] [--write PATH | --check PATH | --json] [--require-current] [--require-ticket]`.
 `--require-current` exits 1 unless every requirement is current or declared
 not a rule, no rule states a requirement the spec lacks and no id is used
-twice. -/
+twice. `--base BASE.md` is the same spec on the base branch (`git show
+BASE:SPEC.md`; a missing file reads as an empty spec): the page gains a
+"Changes since the base" section and `--json` a `tickets` object
+(`tribrach.tickets.v1`). `--conflicts` is the output of `cards conflicts
+--json` (`tribrach.conflicts.v1`), so a ticket that changed one side of a
+conflict must carry it through the other. `--require-ticket` exits 1 unless
+every change is one a work item asked for (`Tribrach.Tickets`). -/
 def specMain (args : List String) : IO UInt32 := do
   let requireCurrent := args.contains "--require-current"
-  let args := args.filter (· != "--require-current")
-  let usage := "usage: cards --spec SPEC.md [--review REVIEWS.json] [--write PATH | --check PATH | --json] [--require-current]"
+  let requireTicket := args.contains "--require-ticket"
+  let args := args.filter (fun a => a != "--require-current" && a != "--require-ticket")
+  let usage := "usage: cards --spec SPEC.md [--review REVIEWS.json] [--base BASE.md [--conflicts CONFLICTS.json]] [--write PATH | --check PATH | --json] [--require-current] [--require-ticket]"
   let some path := args.head? | IO.eprintln usage; return 2
   let (reviewPath, rest) := match args.tail with
     | "--review" :: r :: rest => (some r, rest)
     | rest => (none, rest)
+  let (basePath, rest) := match rest with
+    | "--base" :: b :: rest => (some b, rest)
+    | rest => (none, rest)
+  let (conflictsPath, rest) := match rest with
+    | "--conflicts" :: f :: rest => (some f, rest)
+    | rest => (none, rest)
+  let conflicts ← match conflictsPath with
+    | none => pure []
+    | some f =>
+      match Json.parse (← IO.FS.readFile f) >>= Tickets.conflictPairs with
+      | .ok ps => pure ps
+      | .error e => IO.eprintln s!"TR0728 {f} isn't a tribrach.conflicts.v1 file: {e}; Lean: Tribrach.Tickets.conflictPairs; fix: pass the output of `lake exe cards conflicts --json`"; return 2
+  if requireTicket && basePath.isNone then
+    IO.eprintln "TR0728 --require-ticket needs --base BASE.md; Lean: Tribrach.Tickets.run; fix: pass the spec as it is on the base branch (`git show BASE:SPEC.md > base.md`)"; return 2
   let md ← try IO.FS.readFile path catch e =>
     IO.eprintln s!"TR0720 can't read the spec {path}: {e}; Lean: Tribrach.Spec.read; fix: pass the feature's spec.md"; return 2
   let reviews ← match reviewPath with
@@ -730,14 +757,33 @@ def specMain (args : List String) : IO UInt32 := do
         | .error e => IO.eprintln s!"TR0701 {rp} isn't a tribrach.rule-reviews.v1 file: {e}; Lean: Tribrach.Cards.readReviews; fix: see schema/rule-reviews.schema.json"; return 2
       else pure (some [])
   let c := S.specCheck md
+  let gate ← match basePath with
+    | none => pure none
+    | some bp =>
+      let base ← if ← System.FilePath.pathExists bp then
+          match ← (IO.FS.readFile bp).toBaseIO with
+          | .ok t => pure t
+          | .error e =>
+            IO.eprintln s!"TR0728 can't read the base spec {bp}: {e}; Lean: Tribrach.Tickets.run; fix: pass the spec as it is on the base branch"; return 2
+        else pure ""
+      match S.ticketGate base md conflicts with
+      | .ok g => pure (some (bp, g))
+      | .error e => IO.eprintln s!"TR0729 the ticket gate didn't run: {e}; Lean: Tribrach.Tickets.rules; fix: report it, this is a bug in core"; return 2
   let text := S.renderSpec path c reviews
+  let text := match gate with
+    | some (bp, g) => text ++ "\n" ++ "\n".intercalate (g.render bp)
+    | none => text
   let code ← match rest with
     | ["--write", out] => IO.FS.writeFile out text; IO.println s!"wrote {out}"; pure 0
     | ["--check", out] =>
       if (← Spec.readPage out) == text then IO.println s!"{out} is up to date"; pure 0
       else IO.println s!"{out} is out of date; run `lake exe cards --spec {path} --write {out}`"; pure 1
     | ["--json"] =>
-      IO.println ((c.json path).setObjVal! "open" (Json.arr (S.unsaid.map S.exampleJson).toArray)).pretty; pure 0
+      let j := (c.json path).setObjVal! "open" (Json.arr (S.unsaid.map S.exampleJson).toArray)
+      let j := match gate with
+        | some (bp, g) => j.setObjVal! "tickets" (g.json path bp)
+        | none => j
+      IO.println j.pretty; pure 0
     | [] => IO.print text; pure 0
     | _ => IO.eprintln usage; pure 2
   if code != 0 then return code
@@ -749,6 +795,14 @@ def specMain (args : List String) : IO UInt32 := do
     for d in c.duplicates do
       IO.eprintln s!"TR0723 {d} is used twice in {path}; fix: give each requirement its own id"
     return 1
+  if requireTicket then
+    if let some (_, g) := gate then
+      if !g.checked then
+        IO.eprintln "TR0729 the ticket gate's run didn't pass Run.check; Lean: Tribrach.Logic.Run.check; fix: report it, this is a bug in core"; return 1
+      for f in g.findings do
+        let rulesFor := (S.specRules.filter (fun (_, refs) => refs.any (·.id == f.id))).map (·.1)
+        IO.eprintln s!"{f.code} {f.id} {f.kind}; Lean: {", ".intercalate (if rulesFor.isEmpty then ["Tribrach.Tickets.rules"] else rulesFor)}; fix: {f.fix}"
+      if !g.findings.isEmpty then return 1
   return 0
 
 end Setup
