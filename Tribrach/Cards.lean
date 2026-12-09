@@ -214,13 +214,21 @@ def rejectWitness (r : Rule m) (mine : List (m.State × m.Op)) : Option (Example
   mine.findSome? (fun c =>
     (S.outcomes.find? (fun a => !(r.holds c.1 c.2 a))).map (fun a => (c.1, c.2, a)))
 
+/-- A card shows only what the model does where it follows the rule as
+allowed, and only bugs caught there as forbidden, so a rule the model
+breaks never lists the break itself as an example (`broken` holds those). -/
 def card (r : Rule m) : Card m :=
   let mine := S.mine r
+  let held := mine.filter (fun c => r.holds c.1 c.2 (m.step c.2 c.1))
   { rule := r, checked := mine.length
-    allowed := (spread mine).map (fun c => (c.1, c.2, m.step c.2 c.1))
-    forbidden := S.bugs.filterMap (caught r mine)
+    allowed := (spread held).map (fun c => (c.1, c.2, m.step c.2 c.1))
+    forbidden := S.bugs.filterMap (caught r held)
     broken := mine.filter (fun c => !(r.holds c.1 c.2 (m.step c.2 c.1)))
     rejects := S.rejectWitness r mine }
+
+/-- Up to three situations where the model breaks the rule, with what it does. -/
+def brokenRows (c : Card m) : List (Example m) :=
+  (spread c.broken).map (fun x => (x.1, x.2, m.step x.2 x.1))
 
 def cards : List (Card m) := S.rules.map S.card
 
@@ -359,14 +367,23 @@ def statesLine (r : Rule m) : List String :=
   if r.requirements.isEmpty then [] else
     [s!"States {", ".intercalate (r.requirements.map (·.id))} in the spec.", ""]
 
+/-- Where the model breaks the rule: a heading line and a table, or nothing. -/
+def brokenLines (c : Card m) : List String :=
+  if c.broken.isEmpty then [] else
+    [s!"**The model breaks this rule** in {c.broken.length} of the {c.checked} situations it applies to, for example:", "",
+     "| Before | Action | The model gives |", "| --- | --- | --- |"] ++
+    (S.brokenRows c).map S.row ++ [""]
+
 def renderCard (n : Nat) (c : Card m) : List String :=
-  [s!"## {n}. {c.rule.name}", "", c.rule.plain, ""] ++ statesLine c.rule ++ [
-   s!"Checked on {c.checked} situations; the model follows the rule in every one.", "",
+  [s!"## {n}. {c.rule.name}", "", c.rule.plain, ""] ++ statesLine c.rule ++
+  (if c.broken.isEmpty then
+    [s!"Checked on {c.checked} situations; the model follows the rule in every one.", ""]
+  else S.brokenLines c) ++ [
    (match c.rejects with
     | some ex => s!"It can say no: {S.showState ex.1} then {S.showOp ex.2.1} must not give {S.showState ex.2.2}."
     | none => "It never says no to any outcome tried."),
    s!"It catches {c.forbidden.length} of the {S.bugs.length} known bugs.", "",
-   "**Allowed.** What the model does:", "",
+   (if c.broken.isEmpty then "**Allowed.** What the model does:" else "**Allowed.** What the model does where it follows the rule:"), "",
    "| Before | Action | After |", "| --- | --- | --- |"] ++
   c.allowed.map S.row ++
   ["", "**Forbidden.** Bugs this rule catches, and what the buggy app would show:", "",
@@ -438,7 +455,10 @@ def json : Json :=
       ("allowed", Json.arr (c.allowed.map S.exampleJson).toArray),
       ("forbidden", Json.arr (c.forbidden.map (fun f =>
         Json.mkObj [("bug", f.2), ("example", S.exampleJson f.1)])).toArray),
-      ("rejects", match c.rejects with | some ex => S.exampleJson ex | none => Json.null)] : List (String × Json))))).toArray),
+      ("rejects", match c.rejects with | some ex => S.exampleJson ex | none => Json.null)] : List (String × Json)) ++
+      (if c.broken.isEmpty then [] else
+        [("broken", Json.mkObj [("count", c.broken.length),
+          ("examples", Json.arr ((S.brokenRows c).map S.exampleJson).toArray)])])))).toArray),
     ("blindSpots", Json.arr (S.blindSpots.map (fun b => (b.name : Json))).toArray),
     ("findings", Json.arr (S.findings.map (fun f => Json.mkObj [
       ("kind", f.kind.name), ("rule", f.rule), ("detail", f.detail),
@@ -555,8 +575,8 @@ def renderReview (reviews : List RuleReview) : String :=
       | .stale b => s!"**Needs a new look.** {b} approved an earlier version; the examples or wording have changed since."
       | .editRequested b p => s!"**New wording requested** by {b}. The rule has to change before this card can be approved:\n\n> {p}"
       | .unreviewed => "**Not reviewed yet.**"
-    [s!"## {i + 1}. {c.rule.name}", "", s!"> {c.rule.plain}", "", line, "",
-     "What it allows:", "", "| Before | Action | After |", "| --- | --- | --- |"] ++
+    [s!"## {i + 1}. {c.rule.name}", "", s!"> {c.rule.plain}", "", line, ""] ++ S.brokenLines c ++
+    ["What it allows:", "", "| Before | Action | After |", "| --- | --- | --- |"] ++
     c.allowed.map S.row ++
     (if c.forbidden.isEmpty then [""] else
       ["", "What it stops:", "", "| Mistake | Before | Action | Would show |", "| --- | --- | --- | --- |"] ++
@@ -658,8 +678,10 @@ def renderSpec (path : String) (c : Spec.Check) (reviews : Option (List RuleRevi
       let written := match stale.head? with
         | some x => s!" Written from stamp `{x.stamp}`."
         | none => ""
-      [s!"Rule **{name}**: {card.rule.plain}{review}{written}", "",
-       "| Before | Action | After |", "| --- | --- | --- |"] ++ card.allowed.map S.row ++ [""]
+      [s!"Rule **{name}**: {card.rule.plain}{review}{written}", ""] ++ S.brokenLines card ++
+      (if card.allowed.isEmpty then [] else
+        (if card.broken.isEmpty then [] else ["Where it holds:", ""]) ++
+        ["| Before | Action | After |", "| --- | --- | --- |"] ++ card.allowed.map S.row ++ [""])
   let body := c.lines.flatMap fun l =>
     [s!"## {l.req.id}", "", s!"> {l.req.text}", "", s!"Status: {statusText l.status}. Stamp `{l.req.stamp}`.", ""] ++
     (let fix := l.status.fix l.req.id l.req.stamp; if fix.isEmpty then [] else [fix, ""]) ++
