@@ -702,6 +702,34 @@ are simple on purpose: `tests/conformance/spec.json` pins them down, so a
 hook in any language can check drift after every edit without a build.
 Example: `examples/rule-cards` (SPEC.md, SPEC-CHECK.md).
 
+**Spec changes need a ticket.** Spec changes enter only through a work
+item: a triaged issue or a new feature. So whether an edit to a
+requirement was meant is a lookup, not a guess. The entry that states the
+requirement at its new text records the ticket, as `scheme:id` for any
+tracker (`gh:#123`, `gh:owner/repo#123`, `jira:ABC-12`, `linear:ENG-4`, a
+link), which the build never looks up or interprets; resolving a scheme
+belongs to the host that shows the finding. An id with no scheme
+authorises nothing (`TR0730`). For an edit, the entry also records the
+stamp of the text it replaced:
+`req "FR-002" "<new stamp>" (was := "<old stamp>") (ticket := "gh:#7")`
+(`notRule` takes the same two fields). Everything else is computed.
+`cards --spec SPEC.md --base BASE.md` compares the spec with the base
+branch's copy and runs `Tribrach.Tickets`, a Datalog program on
+`Tribrach.Logic`: a change no entry names a ticket for is `unauthorised`
+(`TR0724`); a ticketed edit with no `was` is `unanchored` (`TR0725`); one
+whose `was` isn't the base's text is `stale` (`TR0726`), which makes `was`
+a compare-and-swap with git as the lock, so agents working in parallel
+retry rather than overwrite; and with `--conflicts` (the output of `cards
+conflicts --json`), a ticket that changed one side of a rule conflict but
+doesn't cover the other is `incomplete` (`TR0727`). The run passes
+`Run.check` before anything is reported, and every finding carries its why
+tree. `--require-ticket` exits 1 on any finding; `--json` adds `tickets`
+(`tribrach.tickets.v1`). The gate's predicates are declared with their
+arity (`Tickets.signature`) and the rules are checked against it, so a
+misspelled predicate can't make it silently pass. Removed requirements and
+owners are not checked yet. Example: `examples/rule-conflicts` (SPEC.md and
+its fixed and window edits).
+
 **Interleavings.** `Tribrach.Interleave` splits each operation into steps
 over the shared state and the operation's local state (`Steps`). From every
 reachable state it starts two to `width` operations together and tries

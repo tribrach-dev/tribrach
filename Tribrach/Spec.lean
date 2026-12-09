@@ -55,15 +55,27 @@ structure Requirement where
   deriving Repr, BEq, Inhabited
 
 /-- What a rule records about a requirement it states: its id, and the
-stamp of the text the rule was written from. -/
+stamp of the text the rule was written from.
+
+When the requirement's text was changed on purpose, the entry also says
+which work item asked for it (`ticket`, an opaque id such as `gh:#123` or
+`jira:ABC-12`; the build never looks it up) and the stamp of the text the
+change replaced (`was`). `was` works as compare-and-swap: if the base
+branch's text is no longer the one the change was made against, the
+change is stale (`Tribrach.Tickets`). Both are empty on an entry that
+records no change. -/
 structure Ref where
   id : String
   stamp : String
+  was : String := ""
+  ticket : String := ""
   deriving Repr, BEq, DecidableEq, Inhabited
 
-/-- `req "FR-001" "0123456789abcdef"`: the spelling projects use in Lean, so
-a hook can find the recorded stamps without building anything. -/
-def req (id stamp : String) : Ref := ⟨id, stamp⟩
+/-- `req "FR-001" "0123456789abcdef"`, or for a change a work item asked for,
+`req "FR-003" "<new stamp>" (was := "<old stamp>") (ticket := "gh:#123")`:
+the spelling projects use in Lean, so a hook can find the recorded stamps
+without building anything. -/
+def req (id stamp : String) (was ticket : String := "") : Ref := { id, stamp, was, ticket }
 
 /-- A requirement declared not a rule (a speed target, a visual), with why,
 and the stamp of the text it was declared from. A scope limit ("no preset is
@@ -74,6 +86,10 @@ structure NotRule where
   id : String
   why : String
   stamp : String := ""
+  /-- As on `Ref`: the stamp a ticketed change replaced. -/
+  was : String := ""
+  /-- As on `Ref`: the work item that asked for the change. -/
+  ticket : String := ""
   deriving Repr, BEq, Inhabited
 
 /-- `("SC-001", "a speed target")`: an unstamped entry, as written before. -/
@@ -81,7 +97,7 @@ instance : Coe (String × String) NotRule := ⟨fun (id, why) => { id, why }⟩
 
 /-- `notRule "FR-009" "0123456789abcdef" "a scope limit"`: the spelling
 projects use in Lean, so a hook can find the stamp without building. -/
-def notRule (id stamp why : String) : NotRule := { id, why, stamp }
+def notRule (id stamp why : String) (was ticket : String := "") : NotRule := { id, why, stamp, was, ticket }
 
 /-- A committed page as `--check` compares it: line endings made `\n`, so a
 checkout that turned them into `\r\n` (git's autocrlf on Windows) is still

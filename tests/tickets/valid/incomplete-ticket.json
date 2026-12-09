@@ -1,0 +1,35 @@
+{
+  "spec": "SPEC.window.md",
+  "ok": false,
+  "format": "tribrach.tickets.v1",
+  "findings": [
+    {
+      "why": [
+        "- ticket jira:PAY-8 changed a requirement that conflicts with FR-002, and doesn't cover FR-002, by rule \"incomplete\", because:",
+        "  - ticket jira:PAY-8 asked for the current text of FR-001, by rule \"authorised\", because:",
+        "    - an entry for FR-001 at stamp 27098402040580fb names ticket jira:PAY-8 (given)",
+        "    - the head's text of FR-001 has stamp 27098402040580fb (given)",
+        "  - rules stating FR-001 and FR-002 can't both hold (given)",
+        "  - nothing derives ticket jira:PAY-8 asked for the current text of FR-002"
+      ],
+      "ticket": "jira:PAY-8",
+      "kind": "incomplete",
+      "id": "FR-002",
+      "fix": "ticket jira:PAY-8 changed a requirement whose rule conflicts with FR-002's: carry the change through FR-002 (record `ticket := \"jira:PAY-8\"` on its entry), or record which rule wins",
+      "code": "TR0727"
+    }
+  ],
+  "checked": true,
+  "changes": [
+    {
+      "was": "17610f813017d258",
+      "tickets": [
+        "jira:PAY-8"
+      ],
+      "stamp": "27098402040580fb",
+      "id": "FR-001",
+      "change": "edited"
+    }
+  ],
+  "base": "SPEC.md"
+}

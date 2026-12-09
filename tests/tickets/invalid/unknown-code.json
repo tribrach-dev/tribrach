@@ -1,0 +1,29 @@
+{
+  "spec": "SPEC.fixed.md",
+  "ok": false,
+  "format": "tribrach.tickets.v1",
+  "findings": [
+    {
+      "why": [
+        "- FR-002 changed and no ticket asked for it, by rule \"unauthorised\", because:",
+        "  - FR-002 is new or its text changed since the base (given)",
+        "  - nothing derives some ticket asked for the current text of FR-002"
+      ],
+      "kind": "unauthorised",
+      "id": "FR-002",
+      "fix": "no work item asked for this change: revert FR-002, or, if a ticket asked for it, record it with `req \"FR-002\" \"<stamp>\" (was := \"<old stamp>\") (ticket := \"\u2026\")`",
+      "code": "TR0799"
+    }
+  ],
+  "checked": true,
+  "changes": [
+    {
+      "was": "11e7d7e4212f1b30",
+      "tickets": [],
+      "stamp": "fe33d8cad49e0bb6",
+      "id": "FR-002",
+      "change": "edited"
+    }
+  ],
+  "base": "SPEC.md"
+}
