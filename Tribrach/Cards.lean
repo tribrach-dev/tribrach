@@ -745,18 +745,24 @@ variable (S : Setup m)
 - `--spec SPEC.md …` is the spec check (`specMain`).
 
 Every mode fails if the model breaks a rule, a rule is vacuous, or a
-fixture's findings changed. `--spec SPEC.md --json` still prints the spec
-check first, so a pull request whose rules a person must choose between
-(the model can't follow both) still gets its "Which wins?" card. -/
+fixture's findings changed. The modes that only print (no `--write` or
+`--check`) still print first, so a failing check still shows its cards and
+a pull request whose rules a person must choose between (the model can't
+follow both) still gets its "Which wins?" card. -/
 def main (args : List String) : IO UInt32 := do
   let problems := S.problems
+  let text := S.render
   if !problems.isEmpty then
     for p in problems do
       IO.eprintln s!"problem: {p}"
-    if args.head? == some "--spec" && args.getLast? == some "--json" then
-      let _ ← S.specMain args.tail
+    if !(args.contains "--write" || args.contains "--check") then
+      match args with
+      | "--review" :: rest => discard <| S.reviewMain rest
+      | "--spec" :: rest => discard <| S.specMain rest
+      | ["--json"] => IO.println S.json.pretty
+      | [] => IO.print text
+      | _ => pure ()
     return 1
-  let text := S.render
   match args with
   | "--review" :: rest => S.reviewMain rest
   | "--spec" :: rest => S.specMain rest

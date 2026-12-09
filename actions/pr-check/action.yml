@@ -156,8 +156,13 @@ runs:
         cd "$PROJECT"
         read -ra args <<< "$CARDS"
         lake build cards
-        lake exe cards "${args[@]}" > "$RUNNER_TEMP/cards.md" || true
-        { printf '\n<details><summary>Rule cards</summary>\n\n'; cat "$RUNNER_TEMP/cards.md"; printf '\n</details>\n'; } > "$RUNNER_TEMP/cards-block.md"
+        lake exe cards "${args[@]}" > "$RUNNER_TEMP/cards.md" 2> "$RUNNER_TEMP/cards.err" || true
+        # The fold names the problems the cards found, then the cards themselves.
+        { printf '\n<details><summary>Rule cards</summary>\n\n'
+          if grep -q '^problem: ' "$RUNNER_TEMP/cards.err"; then
+            sed -n 's/^problem: \(.*\)$/- **Problem:** \1/p' "$RUNNER_TEMP/cards.err"; printf '\n'
+          fi
+          cat "$RUNNER_TEMP/cards.md"; printf '\n</details>\n'; } > "$RUNNER_TEMP/cards-block.md"
         cat "$RUNNER_TEMP/cards-block.md" >> "$RUNNER_TEMP/comment.md"
         cat "$RUNNER_TEMP/cards-block.md" >> "$GITHUB_STEP_SUMMARY"
     - name: Which wins?
