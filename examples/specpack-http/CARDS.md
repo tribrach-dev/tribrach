@@ -58,11 +58,11 @@ It catches 1 of the 3 known bugs.
 
 ## 3. http.retry.server-errors
 
-A 5xx response is retried up to 3 times, except [501, 505, 525, 526], which fail the request at once. (From specpack-http 0.1, rule http.retry.server-errors; final [501, 505, 525, 526], maxRetries 3.)
+A 5xx response is retried up to 3 times, except [501, 505, 511], which fail the request at once. (From specpack-http 0.1, rule http.retry.server-errors; final [501, 505, 511], maxRetries 3.)
 
 States FR-003 in the spec.
 
-Checked on 28 situations; the model follows the rule in every one.
+Checked on 20 situations; the model follows the rule in every one.
 
 It can say no: waiting after 0 retries then `500` must not give waiting after 0 retries.
 It catches 1 of the 3 known bugs.
@@ -73,13 +73,13 @@ It catches 1 of the 3 known bugs.
 | --- | --- | --- |
 | waiting after 0 retries | `500` | retrying after 1 retries |
 | retrying after 2 retries | `500` | retrying after 3 retries |
-| retrying after 3 retries | `527` | failed after 3 retries |
+| retrying after 3 retries | `511` | failed after 3 retries |
 
 **Forbidden.** Bugs this rule catches, and what the buggy app would show:
 
 | Bug | Before | Action | Buggy app shows |
 | --- | --- | --- | --- |
-| retries a bad origin certificate | waiting after 0 retries | `525` | retrying after 1 retries |
+| retries a network sign-in | waiting after 0 retries | `511` | retrying after 1 retries |
 
 ## Bugs these rules would miss
 
@@ -89,7 +89,7 @@ Every one is caught by at least one rule.
 
 ## Findings
 
-Scope: 132 situations (every state reachable in up to 4 actions, times
+Scope: 108 situations (every state reachable in up to 4 actions, times
 every action) and 20 possible outcomes. Model violations, rules that
 never apply and rules that never say no fail the build. Coverage findings don't: they
 describe the list of known bugs, not the rule.

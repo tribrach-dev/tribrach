@@ -35,21 +35,21 @@ Rule **http.retry.client-errors**: A 4xx response fails the request, except [408
 
 ## FR-003
 
-> A server error is retried up to 3 times, except "not implemented", "version not supported", a failed TLS handshake with the origin and an invalid origin certificate, which fail at once.
+> A server error is retried up to 3 times, except "not implemented", "version not supported" and "network authentication required", which fail at once.
 
-Status: a rule states it, written from this text. Stamp `ae07293d9b441100`.
+Status: a rule states it, written from this text. Stamp `c1177cd28cd8c39d`.
 
-Rule **http.retry.server-errors**: A 5xx response is retried up to 3 times, except [501, 505, 525, 526], which fail the request at once. (From specpack-http 0.1, rule http.retry.server-errors; final [501, 505, 525, 526], maxRetries 3.)
+Rule **http.retry.server-errors**: A 5xx response is retried up to 3 times, except [501, 505, 511], which fail the request at once. (From specpack-http 0.1, rule http.retry.server-errors; final [501, 505, 511], maxRetries 3.)
 
 | Before | Action | After |
 | --- | --- | --- |
 | waiting after 0 retries | `500` | retrying after 1 retries |
 | retrying after 2 retries | `500` | retrying after 3 retries |
-| retrying after 3 retries | `527` | failed after 3 retries |
+| retrying after 3 retries | `511` | failed after 3 retries |
 
 ## What the spec doesn't say
 
-88 of the 132 situations the search reached fall under no rule. For each, either a
+72 of the 108 situations the search reached fall under no rule. For each, either a
 requirement should say what happens, or the model's choice is fine and can stay unstated.
 
 | Before | Action | The model does |
@@ -61,8 +61,8 @@ requirement should say what happens, or the model's choice is fine and can stay 
 | done after 0 retries | `500` | done after 0 retries |
 | done after 0 retries | `501` | done after 0 retries |
 | done after 0 retries | `503` | done after 0 retries |
-| done after 0 retries | `520` | done after 0 retries |
-| done after 0 retries | `525` | done after 0 retries |
-| done after 0 retries | `526` | done after 0 retries |
+| done after 0 retries | `508` | done after 0 retries |
+| done after 0 retries | `511` | done after 0 retries |
+| failed after 0 retries | `200` | failed after 0 retries |
 
-and 78 more (`--json` lists them all).
+and 62 more (`--json` lists them all).

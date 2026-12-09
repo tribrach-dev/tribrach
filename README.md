@@ -86,7 +86,7 @@ builds. Good places to start:
 - `rule-conflicts`: two business rules that can't both hold (a refund
   window and "no refunds after settlement"), found from the rules before
   any code exists, and the fixed rule set that passes;
-- `specpack-http`: a draft spec pack, HTTP status and retry rules from
+- `specpack-http`: an example spec pack (not the published one), HTTP status and retry rules from
   RFC 9110 with parameters, and a retrying client that inherits them
   through a view, declares its one override with a ticket, and stays red
   for an undeclared override, a changed one and an out-of-bounds value;

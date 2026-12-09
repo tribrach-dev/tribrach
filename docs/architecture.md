@@ -765,7 +765,7 @@ or schemeless ticket (`TR1104`), an override for a rule not inherited
 inherited twice (`TR1107`). Inherited rules carry the requirements they
 meet (`Spec.req`), so spec drift and the ticket gate cover them. Upgrade
 reports, a pack index format and pack descriptors come next (issue #133).
-Example: `examples/specpack-http` (a draft pack and a client that uses it).
+Example: `examples/specpack-http` (a minimal example pack and a client that uses it; the published `specpack-http` lives in its own repository).
 
 **Rules that can't both hold.** `Tribrach.Conflicts` checks a rule set
 before a model follows it: wherever two rules apply to the same state and

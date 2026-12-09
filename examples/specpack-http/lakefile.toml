@@ -1,5 +1,5 @@
 name = "specpack-http"
-defaultTargets = ["SpecpackHttp", "SpecpackHttpEdge", "RetryClient", "retry"]
+defaultTargets = ["SpecpackHttp", "RetryClient", "retry"]
 
 [[require]]
 name = "tribrach"
@@ -10,10 +10,6 @@ path = "../.."
 # at its first release.
 [[lean_lib]]
 name = "SpecpackHttp"
-
-# Opt-in: edge-proxy origin error codes (520-527), outside the RFCs.
-[[lean_lib]]
-name = "SpecpackHttpEdge"
 
 # A project that uses the pack: a retrying client.
 [[lean_lib]]
