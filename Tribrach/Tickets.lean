@@ -16,7 +16,30 @@ req "FR-003" "<new stamp>" (was := "<old stamp>") (ticket := "gh:#123")
 
 `ticket` is an opaque id; the build never calls the tracker, so the same
 commit always gets the same verdict (offline, on forks, over a replay of
-the whole history) and any tracker works. `was` is the stamp of the text
+the whole history) and any tracker works.
+
+## Ticket ids: `scheme:id`, for any tracker
+
+A ticket id names its tracker with a scheme, then the tracker's own id:
+lowercase letters, digits, `+`, `.` or `-` starting with a letter, a colon,
+then the id with no spaces. Core only checks that shape (`wellFormed`) and
+compares ids as written, so two entries name the same ticket only when they
+spell it the same. It never interprets a scheme: resolving one to a link,
+a status or an approver belongs to the host that shows the finding (the
+pull request check, a tracker integration). Conventions, none built in:
+
+| Tracker | Id |
+| --- | --- |
+| GitHub | `gh:#123` (this repository), `gh:owner/repo#123` |
+| GitLab | `gl:group/project#123` |
+| Jira | `jira:ABC-123` |
+| Linear | `linear:ENG-123` |
+| Azure Boards | `ado:org/project#123` |
+| Anything else | `<scheme>:<id>`, or a link: `https://…` |
+
+An entry whose ticket has no scheme (`#123`, `ABC-123`) authorises nothing
+and is reported (`TR0730`), since a bare number can mean a different item
+in each tracker. `was` is the stamp of the text
 the change replaced: compare-and-swap, with git as the lock. Everything
 else is computed: what changed (the base branch's spec against the head's),
 and which requirements conflict (the rule conflict check).
@@ -42,6 +65,33 @@ namespace Tribrach
 namespace Tickets
 
 open Logic
+
+/-! ## Ticket ids -/
+
+private def schemeChar (c : Char) : Bool :=
+  (c ≥ 'a' && c ≤ 'z') || (c ≥ '0' && c ≤ '9') || c == '+' || c == '.' || c == '-'
+
+/-- `scheme:id`: a scheme of lowercase letters, digits, `+`, `.` or `-`
+starting with a letter, a colon, then a non-empty id with no whitespace or
+control characters. The shape of a URI scheme, so a link is one too. -/
+def wellFormed (t : String) : Bool :=
+  match t.splitOn ":" with
+  | scheme :: rest@(_ :: _) =>
+    let id := ":".intercalate rest
+    match scheme.toList with
+    | c :: cs => (c ≥ 'a' && c ≤ 'z') && cs.all schemeChar && !id.isEmpty &&
+        id.toList.all (fun c => !c.isWhitespace && c.toNat ≥ 0x20 && c.toNat != 0x7f)
+    | [] => false
+  | _ => false
+
+/-- The tracker scheme of a well-formed ticket id, such as `gh` or `jira`. -/
+def scheme (t : String) : String := (t.splitOn ":").headD ""
+
+#guard wellFormed "gh:#123" && wellFormed "gh:owner/repo#7" && wellFormed "jira:ABC-12" &&
+  wellFormed "linear:ENG-4" && wellFormed "ado:org/proj#9" && wellFormed "https://tracker.example/i/5"
+#guard !wellFormed "#123" && !wellFormed "ABC-12" && !wellFormed "GH:#1" && !wellFormed "gh:" &&
+  !wellFormed ":1" && !wellFormed "gh:# 1" && !wellFormed "1gh:#1" && !wellFormed ""
+#guard scheme "jira:ABC-12" == "jira"
 
 /-! ## The facts -/
 
@@ -130,7 +180,7 @@ def facts (base head : List Spec.Requirement) (es : List Entry) (conflicts : Lis
   (cs.filterMap fun (r, c) => match c with | .edited _ => some (Fact.mk "edited" [r.id]) | _ => none) ++
   (base.map fun r => Fact.mk "base_stamp" [r.id, r.stamp]) ++
   (head.map fun r => Fact.mk "head_stamp" [r.id, r.stamp]) ++
-  ((es.filter (!·.ticket.isEmpty)).map fun e => Fact.mk "records" [e.id, e.stamp, e.ticket]) ++
+  ((es.filter (fun e => wellFormed e.ticket)).map fun e => Fact.mk "records" [e.id, e.stamp, e.ticket]) ++
   ((es.filter (!·.was.isEmpty)).map fun e => Fact.mk "replaces" [e.id, e.stamp, e.was]) ++
   ((conflicts.flatMap fun (a, b) => [(a, b), (b, a)]).eraseDups.map fun (a, b) => Fact.mk "conflicts" [a, b])
 
@@ -156,7 +206,8 @@ structure Finding where
   code : String
   kind : String
   id : String
-  /-- For `stale`: the stamp the change replaced. For `incomplete`: the ticket. -/
+  /-- For `stale`: the stamp the change replaced. For `incomplete` and
+  `malformed`: the ticket. -/
   detail : String := ""
   why : List String
   deriving Repr
@@ -179,6 +230,8 @@ def Finding.fix : Finding → String
     s!"record the stamp of the text the change replaced: `(was := \"<old stamp>\")` on {id}'s entry"
   | { kind := "stale", id, .. } =>
     s!"the base's text of {id} changed after this change was made: rebase, read the base's text and redo the change, then record its stamp as `was`"
+  | { kind := "malformed", id, detail, .. } =>
+    s!"\"{detail}\" names no tracker: write it as scheme:id, such as `gh:#123`, `gh:owner/repo#123` or `jira:ABC-12`, on {id}'s entry"
   | { kind := "incomplete", id, detail, .. } =>
     s!"ticket {detail} changed a requirement whose rule conflicts with {id}'s: carry the change through {id} (record `ticket := \"{detail}\"` on its entry), or record which rule wins"
   | _ => ""
@@ -197,7 +250,10 @@ def run (base head : List Spec.Requirement) (es : List Entry) (conflicts : List 
     (r.query ⟨pred, [Logic.Term.var "A", .var "B"].take (signature.find? (·.1 == pred) |>.map (·.2.1) |>.getD 1)⟩).filterMap
       fun (_, w) => (mk w.fact.args).map fun (id, detail) =>
         { code, kind := pred, id, detail, why := why w.fact }
-  let found :=
+  let malformed := (es.filter (fun e => !e.ticket.isEmpty && !wellFormed e.ticket)).map fun e =>
+    { code := "TR0730", kind := "malformed", id := e.id, detail := e.ticket,
+      why := [s!"- the entry for {e.id} in {e.source} names ticket \"{e.ticket}\", which has no tracker scheme, so it authorises nothing (given)"] : Finding }
+  let found := malformed ++
     pick "unauthorised" "TR0724" (fun | [i] => some (i, "") | _ => none) ++
     pick "unanchored" "TR0725" (fun | [i] => some (i, "") | _ => none) ++
     pick "stale" "TR0726" (fun | [i, f] => some (i, f) | _ => none) ++
@@ -220,7 +276,7 @@ def Gate.json (g : Gate) (spec base : String) : Json :=
     ("findings", Json.arr (g.findings.map fun f =>
       Json.mkObj ([("code", Json.str f.code), ("kind", Json.str f.kind), ("id", Json.str f.id)] ++
         (if f.kind == "stale" then [("was", Json.str f.detail)] else []) ++
-        (if f.kind == "incomplete" then [("ticket", Json.str f.detail)] else []) ++
+        (if f.kind == "incomplete" || f.kind == "malformed" then [("ticket", Json.str f.detail)] else []) ++
         [("why", Json.arr (f.why.map Json.str).toArray), ("fix", Json.str f.fix)])).toArray)]
 
 /-- The page section for a spec check with a base. -/
@@ -267,6 +323,10 @@ private def e (id text : String) (was ticket : String := "") : Entry :=
 #guard kinds [] [r "FR-2" "n"] [] == [("unauthorised", "FR-2")]
 -- the ticket changed FR-1, whose rule conflicts with FR-2's, and doesn't cover FR-2
 #guard kinds [r "FR-1" "a", r "FR-2" "x"] [r "FR-1" "b", r "FR-2" "x"] [e "FR-1" "b" "a" "gh:#1", e "FR-2" "x"] [("FR-1", "FR-2")] == [("incomplete", "FR-2")]
+-- a ticket with no tracker scheme authorises nothing, and says why
+#guard kinds [r "FR-1" "a"] [r "FR-1" "b"] [e "FR-1" "b" "a" "#1"] == [("malformed", "FR-1"), ("unauthorised", "FR-1")]
+-- any tracker: the gate never interprets the scheme
+#guard kinds [r "FR-1" "a"] [r "FR-1" "b"] [e "FR-1" "b" "a" "jira:ABC-12"] == []
 -- carried through: FR-2 changed for the same ticket
 #guard kinds [r "FR-1" "a", r "FR-2" "x"] [r "FR-1" "b", r "FR-2" "y"] [e "FR-1" "b" "a" "gh:#1", e "FR-2" "y" "x" "gh:#1"] [("FR-1", "FR-2")] == []
 

@@ -74,7 +74,7 @@ lake exe conflicts written --json --expect-conflict > conflicts.json
 lake exe conflicts spec fixed SPEC.fixed.md --base SPEC.md --require-ticket       # passes
 lake exe conflicts spec unticketed SPEC.fixed.md --base SPEC.md --require-ticket  # TR0724: no ticket asked for the edit
 lake exe conflicts spec window SPEC.window.md --base SPEC.md --conflicts conflicts.json --require-ticket
-  # TR0727: gh:#8 widened FR-001, whose rule still conflicts with FR-002's
+  # TR0727: jira:PAY-8 widened FR-001, whose rule still conflicts with FR-002's
 ```
 
 `check.sh` runs all three.

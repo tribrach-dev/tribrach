@@ -1,0 +1,19 @@
+{
+  "spec": "SPEC.fixed.md",
+  "ok": true,
+  "format": "tribrach.tickets.v1",
+  "findings": [],
+  "checked": true,
+  "changes": [
+    {
+      "was": "11e7d7e4212f1b30",
+      "tickets": [
+        "#7"
+      ],
+      "stamp": "fe33d8cad49e0bb6",
+      "id": "FR-002",
+      "change": "edited"
+    }
+  ],
+  "base": "SPEC.md"
+}

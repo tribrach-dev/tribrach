@@ -705,8 +705,12 @@ Example: `examples/rule-cards` (SPEC.md, SPEC-CHECK.md).
 **Spec changes need a ticket.** Spec changes enter only through a work
 item: a triaged issue or a new feature. So whether an edit to a
 requirement was meant is a lookup, not a guess. The entry that states the
-requirement at its new text records the ticket, an opaque id the build
-never looks up, and for an edit the stamp of the text it replaced:
+requirement at its new text records the ticket, as `scheme:id` for any
+tracker (`gh:#123`, `gh:owner/repo#123`, `jira:ABC-12`, `linear:ENG-4`, a
+link), which the build never looks up or interprets; resolving a scheme
+belongs to the host that shows the finding. An id with no scheme
+authorises nothing (`TR0730`). For an edit, the entry also records the
+stamp of the text it replaced:
 `req "FR-002" "<new stamp>" (was := "<old stamp>") (ticket := "gh:#7")`
 (`notRule` takes the same two fields). Everything else is computed.
 `cards --spec SPEC.md --base BASE.md` compares the spec with the base

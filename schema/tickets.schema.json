@@ -23,7 +23,7 @@
           "stamp": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "The head's stamp." },
           "change": { "enum": ["added", "edited"] },
           "was": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "For edited: the base's stamp." },
-          "tickets": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Tickets an entry at the head's stamp names; opaque ids, never looked up." }
+          "tickets": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9+.-]*:[^\\s\\x00-\\x1f\\x7f]+$" }, "description": "Tickets an entry at the head's stamp names, as scheme:id (gh:#123, jira:ABC-12, …); opaque to core, never looked up." }
         }
       }
     },
@@ -34,11 +34,11 @@
         "additionalProperties": false,
         "required": ["code", "kind", "id", "why", "fix"],
         "properties": {
-          "code": { "enum": ["TR0724", "TR0725", "TR0726", "TR0727"] },
-          "kind": { "enum": ["unauthorised", "unanchored", "stale", "incomplete"] },
+          "code": { "enum": ["TR0724", "TR0725", "TR0726", "TR0727", "TR0730"] },
+          "kind": { "enum": ["unauthorised", "unanchored", "stale", "incomplete", "malformed"] },
           "id": { "type": "string", "description": "The requirement: the one changed (unauthorised, unanchored, stale) or the one the ticket doesn't cover (incomplete)." },
           "was": { "type": "string", "description": "For stale: the stamp the change says it replaced, which the base no longer has." },
-          "ticket": { "type": "string", "description": "For incomplete: the ticket that changed the other side of the conflict." },
+          "ticket": { "type": "string", "description": "For incomplete: the ticket that changed the other side of the conflict. For malformed: the ticket as written." },
           "why": { "type": "array", "items": { "type": "string" }, "description": "The finding's why tree in plain English, one Markdown list line each." },
           "fix": { "type": "string" }
         }

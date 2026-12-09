@@ -135,7 +135,7 @@ new text names the ticket and the stamp of the text it replaced.
 * `fixed` against `SPEC.fixed.md`: ticket gh:#7 changed FR-002 and the rule
   records it. Passes.
 * `unticketed`: the same edit with nothing naming a ticket. TR0724.
-* `window` against `SPEC.window.md`: ticket gh:#8 widened FR-001 to settled
+* `window` against `SPEC.window.md`: ticket jira:PAY-8 (another tracker) widened FR-001 to settled
   payments, but FR-001's rule still conflicts with FR-002's, which the ticket
   doesn't cover. TR0727: carry the change through FR-002, or say which wins.
 -/
@@ -144,9 +144,9 @@ new text names the ticket and the stamp of the text it replaced.
 def unticketed : Setup model := base [refundWindow,
   { noReversalAfterSettlement with requirements := [Spec.req "FR-002" "fe33d8cad49e0bb6"] }, windowCloses]
 
-/-- Support's rule widened for ticket gh:#8; finance's rule left as written. -/
+/-- Support's rule widened for ticket jira:PAY-8; finance's rule left as written. -/
 def window : Setup model := base [
-  { refundWindow with requirements := [Spec.req "FR-001" "27098402040580fb" (was := "17610f813017d258") (ticket := "gh:#8")] },
+  { refundWindow with requirements := [Spec.req "FR-001" "27098402040580fb" (was := "17610f813017d258") (ticket := "jira:PAY-8")] },
   noRefundAfterSettlement, windowCloses]
 
 private def gate (S : Setup model) (base head : String) (cs : List (String × String) := []) : List (String × String) :=
