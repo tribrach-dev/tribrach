@@ -372,7 +372,7 @@ def brokenLines (c : Card m) : List String :=
   if c.broken.isEmpty then [] else
     [s!"**The model breaks this rule** in {c.broken.length} of the {c.checked} situations it applies to, for example:", "",
      "| Before | Action | The model gives |", "| --- | --- | --- |"] ++
-    (S.brokenRows c).map S.row ++ [""]
+    (brokenRows c).map S.row ++ [""]
 
 def renderCard (n : Nat) (c : Card m) : List String :=
   [s!"## {n}. {c.rule.name}", "", c.rule.plain, ""] ++ statesLine c.rule ++
@@ -458,7 +458,7 @@ def json : Json :=
       ("rejects", match c.rejects with | some ex => S.exampleJson ex | none => Json.null)] : List (String × Json)) ++
       (if c.broken.isEmpty then [] else
         [("broken", Json.mkObj [("count", c.broken.length),
-          ("examples", Json.arr ((S.brokenRows c).map S.exampleJson).toArray)])])))).toArray),
+          ("examples", Json.arr ((brokenRows c).map S.exampleJson).toArray)])])))).toArray),
     ("blindSpots", Json.arr (S.blindSpots.map (fun b => (b.name : Json))).toArray),
     ("findings", Json.arr (S.findings.map (fun f => Json.mkObj [
       ("kind", f.kind.name), ("rule", f.rule), ("detail", f.detail),
