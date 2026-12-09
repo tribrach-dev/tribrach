@@ -748,6 +748,25 @@ more repros in the same shape: `examples/payment-retry` (an idempotency
 key checked, then inserted, charges twice) and `examples/ledger-ids` (a
 rejected posting burns a sequence number).
 
+**Spec packs.** `Tribrach.Pack` lets a project inherit shared rules from a
+spec pack (`specpack-*`, such as HTTP semantics from the RFCs) instead of
+writing its own. A pack writes its rules against a small vocabulary model;
+the project supplies a `View` of its states and operations, and
+`Rule.comap` rewrites each pack rule in the project's terms, so cards,
+conflicts and the spec check treat it like a hand-written rule. Pack rules
+are functions of named parameters with the pack's defaults and bounds, and
+each has a stable id and a stamp of what it means (id, sentence, parameter
+values). Setting a rule away from its default needs a declared override,
+stamped against the default and the rule as set, with a ticket. `Pack.check`
+reports an undeclared override (`TR1101`), a default that moved since the
+override (`TR1102`), a setting that changed since it (`TR1103`), a missing
+or schemeless ticket (`TR1104`), an override for a rule not inherited
+(`TR1105`), a value outside the pack's bounds (`TR1106`) and a rule
+inherited twice (`TR1107`). Inherited rules carry the requirements they
+meet (`Spec.req`), so spec drift and the ticket gate cover them. Upgrade
+reports, a pack index format and pack descriptors come next (issue #133).
+Example: `examples/specpack-http` (a minimal example pack and a client that uses it; the published `specpack-http` lives in its own repository).
+
 **Rules that can't both hold.** `Tribrach.Conflicts` checks a rule set
 before a model follows it: wherever two rules apply to the same state and
 operation, some outcome (the setup's `outcomes` and every reachable state)

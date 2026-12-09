@@ -1,0 +1,20 @@
+name = "specpack-http"
+defaultTargets = ["SpecpackHttp", "RetryClient", "retry"]
+
+[[require]]
+name = "tribrach"
+path = "../.."
+
+# The pack: HTTP status and retry rules from RFC 9110, over its own small
+# vocabulary. A draft; it moves to its own repo (tribrach-dev/specpack-http)
+# at its first release.
+[[lean_lib]]
+name = "SpecpackHttp"
+
+# A project that uses the pack: a retrying client.
+[[lean_lib]]
+name = "RetryClient"
+
+[[lean_exe]]
+name = "retry"
+root = "Main"

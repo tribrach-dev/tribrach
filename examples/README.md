@@ -10,6 +10,7 @@ they never contain code or data from a real application.
 | [shipments](shipments) | A relational contract: refusals, failures and several valid outcomes per operation |
 | [feedback-sources](feedback-sources) | Pulling feedback from an issue form, a crash reporter and a helpdesk into triage, and routing each verdict back, offline |
 | [feedback-triage](feedback-triage) | Replaying user feedback against the model to sort code bugs from spec questions |
+| [specpack-http](specpack-http) | An example spec pack (not the published one): HTTP status and retry rules from RFC 9110 with parameters, inherited by a retrying client through a view, with a declared override and negative cases for undeclared, changed and out-of-bounds settings |
 | [rule-cards](rule-cards) | The smallest use of the rule cards library: a two-seat booking model, its rules and seeded bugs, and the generated page |
 | [booking-race](booking-race) | Interleaving search: two bookings started together find a race in "read, then write", and a conditional write closes it; plus the verification report built from proofs, cards and searches |
 | [event-feed](event-feed) | Exact reproduction: the shortest interleaving in which a feed's consumer skips an entry, replayed step by step on PostgreSQL by tribrach-data, and a locked counter (steps that wait on a lock) that fixes it; [REPRO.md](event-feed/REPRO.md) is the bug story |
