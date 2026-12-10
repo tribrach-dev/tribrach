@@ -1,9 +1,10 @@
-"""Split pr-check's comment into a thread: a lead comment, one comment per
-rule involved, and a details comment (pr-check input `layout: thread`).
+"""Split pr-check's comment into a thread: a lead comment and one comment
+per rule involved (pr-check input `layout: thread`). The full rule cards
+stay in the job summary, which the lead links to.
 
     python3 thread.py OUT_DIR COMMENT_MD [--decisions-md F] [--decisions F]
                       [--conflicts F] [--spec-head F] [--spec-base F]
-                      [--cards F]
+                      [--cards F] [--summary-url URL]
 
 COMMENT_MD is the single comment pr-check builds today (evidence diff, the
 folded rule cards, the "Which wins?" card, the merge sides). Writes
@@ -99,9 +100,11 @@ def rule_index(conflicts, decisions, head_check):
     return [(n, rules.get(n, {"plain": "", "requirements": []})) for n in order]
 
 
-def lead(headline, decisions, texts, was, has_rules, owner):
+def lead(headline, decisions, texts, was, has_rules, owner, summary_url=""):
     out = ["## Tribrach evidence check", ""]
-    headline = re.sub(r"(?m)^(\d+ rules? needs? a look):$", r"\1; each has its own comment below.", headline)
+    # The claim count ("3 rules need a look:") counts requirements too; the
+    # rule comments below say it better.
+    headline = re.sub(r"(?m)^\d+ rules? needs? a look:\n?", "", headline).strip()
     if headline:
         out += [headline, ""]
     ds = (decisions or {}).get("decisions", [])
@@ -123,7 +126,8 @@ def lead(headline, decisions, texts, was, has_rules, owner):
             out += [f"- **{o['letter']}.** {o['label']}  ", f"  `/tribrach choose {o['letter']}{num}`"]
         out += ["", "People with write access can choose.", ""]
     if has_rules:
-        out += ["<sub>Each rule involved has its own comment below; the full rule cards are in the last one.</sub>", ""]
+        cards = f"the [job summary]({summary_url})" if summary_url else "the job summary"
+        out += [f"<sub>Each rule involved has its own comment below; every rule card is in {cards}.</sub>", ""]
     return "\n".join(out)
 
 
@@ -143,7 +147,8 @@ def rule_comment(name, rule, texts, was, cards, evidence):
         out += [evidence[0][1], ""]
         also = [h.split(":", 1)[0] if ":" in h else h for h, _ in evidence[1:]]
         if also:
-            out += ["The same change shows on " + ", ".join(also) + ".", ""]
+            out += [("Its requirement " if len(also) == 1 else "Its requirements ")
+                    + " and ".join(also) + (" fails" if len(also) == 1 else " fail") + " the same way.", ""]
     shown = [cards[r] for r in rule["requirements"] if r in cards]
     if shown:
         # One requirement's card holds the rule's examples; the quotes are above.
@@ -199,12 +204,9 @@ def main(argv):
         write("lead", comment)
     else:
         owner = {rid: name for name, rule in rules for rid in rule["requirements"]}
-        write("lead", lead(headline, decisions, texts, was, True, owner))
+        write("lead", lead(headline, decisions, texts, was, True, owner, opts.get("--summary-url", "")))
         for s, text in bodies:
             write(s, text)
-        details = comment.replace(decisions_md.strip(), "").strip() if decisions_md.strip() else comment
-        details = details.replace("## Tribrach evidence check", "## Tribrach evidence check: details", 1)
-        write("details", details)
     with open(os.path.join(out_dir, "parts"), "w") as f:
         f.writelines(f"{s} {p}\n" for s, p in parts)
 

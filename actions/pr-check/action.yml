@@ -77,9 +77,9 @@ inputs:
   layout:
     description: >-
       "single" keeps one comment. "thread" (preview) posts a lead comment
-      (headline and "Which wins?"), one comment per rule involved (its
-      requirements, an edited one as a diff, its evidence and examples) and a
-      details comment with the full cards; each is edited in place on later
+      (headline and "Which wins?", linking the job summary for every rule
+      card) and one comment per rule involved (its requirements, an edited
+      one as a diff, its evidence and examples); each is edited in place on later
       pushes, and a rule's comment is deleted once it is no longer involved.
       Only for `comment`; the uploaded bundle stays one comment.
     default: "single"
@@ -276,7 +276,8 @@ runs:
           python3 "$GITHUB_ACTION_PATH/thread.py" "$RUNNER_TEMP/thread" "$RUNNER_TEMP/comment.md" \
             --decisions-md "$RUNNER_TEMP/decisions.md" --decisions "$RUNNER_TEMP/decisions.json" \
             --conflicts "$RUNNER_TEMP/conflicts.json" --spec-head "$RUNNER_TEMP/spec-head.json" \
-            --spec-base "$RUNNER_TEMP/spec-base.json" --cards "$RUNNER_TEMP/cards.md"
+            --spec-base "$RUNNER_TEMP/spec-base.json" --cards "$RUNNER_TEMP/cards.md" \
+            --summary-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
         else
           mkdir -p "$RUNNER_TEMP/thread"; cp "$RUNNER_TEMP/comment.md" "$RUNNER_TEMP/thread/lead.md"
           echo "lead $RUNNER_TEMP/thread/lead.md" > "$RUNNER_TEMP/thread/parts"

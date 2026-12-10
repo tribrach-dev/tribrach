@@ -16,7 +16,7 @@
 #    bug that is back;
 #  - pr-check's thread layout: a lead with the decision, one comment per
 #    rule involved (an edited requirement as a diff, its evidence once),
-#    a details comment without the decision; with nothing to split, one;
+#    the full cards left to the job summary; with nothing to split, one;
 #  - pr-check's comment bundle (tribrach.pr-comment.v1) is written with
 #    the artifact name for its key; a bad head commit or key is refused;
 #  - `/tribrach` commands answer from the bot's own data block; a forged
@@ -301,16 +301,15 @@ open(os.path.join(d, "comment.md"), "w").write(
     "<details><summary>Rule cards</summary>\n\ncards\n\n</details>\n\n" + dmd)
 PY
 (cd "$tmp/th" && python3 "$th" out comment.md --decisions-md decisions.md --decisions decisions.json \
-  --conflicts conflicts.json --spec-head head.json --spec-base base.json --cards cards.md)
-expect "$(cut -d' ' -f1 "$tmp/th/out/parts" | paste -sd' ' -)" "lead rule-retried rule-final details" "a thread: lead, a comment per rule, details"
+  --conflicts conflicts.json --spec-head head.json --spec-base base.json --cards cards.md --summary-url https://x/runs/1)
+expect "$(cut -d' ' -f1 "$tmp/th/out/parts" | paste -sd' ' -)" "lead rule-retried rule-final" "a thread: lead, then a comment per rule"
+has '\[job summary\](https://x/runs/1)' "$tmp/th/out/lead.md" "the lead links the job summary for every card"
 has '^| Retried | FR-002 | \*\*edited\*\* |$' "$tmp/th/out/lead.md" "the lead marks the edited requirement"
 has '`/tribrach choose B`' "$tmp/th/out/lead.md" "each option shows its command"
 has '^- The client MUST retry 502, 503 or 520 to 524.$' "$tmp/th/out/rule-retried.md" "an edited requirement shows as a diff"
 expect "$(grep -c 'What changed' "$tmp/th/out/rule-final.md")" 1 "a rule's evidence shows once"
-has 'The same change shows on FR-003' "$tmp/th/out/rule-final.md" "and names its other requirements"
+has 'Its requirement FR-003 fails the same way' "$tmp/th/out/rule-final.md" "and names its other requirements"
 has 'model breaks this rule' "$tmp/th/out/rule-final.md" "its examples come from its card"
-if grep -q 'Which wins' "$tmp/th/out/details.md"; then echo "FAIL the details repeat the decision"; exit 1; fi
-echo "ok   the details leave the decision to the lead"
 printf '## Tribrach evidence check\n\nNo rule lost evidence.\n' > "$tmp/th/plain.md"
 python3 "$th" "$tmp/th/plain" "$tmp/th/plain.md"
 expect "$(cut -d' ' -f1 "$tmp/th/plain/parts")" lead "nothing to split: one comment"
