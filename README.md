@@ -221,6 +221,11 @@ Someone with write access replies `/tribrach choose B`; the bot quotes the
 option and ends its reply with a hidden choice record
 (`tribrach.choice.v1`), which a tool such as the Spec Kit extension writes
 into the spec. The pr-check output `decisions` counts the open cards.
+With `layout: thread` (a preview), pr-check posts the check as a thread
+instead of one comment: a lead with the headline and the decisions (each
+option with its command), one comment per rule involved (its requirements,
+an edited one as a diff, its evidence and its examples) and a details
+comment with the full cards. Each is edited in place on later pushes.
 
 The check's comments end with a reminder of these, since GitHub's comment box
 can't suggest them. The answers come from a hidden data block in the bot's
