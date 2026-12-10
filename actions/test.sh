@@ -14,6 +14,10 @@
 #    the pull request's own merge parents, not GitHub's synthetic merge;
 #  - regression-watch opens, updates and closes issues, and spots a fixed
 #    bug that is back;
+#  - pr-check's thread layout: a lead with the decision, one comment per
+#    rule involved (an edited requirement as a diff, its evidence once),
+#    the full cards left to the job summary; no comment when nothing needs
+#    a look, one short one when evidence only got stronger;
 #  - pr-check's comment bundle (tribrach.pr-comment.v1) is written with
 #    the artifact name for its key; a bad head commit or key is refused;
 #  - `/tribrach` commands answer from the bot's own data block; a forged
@@ -268,6 +272,55 @@ has "has 2 decisions: add which one" "$tmp/cv-reply.md" "with two decisions, a b
 ask "/tribrach choose G 2" "github-actions[bot]"
 python3 "$cv" answer "$tmp/cv-event.json" "$tmp/cv-comments.json" --permission write > "$tmp/cv-reply.md"
 has "Decision 2 has options A, B, C" "$tmp/cv-reply.md" "a letter that isn't an option lists the options"
+
+# pr-check's thread layout.
+th="$root/actions/pr-check/thread.py"
+mkdir -p "$tmp/th"
+python3 - "$tmp/th" <<'PY'
+import json, os, sys
+d = sys.argv[1]
+fr2 = "The client MUST retry 502, 503 or 520 to 527."
+fr3 = "The client MUST NOT retry 526."
+reqs = [{"id": "FR-002", "stamp": "1" * 16, "text": fr2}, {"id": "FR-003", "stamp": "2" * 16, "text": fr3}]
+dec = {"format": "tribrach.decisions.v1", "decisions": [{"id": "conflict:FR-002+FR-003", "kind": "conflict",
+       "question": "FR-002 and FR-003 can't both hold.", "where": "w", "rules": ["Retried", "Final"],
+       "requirements": reqs, "options": [{"letter": "A", "label": "Keep FR-003", "effect": "revert", "requirements": ["FR-002"]},
+                                          {"letter": "B", "label": "FR-002 wins", "effect": "wins", "requirements": ["FR-003"]}]}]}
+json.dump(dec, open(os.path.join(d, "decisions.json"), "w"))
+side = lambda n, p, r: {"name": n, "plain": p, "requirements": [{"id": r, "stamp": "1" * 16}]}
+json.dump({"format": "tribrach.conflicts.v1", "title": "t", "conflicts": [{"first": side("Retried", "Gateway errors are retried.", "FR-002"),
+           "second": side("Final", "A 526 is never retried.", "FR-003"), "where": "w", "state": "s", "op": "o"}]},
+          open(os.path.join(d, "conflicts.json"), "w"))
+json.dump({"requirements": reqs}, open(os.path.join(d, "head.json"), "w"))
+json.dump({"requirements": [dict(reqs[0], text="The client MUST retry 502, 503 or 520 to 524."), reqs[1]]}, open(os.path.join(d, "base.json"), "w"))
+open(os.path.join(d, "cards.md"), "w").write("# Spec check\n\n## FR-002\n\n> x\n\n| Before | Action | After |\n| --- | --- | --- |\n| a | b | c |\n\n## FR-003\n\n> y\n\n**The model breaks this rule** in 1 of 2 situations\n")
+dmd = "## Which wins?\n\n### Decision\n\nFR-002 and FR-003 can't both hold.\n"
+open(os.path.join(d, "decisions.md"), "w").write(dmd)
+open(os.path.join(d, "comment.md"), "w").write(
+    "<!-- tribrach-evidence-check -->\n## Tribrach evidence check\n\nOverall evidence: was **checked**, now **refuted**.\n\n2 rules need a look:\n\n"
+    "### A 526 is never retried.\n\n**What changed:** was checked, now refuted.\n\n### FR-003: The client MUST NOT retry 526.\n\n**What changed:** was checked, now refuted.\n\n"
+    "<details><summary>Rule cards</summary>\n\ncards\n\n5 of the 9 situations the search reached fall under no rule.\n\n</details>\n\n" + dmd)
+PY
+(cd "$tmp/th" && python3 "$th" out comment.md --decisions-md decisions.md --decisions decisions.json \
+  --conflicts conflicts.json --spec-head head.json --spec-base base.json --cards cards.md --summary-url https://x/runs/1)
+expect "$(cut -d' ' -f1 "$tmp/th/out/parts" | paste -sd' ' -)" "lead rule-retried rule-final" "a thread: lead, then a comment per rule"
+has '\[job summary\](https://x/runs/1)' "$tmp/th/out/lead.md" "the lead links the job summary for every card"
+has "doesn't say what happens in 5 of the 9 situations" "$tmp/th/out/lead.md" "and counts what the spec doesn't say"
+has '^| Retried | FR-002 | \*\*edited\*\* |$' "$tmp/th/out/lead.md" "the lead marks the edited requirement"
+has '`/tribrach choose B`' "$tmp/th/out/lead.md" "each option shows its command"
+has '^- The client MUST retry 502, 503 or 520 to 524.$' "$tmp/th/out/rule-retried.md" "an edited requirement shows as a diff"
+expect "$(grep -c 'What changed' "$tmp/th/out/rule-final.md")" 1 "a rule's evidence shows once"
+has 'Its requirement FR-003 fails the same way' "$tmp/th/out/rule-final.md" "and names its other requirements"
+has 'model breaks this rule' "$tmp/th/out/rule-final.md" "its examples come from its card"
+printf '<!-- tribrach-evidence-check -->\n## Tribrach evidence check\n\nNo rule lost evidence. Nothing here needs an owner'"'"'s approval.\n\n<details><summary>Rule cards</summary>\n\ncards\n\n</details>\n' > "$tmp/th/plain.md"
+python3 "$th" "$tmp/th/plain" "$tmp/th/plain.md"
+expect "$(wc -c < "$tmp/th/plain/parts" | tr -d ' ')" 0 "nothing needs a look: no comment"
+has 'Nothing needs a look now' "$tmp/th/plain/resolved.md" "and one line for an earlier comment"
+printf '## Tribrach evidence check\n\nOverall evidence: was **assumed**, now **checked**.\n\n<details><summary>Rule cards</summary>\n\ncards\n\n</details>\n' > "$tmp/th/gain.md"
+python3 "$th" "$tmp/th/gain" "$tmp/th/gain.md" --summary-url https://x/runs/2
+expect "$(cut -d' ' -f1 "$tmp/th/gain/parts")" lead "evidence gained: one short comment"
+if grep -q 'Rule cards' "$tmp/th/gain/lead.md"; then echo "FAIL the short comment carries the cards"; exit 1; fi
+echo "ok   without the cards"
 
 # pr-check's comment bundle.
 bundle="$root/actions/pr-check/bundle.py"
