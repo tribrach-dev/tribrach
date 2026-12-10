@@ -81,6 +81,9 @@ inputs:
       card) and one comment per rule involved (its requirements, an edited
       one as a diff, its evidence and examples); each is edited in place on later
       pushes, and a rule's comment is deleted once it is no longer involved.
+      When no rule lost evidence and nothing needs a choice, no comment is
+      posted; an earlier comment with findings is edited down to one line
+      saying so, and one without is deleted. The job summary has the cards.
       Only for `comment`; the uploaded bundle stays one comment.
     default: "single"
   upload:
@@ -282,7 +285,7 @@ runs:
           mkdir -p "$RUNNER_TEMP/thread"; cp "$RUNNER_TEMP/comment.md" "$RUNNER_TEMP/thread/lead.md"
           echo "lead $RUNNER_TEMP/thread/lead.md" > "$RUNNER_TEMP/thread/parts"
         fi
-        gh api "repos/$REPO/issues/$PR/comments?per_page=100" --paginate --jq '.[] | [.id, (.body | split("\n")[0])] | @tsv' > "$RUNNER_TEMP/existing.tsv"
+        gh api "repos/$REPO/issues/$PR/comments?per_page=100" --paginate --jq '.[] | [.id, (.body | split("\n")[0]), (.body | test("No rule lost evidence|Nothing needs a look now"))] | @tsv' > "$RUNNER_TEMP/existing.tsv"
         keep=""
         while read -r part file; do
           if [ "$part" = lead ]; then
@@ -301,9 +304,21 @@ runs:
             gh api "repos/$REPO/issues/$PR/comments" -F "body=@$file.post" > /dev/null
           fi
         done < "$RUNNER_TEMP/thread/parts"
-        # A part no longer in the thread (a rule no longer involved) goes.
-        while IFS="$(printf '\t')" read -r id first; do
-          case "$first" in "$base#"*) case "$keep|" in *"|$first|"*) ;; *) gh api -X DELETE "repos/$REPO/issues/comments/$id" > /dev/null ;; esac ;; esac
+        # A part no longer in the thread (a rule no longer involved) goes;
+        # once nothing needs a look, an earlier lead with findings says so in
+        # one line, and one that had none goes.
+        while IFS="$(printf '\t')" read -r id first quiet; do
+          case "$keep|" in *"|$first|"*) continue ;; esac
+          case "$first" in
+            "$base#"*) gh api -X DELETE "repos/$REPO/issues/comments/$id" > /dev/null ;;
+            "$marker") if [ "$quiet" = true ]; then
+                         # It never had anything to look at: remove it.
+                         gh api -X DELETE "repos/$REPO/issues/comments/$id" > /dev/null
+                       elif [ -f "$RUNNER_TEMP/thread/resolved.md" ]; then
+                         { printf '%s\n' "$marker"; cat "$RUNNER_TEMP/thread/resolved.md"; } > "$RUNNER_TEMP/resolved.post"
+                         gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$RUNNER_TEMP/resolved.post" > /dev/null
+                       fi ;;
+          esac
         done < "$RUNNER_TEMP/existing.tsv"
     - name: Fail on the changes named in fail-on
       if: steps.diff.outputs.status != '0'

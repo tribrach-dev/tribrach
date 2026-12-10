@@ -16,7 +16,8 @@
 #    bug that is back;
 #  - pr-check's thread layout: a lead with the decision, one comment per
 #    rule involved (an edited requirement as a diff, its evidence once),
-#    the full cards left to the job summary; with nothing to split, one;
+#    the full cards left to the job summary; no comment when nothing needs
+#    a look, one short one when evidence only got stronger;
 #  - pr-check's comment bundle (tribrach.pr-comment.v1) is written with
 #    the artifact name for its key; a bad head commit or key is refused;
 #  - `/tribrach` commands answer from the bot's own data block; a forged
@@ -311,9 +312,15 @@ has '^- The client MUST retry 502, 503 or 520 to 524.$' "$tmp/th/out/rule-retrie
 expect "$(grep -c 'What changed' "$tmp/th/out/rule-final.md")" 1 "a rule's evidence shows once"
 has 'Its requirement FR-003 fails the same way' "$tmp/th/out/rule-final.md" "and names its other requirements"
 has 'model breaks this rule' "$tmp/th/out/rule-final.md" "its examples come from its card"
-printf '## Tribrach evidence check\n\nNo rule lost evidence.\n' > "$tmp/th/plain.md"
+printf '<!-- tribrach-evidence-check -->\n## Tribrach evidence check\n\nNo rule lost evidence. Nothing here needs an owner'"'"'s approval.\n\n<details><summary>Rule cards</summary>\n\ncards\n\n</details>\n' > "$tmp/th/plain.md"
 python3 "$th" "$tmp/th/plain" "$tmp/th/plain.md"
-expect "$(cut -d' ' -f1 "$tmp/th/plain/parts")" lead "nothing to split: one comment"
+expect "$(wc -c < "$tmp/th/plain/parts" | tr -d ' ')" 0 "nothing needs a look: no comment"
+has 'Nothing needs a look now' "$tmp/th/plain/resolved.md" "and one line for an earlier comment"
+printf '## Tribrach evidence check\n\nOverall evidence: was **assumed**, now **checked**.\n\n<details><summary>Rule cards</summary>\n\ncards\n\n</details>\n' > "$tmp/th/gain.md"
+python3 "$th" "$tmp/th/gain" "$tmp/th/gain.md" --summary-url https://x/runs/2
+expect "$(cut -d' ' -f1 "$tmp/th/gain/parts")" lead "evidence gained: one short comment"
+if grep -q 'Rule cards' "$tmp/th/gain/lead.md"; then echo "FAIL the short comment carries the cards"; exit 1; fi
+echo "ok   without the cards"
 
 # pr-check's comment bundle.
 bundle="$root/actions/pr-check/bundle.py"

@@ -1,6 +1,7 @@
 """Split pr-check's comment into a thread: a lead comment and one comment
 per rule involved (pr-check input `layout: thread`). The full rule cards
-stay in the job summary, which the lead links to.
+stay in the job summary, which the lead links to. When no rule lost
+evidence and nothing needs a choice, there is no comment at all.
 
     python3 thread.py OUT_DIR COMMENT_MD [--decisions-md F] [--decisions F]
                       [--conflicts F] [--spec-head F] [--spec-base F]
@@ -204,7 +205,17 @@ def main(argv):
             bodies.append(("claim-" + slug(h), f"### {h}\n\n{b}\n"))
 
     if not bodies:
-        write("lead", comment)
+        # Nothing to look at: every rule kept its evidence and nothing needs
+        # a choice, so no comment (the job summary still lists every card).
+        # Anything else the check says (evidence gained, a merge side) stays,
+        # without the cards.
+        # An earlier comment from this check is edited down to resolved.md.
+        with open(os.path.join(out_dir, "resolved.md"), "w") as f:
+            f.write("## Tribrach evidence check\n\nNothing needs a look now: no rule lost evidence "
+                    "and nothing needs a choice.\n")
+        if headline and not headline.startswith("No rule lost evidence"):
+            link = f" Every rule card is in the [job summary]({opts['--summary-url']})." if opts.get("--summary-url") else ""
+            write("lead", f"## Tribrach evidence check\n\n{headline}{link}\n")
     else:
         owner = {rid: name for name, rule in rules for rid in rule["requirements"]}
         m = re.search(r"(\d+) of the (\d+) situations the search reached fall under no rule", comment)

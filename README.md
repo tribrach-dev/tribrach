@@ -226,7 +226,9 @@ instead of one comment: a lead with the headline and the decisions (each
 option with its command, and a link to the job summary for every rule
 card) and one comment per rule involved (its requirements, an edited one as
 a diff, its evidence and its examples). Each is edited in place on later
-pushes.
+pushes. When no rule lost evidence and nothing needs a choice it posts
+nothing (an earlier comment is edited down to one line saying so); the job
+summary still lists every card.
 
 The check's comments end with a reminder of these, since GitHub's comment box
 can't suggest them. The answers come from a hidden data block in the bot's
