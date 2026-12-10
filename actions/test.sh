@@ -298,12 +298,13 @@ open(os.path.join(d, "decisions.md"), "w").write(dmd)
 open(os.path.join(d, "comment.md"), "w").write(
     "<!-- tribrach-evidence-check -->\n## Tribrach evidence check\n\nOverall evidence: was **checked**, now **refuted**.\n\n2 rules need a look:\n\n"
     "### A 526 is never retried.\n\n**What changed:** was checked, now refuted.\n\n### FR-003: The client MUST NOT retry 526.\n\n**What changed:** was checked, now refuted.\n\n"
-    "<details><summary>Rule cards</summary>\n\ncards\n\n</details>\n\n" + dmd)
+    "<details><summary>Rule cards</summary>\n\ncards\n\n5 of the 9 situations the search reached fall under no rule.\n\n</details>\n\n" + dmd)
 PY
 (cd "$tmp/th" && python3 "$th" out comment.md --decisions-md decisions.md --decisions decisions.json \
   --conflicts conflicts.json --spec-head head.json --spec-base base.json --cards cards.md --summary-url https://x/runs/1)
 expect "$(cut -d' ' -f1 "$tmp/th/out/parts" | paste -sd' ' -)" "lead rule-retried rule-final" "a thread: lead, then a comment per rule"
 has '\[job summary\](https://x/runs/1)' "$tmp/th/out/lead.md" "the lead links the job summary for every card"
+has "doesn't say what happens in 5 of the 9 situations" "$tmp/th/out/lead.md" "and counts what the spec doesn't say"
 has '^| Retried | FR-002 | \*\*edited\*\* |$' "$tmp/th/out/lead.md" "the lead marks the edited requirement"
 has '`/tribrach choose B`' "$tmp/th/out/lead.md" "each option shows its command"
 has '^- The client MUST retry 502, 503 or 520 to 524.$' "$tmp/th/out/rule-retried.md" "an edited requirement shows as a diff"

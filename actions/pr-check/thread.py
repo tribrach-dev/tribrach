@@ -100,13 +100,16 @@ def rule_index(conflicts, decisions, head_check):
     return [(n, rules.get(n, {"plain": "", "requirements": []})) for n in order]
 
 
-def lead(headline, decisions, texts, was, has_rules, owner, summary_url=""):
+def lead(headline, decisions, texts, was, has_rules, owner, summary_url="", unstated=""):
     out = ["## Tribrach evidence check", ""]
     # The claim count ("3 rules need a look:") counts requirements too; the
     # rule comments below say it better.
     headline = re.sub(r"(?m)^\d+ rules? needs? a look:\n?", "", headline).strip()
     if headline:
         out += [headline, ""]
+    if unstated:
+        where = f" ([job summary]({summary_url}))" if summary_url else " (job summary)"
+        out += [f"The spec doesn't say what happens in {unstated}{where}.", ""]
     ds = (decisions or {}).get("decisions", [])
     if ds:
         out += ["## Which wins?", "",
@@ -204,7 +207,9 @@ def main(argv):
         write("lead", comment)
     else:
         owner = {rid: name for name, rule in rules for rid in rule["requirements"]}
-        write("lead", lead(headline, decisions, texts, was, True, owner, opts.get("--summary-url", "")))
+        m = re.search(r"(\d+) of the (\d+) situations the search reached fall under no rule", comment)
+        unstated = f"{m.group(1)} of the {m.group(2)} situations the search reached" if m else ""
+        write("lead", lead(headline, decisions, texts, was, True, owner, opts.get("--summary-url", ""), unstated))
         for s, text in bodies:
             write(s, text)
     with open(os.path.join(out_dir, "parts"), "w") as f:
