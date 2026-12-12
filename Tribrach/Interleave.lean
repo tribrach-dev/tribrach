@@ -30,6 +30,11 @@ A "no" is complete within the stated bound: every start state the cards
 search reaches, every choice of up to `width` concurrent operations, and
 every interleaving of their steps. It is *checked*, not *proved*.
 
+To remove the bound for an invariant, prove `Steps.Preserves`: every step
+keeps it. `Steps.interleaves_preserve` then gives every interleaving of any
+number of operations. `Model.Preserves` isn't enough, because it runs one
+operation at a time.
+
 A fix (a lock, a conditional write, an idempotency key) is just another
 set of steps, so the same search shows that it closes the race.
 -/
@@ -69,6 +74,42 @@ structure Steps (m : Model) where
   /-- For a way of running that races: what fixes it, in plain words (the
   design that closes the race). Its refuted claim carries it. -/
   fix : Option String := none
+
+namespace Steps
+
+variable {m : Model} (V : Steps m)
+
+/-- Every step keeps the invariant: from any state where it holds, with the
+operation in any local state, whatever ran in between. This asks more than
+`Model.Preserves`, which runs each operation from start to finish, and more
+than the search needs, since the local state may be one no run reaches: a
+design that relies on a lock needs an invariant that mentions it. -/
+def Preserves : Prop :=
+  ∀ (o : m.Op) (l : V.Local) (s : m.State) (l' : V.Local) (s' : m.State),
+    m.Inv s → V.next o l s = some (l', s') → m.Inv s'
+
+/-- Some interleaving of the operations `ops` (any number of them, named by
+`Nat`) leads from one situation to another. Each step moves one operation
+and leaves the others' local states alone. Waiting isn't modelled, so this
+allows every interleaving the search tries, and more. -/
+inductive Interleaves (ops : Nat → m.Op) :
+    (Nat → V.Local) × m.State → (Nat → V.Local) × m.State → Prop
+  | refl (a) : Interleaves ops a a
+  | step {a} {ls : Nat → V.Local} {s : m.State} (k : Nat) {l' : V.Local} {s' : m.State} :
+      Interleaves ops a (ls, s) → V.next (ops k) (ls k) s = some (l', s') →
+      Interleaves ops a (fun i => if i = k then l' else ls i, s')
+
+/-- If every step keeps the invariant, every interleaving of any number of
+operations does. It says nothing about serialisability: that stays with the
+search, within its bound. -/
+theorem interleaves_preserve {V : Steps m} (h : V.Preserves) {ops : Nat → m.Op}
+    {a b : (Nat → V.Local) × m.State} (hab : V.Interleaves ops a b) (ha : m.Inv a.2) :
+    m.Inv b.2 := by
+  induction hab with
+  | refl => exact ha
+  | step _ _ hn ih => exact h _ _ _ _ _ ih hn
+
+end Steps
 
 /-- What an interleaving search covers and checks. -/
 structure Concurrency (m : Model) where

@@ -1,0 +1,17 @@
+name = "account-actor"
+defaultTargets = ["Account", "cards", "report"]
+
+[[require]]
+name = "tribrach"
+path = "../.."
+
+[[lean_lib]]
+name = "Account"
+
+[[lean_exe]]
+name = "cards"
+root = "Main"
+
+[[lean_exe]]
+name = "report"
+root = "Report"

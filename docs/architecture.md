@@ -741,7 +741,13 @@ statement waits for a row lock another transaction holds: the search
 doesn't run it until the state lets it, and waiting costs no steps. A fix
 such as a conditional write or a lock is another `Steps`, so the same
 search shows it closes the race. A "no" is complete within the bound, and
-reported as checked, not proved. Examples: `examples/booking-race`, and
+reported as checked, not proved. For an invariant, a proof can remove the
+bound: `Steps.Preserves` says every step keeps it from any state where it
+holds, and `Steps.interleaves_preserve` gives every interleaving of any
+number of operations. `Model.Preserves` can't stand in for it, because it
+runs one operation at a time; `examples/account-actor` has a design that
+passes the one and fails the other. Serialisability stays with the search.
+Examples: `examples/booking-race`, and
 `examples/event-feed`, whose shortest trace tribrach-data replays on
 PostgreSQL step by step (its `REPRO.md` tells it as a bug story), and two
 more repros in the same shape: `examples/payment-retry` (an idempotency

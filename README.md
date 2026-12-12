@@ -98,6 +98,9 @@ builds. Good places to start:
   its decision as a proved kernel for printing as code;
 - `booking-race`: a race found by interleaving search, and the report built
   from proofs, cards and searches;
+- `account-actor`: an actor that awaits between its check and its
+  withdrawal. The search finds the race, and the fixed designs are proved
+  for any number of overlapping calls;
 - `event-feed`: exact reproduction. The search finds the shortest
   interleaving in which a feed's consumer skips an entry, tribrach-data
   replays that schedule on PostgreSQL, and a locked counter fixes it; its
