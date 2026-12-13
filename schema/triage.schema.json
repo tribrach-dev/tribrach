@@ -13,7 +13,7 @@
     "verdict": { "$ref": "#/$defs/verdict" },
     "outcome": {
       "enum": ["bug", "intended", "not-covered", "need-info"],
-      "description": "The plain answer: code-bug is bug, expectation-mismatch is intended, model-gap is not-covered, and malformed, version-mismatch and cannot-reproduce are need-info."
+      "description": "The plain answer: code-bug is bug, expectation-mismatch is intended, model-gap and race-not-modelled are not-covered, and malformed, version-mismatch and cannot-reproduce are need-info."
     },
     "confidence": {
       "type": "object",
@@ -28,7 +28,7 @@
             "additionalProperties": false,
             "required": ["name", "count"],
             "properties": {
-              "name": { "enum": ["same-model-version", "operations-replayed", "rules-broken", "places-differ-from-model", "expectation-given", "places-expected-differently", "pieces-missing-from-model", "same-trace-reports", "reproduces-at-once"] },
+              "name": { "enum": ["same-model-version", "operations-replayed", "rules-broken", "places-differ-from-model", "expectation-given", "places-expected-differently", "pieces-missing-from-model", "calls-overlapped", "same-trace-reports", "reproduces-at-once"] },
               "count": { "type": "integer", "minimum": 1 }
             }
           }
@@ -54,7 +54,7 @@
   },
   "$defs": {
     "verdict": {
-      "enum": ["malformed", "version-mismatch", "model-gap", "code-bug", "expectation-mismatch", "cannot-reproduce"]
+      "enum": ["malformed", "version-mismatch", "model-gap", "code-bug", "expectation-mismatch", "cannot-reproduce", "race-not-modelled"]
     }
   }
 }

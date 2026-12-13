@@ -1,5 +1,5 @@
 name = "account-actor"
-defaultTargets = ["Account", "cards", "report"]
+defaultTargets = ["Account", "cards", "report", "triage"]
 
 [[require]]
 name = "tribrach"
@@ -15,3 +15,7 @@ root = "Main"
 [[lean_exe]]
 name = "report"
 root = "Report"
+
+[[lean_exe]]
+name = "triage"
+root = "AccountTriage"

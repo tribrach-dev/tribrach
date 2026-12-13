@@ -26,6 +26,21 @@ The search and the proofs cover different things. The search is bounded to
 two calls, and also checks that every run ends where some one-at-a-time
 order would. The proofs have no bound, and cover the invariant only.
 
+## Triage
+
+Reports of calls marked `overlapping` (in flight together) are replayed in
+every order, then on every way of running.
+
+- `lake exe triage reports.json` uses every design the model has. Two
+  withdrawals of 100 ending at -100 reproduce on "Check, then approve", so
+  the report is a code bug with the trace and the fix. Two withdrawals that
+  ended where the other order ends are not a bug.
+- `lake exe triage --shipped shipped.json` uses only the design the code
+  claims to ship, "Approve, then check". The same -100 report is
+  `race-not-modelled`: nothing in that model reaches it, so either the code
+  pauses where the model doesn't, or the code isn't that design. The model
+  needs a look before the code.
+
 ```sh
 lake build
 lake exe cards                     # print the page
@@ -34,4 +49,4 @@ lake exe report --write REPORT.md  # regenerate REPORT.md
 ```
 
 `check.sh` fails if [RULES.md](RULES.md) or [REPORT.md](REPORT.md) is out
-of date, or if a variant's result changes.
+of date, if a variant's result changes, or if a sample report's triage changes.

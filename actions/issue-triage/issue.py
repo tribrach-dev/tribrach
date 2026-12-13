@@ -20,7 +20,7 @@ import re
 import sys
 
 MARKER = "<!-- tribrach-triage -->"
-REPORT_KEYS = ("stamp", "privacy", "start", "ops", "observed", "expected")
+REPORT_KEYS = ("stamp", "privacy", "start", "ops", "observed", "expected", "overlapping")
 
 NEXT = {
     "code-bug": "The app did something the model doesn't allow. The replay below is a ready-made test case.",
@@ -29,6 +29,7 @@ NEXT = {
     "malformed": "The attached report couldn't be read. This usually means the app's capture is broken.",
     "version-mismatch": "This report came from another model version, so replaying it here would prove nothing.",
     "cannot-reproduce": "The app, the model and the expectation all agree, so there is nothing to reproduce.",
+    "race-not-modelled": "The calls overlapped and reached a state the model can't, even interleaved: the code may pause where the model doesn't, so the model needs a look before the code.",
 }
 
 
