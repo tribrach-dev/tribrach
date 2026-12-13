@@ -74,6 +74,18 @@ inputs:
   comment:
     description: Post or update a comment on the pull request ("true" or "false").
     default: "true"
+  layout:
+    description: >-
+      "single" keeps one comment. "thread" (preview) posts a lead comment
+      (headline and "Which wins?", linking the job summary for every rule
+      card) and one comment per rule involved (its requirements, an edited
+      one as a diff, its evidence and examples); each is edited in place on later
+      pushes, and a rule's comment is deleted once it is no longer involved.
+      When no rule lost evidence and nothing needs a choice, no comment is
+      posted; an earlier comment with findings is edited down to one line
+      saying so, and one without is deleted. The job summary has the cards.
+      Only for `comment`; the uploaded bundle stays one comment.
+    default: "single"
   upload:
     description: >-
       "true" to also upload the comment as the artifact tribrach-pr-comment
@@ -256,19 +268,58 @@ runs:
         REPO: ${{ github.repository }}
         PR: ${{ github.event.pull_request.number }}
         KEY: ${{ inputs.key }}
+        LAYOUT: ${{ inputs.layout }}
       run: |
-        printf '\n%s\n' "$(cat "$RUNNER_TEMP/data.md")" >> "$RUNNER_TEMP/comment.md"
-        marker='<!-- tribrach-evidence-check -->'
-        if [ -n "$KEY" ]; then
-          marker="<!-- tribrach-evidence-check:$KEY -->"
-          printf '%s\n%s\n' "$marker" "$(cat "$RUNNER_TEMP/comment.md")" > "$RUNNER_TEMP/comment.md"
-        fi
-        id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
-        if [ -n "$id" ]; then
-          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$RUNNER_TEMP/comment.md" > /dev/null
+        base='<!-- tribrach-evidence-check'
+        [ -n "$KEY" ] && base="$base:$KEY"
+        marker="$base -->"
+        # One comment per part: "lead" keeps the check's marker (converse
+        # reads its data block there), the others are "$base#slug -->".
+        if [ "$LAYOUT" = thread ]; then
+          python3 "$GITHUB_ACTION_PATH/thread.py" "$RUNNER_TEMP/thread" "$RUNNER_TEMP/comment.md" \
+            --decisions-md "$RUNNER_TEMP/decisions.md" --decisions "$RUNNER_TEMP/decisions.json" \
+            --conflicts "$RUNNER_TEMP/conflicts.json" --spec-head "$RUNNER_TEMP/spec-head.json" \
+            --spec-base "$RUNNER_TEMP/spec-base.json" --cards "$RUNNER_TEMP/cards.md" \
+            --summary-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
         else
-          gh api "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/comment.md" > /dev/null
+          mkdir -p "$RUNNER_TEMP/thread"; cp "$RUNNER_TEMP/comment.md" "$RUNNER_TEMP/thread/lead.md"
+          echo "lead $RUNNER_TEMP/thread/lead.md" > "$RUNNER_TEMP/thread/parts"
         fi
+        gh api "repos/$REPO/issues/$PR/comments?per_page=100" --paginate --jq '.[] | [.id, (.body | split("\n")[0]), (.body | test("No rule lost evidence|Nothing needs a look now"))] | @tsv' > "$RUNNER_TEMP/existing.tsv"
+        keep=""
+        while read -r part file; do
+          if [ "$part" = lead ]; then
+            m="$marker"
+            [ -n "$KEY" ] || [ "$LAYOUT" = thread ] && printf '%s\n' "$m" > "$file.post" || : > "$file.post"
+            { cat "$file"; printf '\n%s\n' "$(cat "$RUNNER_TEMP/data.md")"; } >> "$file.post"
+          else
+            m="$base#$part -->"
+            { printf '%s\n' "$m"; cat "$file"; } > "$file.post"
+          fi
+          keep="$keep|$m"
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --paginate --jq ".[] | select(.body | startswith(\"$m\")) | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$file.post" > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F "body=@$file.post" > /dev/null
+          fi
+        done < "$RUNNER_TEMP/thread/parts"
+        # A part no longer in the thread (a rule no longer involved) goes;
+        # once nothing needs a look, an earlier lead with findings says so in
+        # one line, and one that had none goes.
+        while IFS="$(printf '\t')" read -r id first quiet; do
+          case "$keep|" in *"|$first|"*) continue ;; esac
+          case "$first" in
+            "$base#"*) gh api -X DELETE "repos/$REPO/issues/comments/$id" > /dev/null ;;
+            "$marker") if [ "$quiet" = true ]; then
+                         # It never had anything to look at: remove it.
+                         gh api -X DELETE "repos/$REPO/issues/comments/$id" > /dev/null
+                       elif [ -f "$RUNNER_TEMP/thread/resolved.md" ]; then
+                         { printf '%s\n' "$marker"; cat "$RUNNER_TEMP/thread/resolved.md"; } > "$RUNNER_TEMP/resolved.post"
+                         gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$RUNNER_TEMP/resolved.post" > /dev/null
+                       fi ;;
+          esac
+        done < "$RUNNER_TEMP/existing.tsv"
     - name: Fail on the changes named in fail-on
       if: steps.diff.outputs.status != '0'
       shell: bash
