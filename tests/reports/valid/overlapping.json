@@ -1,0 +1,27 @@
+{
+  "format": "tribrach.report.v1",
+  "id": "overlapping-1",
+  "model": "account-actor.v1",
+  "source": {
+    "service": "example",
+    "ref": "1"
+  },
+  "start": {
+    "balance": 100
+  },
+  "ops": [
+    {
+      "op": "withdraw",
+      "amount": 100
+    },
+    {
+      "op": "withdraw",
+      "amount": 100
+    }
+  ],
+  "observed": {
+    "balance": -100
+  },
+  "overlapping": true,
+  "triage": "race-not-modelled"
+}

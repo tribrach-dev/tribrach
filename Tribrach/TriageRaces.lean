@@ -17,8 +17,10 @@ when an interleaving
 
 The result is a code bug, with the shortest interleaving as evidence, the
 racing way's fix, and a `reproduces-at-once` confidence signal. Only
-reports that replay as "cannot reproduce" or "code bug" get the second
-look; it needs two or more operations, all in the model.
+reports that replay as "cannot reproduce", "code bug" or "race not
+modelled" get the second look; it needs two or more operations, all in the
+model. A report of overlapping calls that no way of running reproduces
+stays "race not modelled": the model, not only the code, needs a look.
 
 ```lean
 def main (args : List String) : IO UInt32 :=

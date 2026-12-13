@@ -38,6 +38,10 @@
     "ops": { "type": "array", "items": { "type": "object" } },
     "observed": {},
     "expected": {},
+    "overlapping": {
+     "type": "boolean",
+     "description": "The operations were in flight together, so the order they ran in is not known. Triage then accepts any order, and a state no order reaches is race-not-modelled unless the interleaving search reproduces it."
+    },
     "note": { "type": "string" },
     "triage": { "$ref": "triage.schema.json#/$defs/verdict" }
   }

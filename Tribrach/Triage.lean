@@ -23,6 +23,17 @@ this order:
 6. **cannot-reproduce:** the app, the model and the expectation all agree, or
    there is no expectation to compare.
 
+A report can say its operations were **overlapping**: in flight together,
+so the order they ran in isn't known. Then any order of them, one at a
+time, is a fair replay. If none reaches what the app showed, and no way of
+running in the model does either (`Tribrach.TriageRaces`), the verdict is
+
+7. **race-not-modelled:** the code reached a state that its model can't,
+   even with the calls interleaved. Either the code pauses where the model
+   doesn't, so a step needs splitting at that pause, or the model misses
+   something the code does. It goes to whoever owns the model, as model-gap
+   does.
+
 ## Using it in a project
 
 A project supplies a `Subject` for its model: the version string, how to read
@@ -45,7 +56,7 @@ def main (args : List String) : IO UInt32 :=
   "source": { "service": "helpdesk", "ref": "4471" },
   "note": "free text from the user",
   "start": <state>, "ops": [<op>, …], "observed": <state>,
-  "expected": <state>, "triage": "code-bug" }
+  "expected": <state>, "overlapping": true, "triage": "code-bug" }
 ```
 
 The reader itself is lenient: only `id`, `ops` and `observed` are required,
@@ -96,6 +107,7 @@ inductive Verdict where
   | codeBug
   | expectationMismatch
   | cannotReproduce
+  | raceNotModelled
   deriving Repr, BEq, DecidableEq
 
 def Verdict.name : Verdict → String
@@ -105,12 +117,14 @@ def Verdict.name : Verdict → String
   | .codeBug => "code-bug"
   | .expectationMismatch => "expectation-mismatch"
   | .cannotReproduce => "cannot-reproduce"
+  | .raceNotModelled => "race-not-modelled"
 
 /-- The plain answer a reporter or a support lead reads, one of four:
 
 - **bug:** the app broke a rule or left the model (`code-bug`);
 - **intended:** the app did what the rules say (`expectation-mismatch`);
-- **not-covered:** the rules don't say yet (`model-gap`);
+- **not-covered:** the rules don't say yet (`model-gap`), or the model can't
+  reach what overlapping calls did (`race-not-modelled`);
 - **need-info:** the report can't be judged as sent (`malformed`,
   `version-mismatch`, `cannot-reproduce`). -/
 inductive Outcome where
@@ -129,7 +143,7 @@ def Outcome.name : Outcome → String
 def Verdict.outcome : Verdict → Outcome
   | .codeBug => .bug
   | .expectationMismatch => .intended
-  | .modelGap => .notCovered
+  | .modelGap | .raceNotModelled => .notCovered
   | .malformed | .versionMismatch | .cannotReproduce => .needInfo
 
 /-- A report once it has been read. -/
@@ -143,6 +157,8 @@ structure Report (m : Model) where
   note : String
   /-- State fields in the report that the model doesn't have. -/
   fieldGaps : List String
+  /-- The operations were in flight together, so their order isn't known. -/
+  overlapping : Bool := false
 
 /-- Keys in `sent` that don't survive the round trip to `back`. -/
 partial def lostKeys (path : String) (sent back : Json) : List String :=
@@ -186,9 +202,10 @@ def Report.read {m : Model} (sub : Subject m) (j : Json) : Except String (Report
   let expected ← readState sub j "expected"
   let version := (j.getObjValAs? String "model").toOption
   let note := (j.getObjValAs? String "note").toOption.getD ""
+  let overlapping := (j.getObjValAs? Bool "overlapping").toOption.getD false
   let gStart := (start.map (·.2)).getD []
   let gExp := (expected.map (·.2)).getD []
-  return { id, version, ops, observed, note,
+  return { id, version, ops, observed, note, overlapping,
            start := (start.map (·.1)).getD sub.initial,
            expected := expected.map (·.1),
            fieldGaps := (gStart ++ gObs ++ gExp).eraseDups }
@@ -205,10 +222,53 @@ def Report.gaps {m : Model} (r : Report m) : List String :=
 def Report.knownOps {m : Model} (r : Report m) : List m.Op :=
   r.ops.filterMap (fun d => match d with | .ok o => some o | _ => none)
 
+/-- Every order of a list. -/
+def orders {α : Type} : List α → List (List α)
+  | [] => [[]]
+  | x :: xs => (orders xs).flatMap fun p =>
+      (List.range (p.length + 1)).map fun k => p.take k ++ [x] ++ p.drop k
+
+/-- The model's replay of a report: its operations in the report's order,
+or, when they overlapped, the first order that reaches what the app showed
+(the report's order if none does). -/
+def Report.replay {m : Model} (sub : Subject m) (r : Report m) : m.State :=
+  let ops := r.knownOps
+  let inOrder := m.run ops r.start
+  if !r.overlapping then inOrder
+  else ((orders ops).map (m.run · r.start)).find? (sub.equal · r.observed) |>.getD inOrder
+
+/-- Overlapping calls that reach a state no order of them reaches, or that
+break a rule: the model can't explain it without running them at once. -/
+def judgeOverlapping {m : Model} (sub : Subject m) (r : Report m) : Option (Verdict × String) :=
+  let ops := r.knownOps
+  let reached := (orders ops).any fun o => sub.equal (m.run o r.start) r.observed
+  let rules := sub.broken r.observed
+  if reached && rules.isEmpty then none
+  else
+    let what := match rules with
+      | [] => [s!"no order of the {ops.length} overlapping calls, one at a time, ends where the app did"]
+      | _ => rules.map fun rule => s!"the app's state breaks \"{rule}\", and no order of the {ops.length} overlapping calls, one at a time, does"
+    some (.raceNotModelled, "; ".intercalate (what ++
+      ["no way of running in the model reaches it either: the code may pause where the model doesn't (split that step at the pause), or the model misses something the code does"]))
+
+/-- Overlapping calls are never called a race the model misses when some
+order of them, one at a time, ends where the app did and the app's state
+breaks no rule. -/
+theorem judgeOverlapping_none {m : Model} (sub : Subject m) (r : Report m)
+    {o : List m.Op} (ho : o ∈ orders r.knownOps)
+    (he : sub.equal (m.run o r.start) r.observed = true)
+    (hb : sub.broken r.observed = []) : judgeOverlapping sub r = none := by
+  have hany : (orders r.knownOps).any (fun o => sub.equal (m.run o r.start) r.observed) = true :=
+    List.any_eq_true.mpr ⟨o, ho, he⟩
+  simp [judgeOverlapping, hany, hb]
+
 /-- Replay a report that has been read and model-checked for gaps. -/
 def judge {m : Model} (sub : Subject m) (r : Report m) : Verdict × String :=
   let ops := r.knownOps
-  let model := m.run ops r.start
+  let model := r.replay sub
+  match (if r.overlapping then judgeOverlapping sub r else none) with
+  | some v => v
+  | none =>
   match sub.broken r.observed with
   -- Every broken rule, each quoted, so a reader can match them by name.
   | rules@(_ :: _) => (.codeBug, "; ".intercalate (rules.map fun r => s!"the app's state breaks \"{r}\""))
@@ -219,7 +279,9 @@ def judge {m : Model} (sub : Subject m) (r : Report m) : Verdict × String :=
       match r.expected with
       | some e =>
         if !sub.equal e model then
-          (.expectationMismatch, "the app followed the rules; the user expected something else")
+          (.expectationMismatch, if r.overlapping
+            then "the calls overlapped, and the app ended where one order of them does; the user expected something else, such as another order"
+            else "the app followed the rules; the user expected something else")
         else
           (.cannotReproduce, "the app, the model and the user's expectation all agree")
       | none => (.cannotReproduce, "no expectation given and the app matches the model")
@@ -256,7 +318,7 @@ def atOnceOf {m : Model} (sub : Subject m) (second : Second m) (j : Json) : Opti
   | .error _ => none
   | .ok r =>
     match (r.classify sub).1 with
-    | .cannotReproduce | .codeBug => second r
+    | .cannotReproduce | .codeBug | .raceNotModelled => second r
     | _ => none
 
 def AtOnce.reason (a : AtOnce) : String :=
@@ -307,6 +369,7 @@ structure Signal where
 - `expectation-given`: the user said what they expected;
 - `places-expected-differently`: places the expectation differs from the replay;
 - `pieces-missing-from-model`: operations or fields the model doesn't have;
+- `calls-overlapped`: operations the report says were in flight together;
 - `same-trace-reports`: other reports in the batch with the same group;
 - `reproduces-at-once`: steps in the shortest interleaving that reproduces
   the report (with a second look). -/
@@ -318,7 +381,7 @@ def signals {m : Model} (sub : Subject m) (j : Json) (same : Nat := 0)
     | .ok r =>
       let gaps := r.gaps.length
       let ops := r.knownOps
-      let model := m.run ops r.start
+      let model := r.replay sub
       let enc := sub.encodeState
       [ ⟨"same-model-version", if r.version == some sub.version then 1 else 0⟩,
         ⟨"operations-replayed", if gaps == 0 then ops.length else 0⟩,
@@ -330,7 +393,8 @@ def signals {m : Model} (sub : Subject m) (j : Json) (same : Nat := 0)
           match r.expected with
           | some e => if gaps == 0 then diffCount (enc e) (enc model) else 0
           | none => 0⟩,
-        ⟨"pieces-missing-from-model", gaps⟩ ]
+        ⟨"pieces-missing-from-model", gaps⟩,
+        ⟨"calls-overlapped", if r.overlapping then ops.length else 0⟩ ]
   let race := ((atOnceOf sub second j).map (·.trace.length)).getD 0
   (fromReport ++ [({ name := "same-trace-reports", count := same } : Signal),
     ({ name := "reproduces-at-once", count := race } : Signal)]).filter (·.count > 0)
@@ -375,9 +439,10 @@ def result {m : Model} (sub : Subject m) (j : Json) (same : Nat := 0)
       ("signals", Json.arr (sig.map (fun g =>
         Json.mkObj [("name", Json.str g.name), ("count", toJson g.count)])).toArray)]),
     ("reason", Json.str why),
-    -- A model gap lists each missing piece and a code bug each broken rule;
-    -- other verdicts have one reason.
-    ("evidence", toJson (if v == .modelGap || v == .codeBug then why.splitOn "; " else [why])),
+    -- A model gap lists each missing piece, a code bug each broken rule and
+    -- a race the model misses each finding; other verdicts have one reason.
+    ("evidence", toJson (if v == .modelGap || v == .codeBug || v == .raceNotModelled
+      then why.splitOn "; " else [why])),
     ("group", Json.str (groupKey v j))] ++ source ++
     (race.map fun a => [("atOnce", Json.mkObj ([("variant", Json.str a.variant),
       ("problem", Json.str a.problem), ("trace", toJson a.trace)] ++

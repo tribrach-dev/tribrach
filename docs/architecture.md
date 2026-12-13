@@ -598,10 +598,11 @@ much smaller checker proved sound by `Why.check_sound`, re-verifies it.
 ## Feedback triage
 
 `Tribrach.Triage` replays a user's feedback report against a model and sorts
-it into one of six verdicts: `malformed`, `version-mismatch`, `model-gap`,
-`code-bug`, `expectation-mismatch` or `cannot-reproduce`. Each verdict also
-has a plain outcome for the people who read it: `bug` (code-bug), `intended`
-(expectation-mismatch), `not-covered` (model-gap) or `need-info` (the other
+it into one of seven verdicts: `malformed`, `version-mismatch`, `model-gap`,
+`code-bug`, `expectation-mismatch`, `cannot-reproduce` or
+`race-not-modelled`. Each verdict also has a plain outcome for the people
+who read it: `bug` (code-bug), `intended` (expectation-mismatch),
+`not-covered` (model-gap and race-not-modelled) or `need-info` (the other
 three). Confidence is counted, not guessed: each result lists the signals
 behind it (operations replayed, rules broken, places the app differs from the
 replay, an expectation given, reports with the same trace, and so on) with
@@ -618,6 +619,18 @@ state breaks too, the report is a code bug that **reproduces when run at
 once**: the result's `atOnce` gives the way of running, the shortest trace
 and its fix, and `reproduces-at-once` counts as a signal. Example:
 `examples/payment-retry` (`lake exe triage`).
+
+A report can mark its operations `overlapping`: they were in flight
+together, so their order isn't known. Triage then accepts any order of them,
+one at a time, and an expectation that differs is a question about the
+order, not a bug. If no order reaches what the app showed (or the state
+breaks a rule) and no way of running reproduces it, the verdict is
+`race-not-modelled`: the code reached a state its model can't, even
+interleaved. The model needs a look before the code: the code may pause
+where the model doesn't, so a step needs splitting at that pause. This is
+how a race the model was too coarse to see comes back as a request to fix
+the model. Example: `examples/account-actor` (`lake exe triage --shipped
+shipped.json`, against the one design the code claims).
 
 A project supplies a `Subject` for its `Model`:
 
