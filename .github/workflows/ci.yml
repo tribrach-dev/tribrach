@@ -111,6 +111,10 @@ jobs:
           python tools/check_captures.py
       - name: Check instrument conformance cases
         run: python tools/conformance.py
+      - name: The spec pack index follows its schema and names each pack's rules at its pin
+        run: |
+          python -c "import json, jsonschema; jsonschema.validate(json.load(open('packs/index.json')), json.load(open('schema/packs.schema.json')))"
+          python skills/tribrach-packs/packs.py check --fetch
 
   dco:
     if: github.event_name == 'pull_request'

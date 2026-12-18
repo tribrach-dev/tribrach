@@ -769,8 +769,15 @@ override (`TR1102`), a setting that changed since it (`TR1103`), a missing
 or schemeless ticket (`TR1104`), an override for a rule not inherited
 (`TR1105`), a value outside the pack's bounds (`TR1106`) and a rule
 inherited twice (`TR1107`). Inherited rules carry the requirements they
-meet (`Spec.req`), so spec drift and the ticket gate cover them. Upgrade
-reports, a pack index format and pack descriptors come next (issue #133).
+meet (`Spec.req`), so spec drift and the ticket gate cover them. The published packs are listed in `packs/index.json`
+(`tribrach.packs.v1`): each pack's git URL and pinned commit, its Lean
+libraries, sources, topics and rule ids. Lake fetches a pack straight from
+git, so nothing depends on a package registry, and CI fetches every entry
+at its pin to confirm it lists exactly the rule ids the pack defines. The
+agent skill `skills/tribrach-packs` (a `SKILL.md` and a standard-library
+script) lists, searches and adds packs from that index, for any tool that
+reads Agent Skills. Upgrade reports and pack descriptors come next
+(issue #133).
 Example: `examples/specpack-http` (a minimal example pack and a client that uses it; the published `specpack-http` lives in its own repository).
 
 **Rules that can't both hold.** `Tribrach.Conflicts` checks a rule set

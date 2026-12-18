@@ -1,0 +1,34 @@
+{
+  "format": "tribrach.packs.v1",
+  "packs": [
+    {
+      "name": "specpack-http",
+      "summary": "HTTP status and retry rules from the RFCs: which responses are final and which a client may retry, and how often.",
+      "git": "https://github.com/tribrach-dev/specpack-http",
+      "rev": "5923b141ab86659ee9645af9500ba6aa8dc23f28",
+      "libs": [
+        "SpecpackHttp",
+        "SpecpackHttpEdge"
+      ],
+      "version": "specpack-http 0.1",
+      "license": "Apache-2.0",
+      "sources": [
+        "RFC 9110",
+        "RFC 6585"
+      ],
+      "topics": [
+        "http",
+        "status codes",
+        "retry",
+        "client",
+        "api"
+      ],
+      "prefix": "http.",
+      "rules": [
+        "http.status.success-final",
+        "http.retry.client-errors",
+        "http.retry.server-errors"
+      ]
+    }
+  ]
+}
