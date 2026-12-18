@@ -65,6 +65,12 @@ request also builds tribrach-go and tribrach-data against it (the
 | [tribrach-swift](https://github.com/tribrach-dev/tribrach-swift) | Swift instrument: SwiftSyntax analyzer and SwiftPM plugins for links, purity, drift and stamps; vector replay |
 | [tribrach-data](https://github.com/tribrach-dev/tribrach-data) | What Tribrach knows about real stores, as data and no drivers: PostgreSQL 13 to 17 dialect, facets and squawk mapping, and plans made from core's cases, run in CI on every supported server |
 
+Spec packs (`specpack-*`), shared rules from public sources that projects
+inherit, are listed with their pinned commits in
+[`packs/index.json`](packs/index.json). The agent skill
+[`skills/tribrach-packs`](skills/tribrach-packs) lists, searches and adds
+them; copy the folder into your agent's skills directory.
+
 Instruments read only core's formats and pass its conformance cases; format
 changes start here. Language instruments live in their own repos because
 Swift packages must sit at a repo root and Lean's package index lists one
